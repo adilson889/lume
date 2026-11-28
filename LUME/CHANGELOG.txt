@@ -598,3 +598,6 @@ Lume - historico de versoes
 - Tema preto e branco puro por defeito, a pedido de quem experimentou a app (o verde-oliva e os cinzentos esverdeados cansavam e nao atraiam). Claro: fundo branco, texto preto, botoes pretos com texto branco, balao do utilizador cinza muito claro. Escuro: fundo preto, texto branco, botoes brancos com texto preto. Os desenhos do fundo ficaram neutros e mais discretos.
 - Definicoes: a cor por defeito chama-se "Preto e branco" (a chave guardada continua "verde", por isso quem ja tinha o padrao fica com o novo); azul, roxo, ambar e rosa continuam como cores opcionais.
 - manifest.webmanifest, offline.html, theme-color e o fundo/texto dos desenhos exportados acompanham a nova paleta. index.html e mobile.html.
+
+0.5.87
+- Campo de escrita sempre no formato expandido (texto em cima, botoes por baixo), com o teclado aberto ou fechado. Antes passava a uma so linha quando o campo perdia o foco.

@@ -836,7 +836,7 @@ button,a,[role=button],select,summary{touch-action:manipulation}
 <div id=sugestoes><div id=sug-conteudo><div id=sug-avatar>L</div><div id=sug-titulo>Olá!</div><div id=sug-texto>Pergunta-me algo ou ensina-me o que eu ainda não sei.</div><div id=sug-chips></div></div></div>
 <div id=input-area>
 <button id=btn-fundo aria-label="Ir para o fim" onclick=irParaFim()><svg viewBox="0 0 24 24" fill=none><path d="M12 5v14M6 13l6 6 6-6" stroke=currentColor stroke-width=2.2 stroke-linecap=round stroke-linejoin=round /></svg></button>
-<div class=pv-pill>
+<div class="pv-pill expandido">
 <textarea id=chat-input placeholder="Escreva uma mensagem..." autocomplete=off spellcheck=false rows=1 enterkeyhint=enter></textarea>
 <div class=pv-linha-botoes>
 <button class=pv-botao-redondo onclick=anexarFicheiro() aria-label=Anexar>
@@ -1277,7 +1277,7 @@ const m=selecionadas.has(conv.id);ic.classList.toggle('marcada',m);ic.innerHTML=
 abrirConversa(conv.id)});
 el.appendChild(item)});
 if(modoSelecao)atualizarBarraSel()}
-(function(){const pill=document.querySelector('.pv-pill');if(!pill)return;window.atualizarExpandido=function(){pill.classList.toggle('expandido',document.activeElement===inputEl||inputEl.value.length>0)};inputEl.addEventListener('focus',window.atualizarExpandido);inputEl.addEventListener('blur',function(){setTimeout(window.atualizarExpandido,150)});pill.addEventListener('mousedown',function(e){if(e.target.closest&&e.target.closest('button'))e.preventDefault()});window.atualizarExpandido()})();
+(function(){const pill=document.querySelector('.pv-pill');if(!pill)return;window.atualizarExpandido=function(){pill.classList.add('expandido')};inputEl.addEventListener('focus',window.atualizarExpandido);inputEl.addEventListener('blur',function(){setTimeout(window.atualizarExpandido,150)});pill.addEventListener('mousedown',function(e){if(e.target.closest&&e.target.closest('button'))e.preventDefault()});window.atualizarExpandido()})();
 (function(){const o=window.fecharSidebar;if(typeof o!=='function')return;window.fecharSidebar=function(){if(modoSelecao){modoSelecao=false;selecionadas.clear();renderizarListaConversas()}return o.apply(this,arguments)}})();
 (function(){const idAtiva=localStorage.getItem(CHAVE_ATIVA);if(idAtiva)conversaAtualId=idAtiva;renderizarListaConversas()})();
 // ===== FIM HISTÓRICO =====
