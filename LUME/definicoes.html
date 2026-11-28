@@ -71,7 +71,7 @@ function toast(m){if(typeof mostrarToast==='function')mostrarToast(m)}
 function semMarcador(s){s=String(s||'').trim();return/\{\{.*\}\}/.test(s)?'Lume':s}
 var ORIG={cab:semMarcador($('sidebar-cabecalho')?$('sidebar-cabecalho').textContent:''),tit:semMarcador($('titulo')?$('titulo').textContent:''),pag:semMarcador(document.title),av:$('avatar')?$('avatar').textContent:'L'};
 var AC={
-verde:{n:'Verde',s:'#455A0B'},
+verde:{n:'Preto e branco',s:'#000000'},
 azul:{n:'Azul',s:'#1F4E8C',on:'#FFFFFF',b:'#D6E4F5',dc:'#8DB8F0',don:'#0B2442',db:'#1D2E45'},
 roxo:{n:'Roxo',s:'#5B3A8C',on:'#FFFFFF',b:'#E3DAF2',dc:'#C3A8F0',don:'#2A1550',db:'#33264A'},
 ambar:{n:'Âmbar',s:'#9A4A0A',on:'#FFFFFF',b:'#F5DFC8',dc:'#F0B27A',don:'#3D1C00',db:'#47301A'},

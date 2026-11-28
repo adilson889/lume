@@ -593,3 +593,8 @@ Lume - historico de versoes
 - Tres saidas: responde (nome exato de um topico ou pontuacao >= 10), propoe ate 3 opcoes para tocar (pontuacao entre 6 e 10 com uma palavra no titulo), ou fica calado e segue para a pesquisa na Wikipedia. Em 40 perguntas de programacao: 19 respostas certas, 0 erradas, opcoes em 9, calado em 12; em 16 fora de tema nao responde a nenhuma.
 - Testes: node LUME/tests/pesquisa_flash.js (sem modelos) e LUME/tests/avaliar_pesquisa.mjs (corre o MiniLM do repo em Node e compara metodos, so para validar o X). Perguntas em LUME/tests/perguntas_pesquisa.json.
 - PESQUISA_SEMANTICA.md: seccoes do Flash e dos resultados. sw.js: os dois ficheiros novos no cache offline.
+
+0.5.86
+- Tema preto e branco puro por defeito, a pedido de quem experimentou a app (o verde-oliva e os cinzentos esverdeados cansavam e nao atraiam). Claro: fundo branco, texto preto, botoes pretos com texto branco, balao do utilizador cinza muito claro. Escuro: fundo preto, texto branco, botoes brancos com texto preto. Os desenhos do fundo ficaram neutros e mais discretos.
+- Definicoes: a cor por defeito chama-se "Preto e branco" (a chave guardada continua "verde", por isso quem ja tinha o padrao fica com o novo); azul, roxo, ambar e rosa continuam como cores opcionais.
+- manifest.webmanifest, offline.html, theme-color e o fundo/texto dos desenhos exportados acompanham a nova paleta. index.html e mobile.html.
