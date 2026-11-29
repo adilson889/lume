@@ -1394,7 +1394,7 @@ function corrigirResolucao(q,FL){
   if(erro>=0){
    r+="**Primeiro erro, linha "+(erro+1)+":** de `"+eqs[erro-1].txt+"` para `"+eqs[erro].txt+"`, "+msg;
    if(rs)r+="\n\n**Resposta certa:** "+rs;
-   if(!FL)r+="\n\nQueres a resolução passo a passo? Escreve `resolve "+eqs[0].txt+"`.";
+   r+=FL?"\n\nQueres só o resultado? Escreve `resolve "+eqs[0].txt+"`.":"\n\nQueres a resolução passo a passo? Escreve só a equação: `"+eqs[0].txt+"`.";
   }else{
    var u=eqs[eqs.length-1],g=G(tira(u.f)),fin="";
    if(g===1){var v=-u.f[0]/u.f[1],o0=eqs[0].f,val=0;for(var k=o0.length-1;k>=0;k--)val=val*v+o0[k];fin=Math.abs(val)<1e-7?"Substituindo "+V+" = "+num(v)+" na equação original dá os dois lados iguais: confere.":"Atenção: com "+V+" = "+num(v)+" a equação original não se verifica."}
