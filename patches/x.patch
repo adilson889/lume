@@ -1,0 +1,259 @@
+From 0d2e8ba7c0277069d62299396eab70ff94ce5a16 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 13:56:53 +0100
+Subject: [PATCH] 0.5.89: folha Ensinar o Lume (pergunta e resposta num so
+ ecra)
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BKWX9f8Z67t4UkvZ5Fxa5b
+---
+ LUME/CHANGELOG.txt |  3 ++
+ LUME/VERSION       |  2 +-
+ LUME/ensinar.js    | 89 ++++++++++++++++++++++++++++++++++++++++++++++
+ LUME/voltar.js     |  2 ++
+ index.html         | 11 +++---
+ mobile.html        | 11 +++---
+ sw.js              |  3 +-
+ 7 files changed, 109 insertions(+), 12 deletions(-)
+ create mode 100644 LUME/ensinar.js
+
+diff --git a/LUME/CHANGELOG.txt b/LUME/CHANGELOG.txt
+index 2ea89e9..0c11e49 100644
+--- a/LUME/CHANGELOG.txt
++++ b/LUME/CHANGELOG.txt
+@@ -607,3 +607,6 @@ Lume - historico de versoes
+ - Os dados dos projetos vivem na pagina do chat, nos modulos XLang xlang-projeto e xlang-editar (copias em LUME/vendor/, para funcionar offline e na app); o editor so mostra e pede alteracoes por mensagens (LUME/editor/lume-projeto.js).
+ - sw.js: ficheiros novos no cache offline. index.html e mobile.html ja carregam os scripts novos.
+ - Botao Voltar da app (LUME/voltar.js, so no mobile.html): fecha sempre a camada de cima (resultado e editor de projetos, editor, executar codigo, janelas, painel, folhas, menu da conversa, selecao de conversas, definicoes, barra lateral) e so sai da app quando estas no chat.
++
++0.5.89
++- Ensinar o Lume a partir do inicio passa a ser uma folha com a pergunta e o editor da resposta num so ecra (LUME/ensinar.js), em vez da sequencia de mensagens do chat; corrige o texto "Vamos ensinar-me". Reaproveita o editor que ja existia (abrirEnsinar ganhou o parametro opcional opc com validar e aoEnviar; a pergunta passa a ser lida no momento do envio). Guarda o rascunho se a folha for fechada sem enviar, o Voltar fecha-a e, depois de enviar, o chat mostra um cartao com a pergunta e a resposta ensinadas. O caminho a partir de "Ainda nao sei" nao muda.
+diff --git a/LUME/VERSION b/LUME/VERSION
+index 83fb97f..aa80c84 100644
+--- a/LUME/VERSION
++++ b/LUME/VERSION
+@@ -1 +1 @@
+-0.5.88
++0.5.89
+diff --git a/LUME/ensinar.js b/LUME/ensinar.js
+new file mode 100644
+index 0000000..421194d
+--- /dev/null
++++ b/LUME/ensinar.js
+@@ -0,0 +1,89 @@
++/* Lume - folha "Ensinar o Lume".
++   Substitui a sequencia de mensagens do inicio ("escreve a pergunta" e depois "escreve a resposta") por uma
++   folha com a pergunta e o editor da resposta, tudo num so ecra. O editor e o que ja existe (abrirEnsinar:
++   formatacao, pre-visualizacao, limites, links aceites, nome do autor e envio ao servidor); aqui so se
++   acrescenta o campo da pergunta, o rascunho e a confirmacao no chat. O caminho de ensinar a partir de uma
++   resposta "Ainda nao sei" continua igual (editor dentro do chat).
++   Chamada: window.iniciarEnsinar() (botao do inicio e menu). window.lumeFecharEnsinar() fecha a folha. */
++(function(){
++"use strict";
++if(typeof MODO_REPO==="undefined"||!MODO_REPO||typeof abrirEnsinar!=="function")return;
++var MIN_P=5,MAX_P=300,rascunho={p:"",r:""};
++
++var css=document.createElement("style");
++css.textContent=
++"#folha-ens-fundo{position:fixed;inset:0;z-index:2500;background:rgba(0,0,0,.38);opacity:0;transition:opacity .2s}"+
++"#folha-ens-fundo.aberta{opacity:1}"+
++"#folha-ens{position:fixed;left:0;right:0;bottom:0;z-index:2501;max-height:92vh;overflow:auto;box-sizing:border-box;padding:12px 16px calc(18px + env(safe-area-inset-bottom));background:var(--bg2,var(--bg));color:var(--text);border:1px solid var(--border);border-bottom:0;border-radius:28px 28px 0 0;transform:translateY(100%);transition:transform .28s cubic-bezier(.32,.72,0,1)}"+
++"#folha-ens.aberta{transform:none}"+
++"#folha-ens .fe-topo{display:flex;align-items:center;gap:8px}"+
++"#folha-ens .fe-topo h3{flex:1;margin:0;font-size:18px}"+
++"#folha-ens .fe-x{border:0;background:transparent;color:var(--text);font-size:28px;line-height:1;padding:0 6px;cursor:pointer}"+
++"#folha-ens .fe-sub{margin:4px 0 14px;font-size:14px;color:var(--muted)}"+
++"#folha-ens label.fe-rot{display:flex;justify-content:space-between;font-size:14px;font-weight:700;margin:0 0 6px}"+
++"#folha-ens label.fe-rot span{font-weight:400;color:var(--muted)}"+
++"#folha-ens .fe-perg{width:100%;box-sizing:border-box;border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--text);font:inherit;font-size:15px;padding:11px 12px;outline:none;margin-bottom:14px}"+
++"#folha-ens .fe-perg:focus{border-color:var(--muted)}"+
++"#folha-ens .msg-ensinar{margin:0}"+
++"#folha-ens .msg-ensinar>label:first-child{display:none}";
++document.head.appendChild(css);
++
++var folha=null,fundo=null,aberta=false;
++
++function fechar(guardarRascunho){
++ if(!folha)return;
++ if(guardarRascunho!==false){
++  var p=folha.querySelector(".fe-perg"),t=folha.querySelector(".ens-ta");
++  rascunho={p:p?p.value:"",r:t?t.value:""};
++ }
++ var f=folha,g=fundo;folha=fundo=null;aberta=false;
++ f.classList.remove("aberta");g.classList.remove("aberta");
++ setTimeout(function(){f.remove();g.remove()},300);
++}
++
++function confirmar(pergunta,resposta){
++ var corte=resposta.length>400?resposta.slice(0,400)+"...":resposta;
++ var m=adicionarMensagem("Obrigado, já aprendi isto.\n\n**Pergunta:** "+pergunta+"\n\n**Resposta:**\n\n"+corte,"sistema",false);
++ if(m&&m.nextElementSibling&&m.nextElementSibling.classList.contains("msg-acoes"))m.nextElementSibling.style.display="none";
++ rascunho={p:"",r:""};
++}
++
++function abrirFolha(pergunta){
++ if(aberta)return;aberta=true;
++ fundo=document.createElement("div");fundo.id="folha-ens-fundo";fundo.addEventListener("click",function(){fechar()});
++ folha=document.createElement("div");folha.id="folha-ens";folha.setAttribute("role","dialog");folha.setAttribute("aria-label","Ensinar o Lume");
++ folha.innerHTML=
++  '<div class="fe-topo"><h3>Ensinar o Lume</h3><button type="button" class="fe-x" aria-label="Fechar">×</button></div>'+
++  '<p class="fe-sub">O que ensinares passa a servir para responder a perguntas parecidas.</p>'+
++  '<label class="fe-rot" for="fe-perg">Pergunta</label>'+
++  '<input id="fe-perg" class="fe-perg" type="text" maxlength="'+MAX_P+'" placeholder="Ex.: O que é uma variável?" autocomplete="off" enterkeyhint="next">'+
++  '<label class="fe-rot">Resposta</label>'+
++  '<div class="fe-corpo"><div class="usuario" hidden></div><div class="msg-acoes" hidden></div></div>';
++ document.body.appendChild(fundo);document.body.appendChild(folha);
++ var inp=folha.querySelector(".fe-perg"),q=folha.querySelector(".usuario"),acoes=folha.querySelector(".msg-acoes");
++ inp.value=pergunta||rascunho.p;q.textContent=inp.value.trim();
++ inp.addEventListener("input",function(){q.textContent=inp.value.trim()});
++ inp.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();var t=folha.querySelector(".ens-ta");if(t)t.focus()}});
++ folha.querySelector(".fe-x").addEventListener("click",function(){fechar()});
++ abrirEnsinar(acoes,{
++  validar:function(){
++   var p=inp.value.trim();
++   if(p.length<MIN_P){inp.focus();return"Escreve a pergunta (pelo menos "+MIN_P+" letras)"}
++   return"";
++  },
++  aoEnviar:function(p,r){fechar(false);confirmar(p,r)}
++ });
++ var t=folha.querySelector(".ens-ta");
++ if(t&&rascunho.r&&!pergunta){t.value=rascunho.r;t.dispatchEvent(new Event("input"))}
++ requestAnimationFrame(function(){
++  requestAnimationFrame(function(){
++   if(!folha)return;
++   folha.classList.add("aberta");fundo.classList.add("aberta");
++   if(!inp.value)inp.focus();else if(t)t.focus();
++  });
++ });
++}
++
++window.iniciarEnsinar=function(pergunta){abrirFolha(typeof pergunta==="string"?pergunta:"")};
++window.lumeFecharEnsinar=function(){if(!aberta)return false;fechar();return true};
++})();
+diff --git a/LUME/voltar.js b/LUME/voltar.js
+index 0c6ea37..d7ec398 100644
+--- a/LUME/voltar.js
++++ b/LUME/voltar.js
+@@ -18,6 +18,8 @@ var camadas=[
+  function(){var o=el("exec-ov");if(!o)return false;var b=o.querySelector(".exec-topo button");if(b)b.click();else o.remove();return true},
+  /* janelas de aviso, confirmacao, renomear e codigo */
+  function(){var m=el("modal-overlay");if(!m||!m.classList.contains("show"))return false;fecharModal();return true},
++ /* folha Ensinar o Lume */
++ function(){return!!(window.lumeFecharEnsinar&&window.lumeFecharEnsinar())},
+  /* painel */
+  function(){var p=el("painel");if(!p)return false;var x=p.querySelector(".painel-x");if(x)x.click();else p.remove();return true},
+  /* folhas por baixo: modelos, pensamentos, menu da conversa */
+diff --git a/index.html b/index.html
+index 45ca63d..874df15 100644
+--- a/index.html
++++ b/index.html
+@@ -1418,11 +1418,11 @@ function adicionarPedidoReacao(){const d=document.createElement("div");d.classNa
+ /* Identificador aleatorio do aparelho: o servidor conta 1 voto por aparelho (e rede) em cada resposta. */
+ function idDispositivo(){try{var k="lume_disp",v=localStorage.getItem(k);if(!v){v=String(window.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,12)).replace(/[^\w-]/g,"").slice(0,40);localStorage.setItem(k,v)}return v}catch(e){return""}}
+ function votarLume(texto,voto){fetch(URL_API_BOTQL+"/api/lume/aprendido/voto",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({texto:texto,voto:voto,dispositivo:idDispositivo()})}).catch(()=>{})}
+-function abrirEnsinar(acoes){
++function abrirEnsinar(acoes,opc){
+ let q=acoes.previousElementSibling;
+ while(q&&!q.classList.contains("usuario"))q=q.previousElementSibling;
+ if(!q)return;
+-const pergunta=q.textContent.trim();
++const lerPergunta=function(){return q.textContent.trim()};
+ /* Limites do backend (/api/lume/aprendido/ensinar) */
+ const MAX=1200,MIN=10;
+ const HOST=/^https?:\/\/([a-z0-9-]+\.)*(wikipedia\.org|stackoverflow\.com|stackexchange\.com)(\/|$)/i;
+@@ -1568,14 +1568,15 @@ atualizar();
+ 
+ env.addEventListener("click",function(){
+ const n=norm(ta.value),p=problemas(n);
++if(opc&&opc.validar){const v=opc.validar();if(v){mostrarToast(v);return}}
+ if(n.length<MIN){mostrarToast("Escreva uma resposta mais completa");return}
+ if(p.length){mostrarToast(p[0]);return}
+ const nm=limparNomeAutor(nomeIn.value);
+ if(nomeIn.value.trim()&&!nomeAutorValido(nm)){mostrarToast("Esse nome não pode ser usado como autor");nomeIn.focus();return}
+ guardarNomeEnsino(nm);
+ env.disabled=true;
+-fetch(URL_API_BOTQL+"/api/lume/aprendido/ensinar",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify((function(){var au=nomeEnsino(),o={pergunta:pergunta,resposta:paraEnvio(n)};if(au)o.autor=au;return o})())}).then(function(x){
+-if(x.ok){d.remove();mostrarToast("Obrigado por ensinar");return}
++fetch(URL_API_BOTQL+"/api/lume/aprendido/ensinar",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify((function(){var au=nomeEnsino(),o={pergunta:lerPergunta(),resposta:paraEnvio(n)};if(au)o.autor=au;return o})())}).then(function(x){
++if(x.ok){d.remove();mostrarToast("Obrigado por ensinar");if(opc&&opc.aoEnviar)opc.aoEnviar(lerPergunta(),n);return}
+ /* em caso de erro mantem o texto escrito para o utilizador nao o perder */
+ mostrarToast(x.status===429?"Aguarde uns segundos e tente de novo":x.status===400?"Resposta recusada. Veja HTML, links e tamanho":"Não foi possível enviar agora");
+ atualizar();
+@@ -2420,7 +2421,7 @@ window.anexarFicheiro=function(){
+ <script src="LUME/formatador.js"></script><script src="LUME/dialogo.js"></script>
+ <script src="LUME/fisica.js"></script><script src="LUME/vendor/xlang-codigo.js"></script><script src="LUME/codigo.js"></script><script src="LUME/projeto.js"></script><script src="LUME/despachante.js"></script><script src="LUME/pesquisa_palavras.js"></script><script src="LUME/embeddings.js"></script><script src="LUME/pesquisa_flash.js"></script>
+ <script src="LUME/editor/lume-editor.js"></script>
+-<script src="LUME/editor/lume-projeto.js"></script>
++<script src="LUME/editor/lume-projeto.js"></script><script src="LUME/ensinar.js"></script>
+ <!-- Definições carregadas de LUME/definicoes.html -->
+ <script id="lume-defs-loader">
+ (function(){
+diff --git a/mobile.html b/mobile.html
+index d168e37..b4dca58 100644
+--- a/mobile.html
++++ b/mobile.html
+@@ -1415,11 +1415,11 @@ function adicionarPedidoReacao(){const d=document.createElement("div");d.classNa
+ /* Identificador aleatorio do aparelho: o servidor conta 1 voto por aparelho (e rede) em cada resposta. */
+ function idDispositivo(){try{var k="lume_disp",v=localStorage.getItem(k);if(!v){v=String(window.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,12)).replace(/[^\w-]/g,"").slice(0,40);localStorage.setItem(k,v)}return v}catch(e){return""}}
+ function votarLume(texto,voto){fetch(URL_API_BOTQL+"/api/lume/aprendido/voto",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({texto:texto,voto:voto,dispositivo:idDispositivo()})}).catch(()=>{})}
+-function abrirEnsinar(acoes){
++function abrirEnsinar(acoes,opc){
+ let q=acoes.previousElementSibling;
+ while(q&&!q.classList.contains("usuario"))q=q.previousElementSibling;
+ if(!q)return;
+-const pergunta=q.textContent.trim();
++const lerPergunta=function(){return q.textContent.trim()};
+ /* Limites do backend (/api/lume/aprendido/ensinar) */
+ const MAX=1200,MIN=10;
+ const HOST=/^https?:\/\/([a-z0-9-]+\.)*(wikipedia\.org|stackoverflow\.com|stackexchange\.com)(\/|$)/i;
+@@ -1565,14 +1565,15 @@ atualizar();
+ 
+ env.addEventListener("click",function(){
+ const n=norm(ta.value),p=problemas(n);
++if(opc&&opc.validar){const v=opc.validar();if(v){mostrarToast(v);return}}
+ if(n.length<MIN){mostrarToast("Escreva uma resposta mais completa");return}
+ if(p.length){mostrarToast(p[0]);return}
+ const nm=limparNomeAutor(nomeIn.value);
+ if(nomeIn.value.trim()&&!nomeAutorValido(nm)){mostrarToast("Esse nome não pode ser usado como autor");nomeIn.focus();return}
+ guardarNomeEnsino(nm);
+ env.disabled=true;
+-fetch(URL_API_BOTQL+"/api/lume/aprendido/ensinar",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify((function(){var au=nomeEnsino(),o={pergunta:pergunta,resposta:paraEnvio(n)};if(au)o.autor=au;return o})())}).then(function(x){
+-if(x.ok){d.remove();mostrarToast("Obrigado por ensinar");return}
++fetch(URL_API_BOTQL+"/api/lume/aprendido/ensinar",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify((function(){var au=nomeEnsino(),o={pergunta:lerPergunta(),resposta:paraEnvio(n)};if(au)o.autor=au;return o})())}).then(function(x){
++if(x.ok){d.remove();mostrarToast("Obrigado por ensinar");if(opc&&opc.aoEnviar)opc.aoEnviar(lerPergunta(),n);return}
+ /* em caso de erro mantem o texto escrito para o utilizador nao o perder */
+ mostrarToast(x.status===429?"Aguarde uns segundos e tente de novo":x.status===400?"Resposta recusada. Veja HTML, links e tamanho":"Não foi possível enviar agora");
+ atualizar();
+@@ -2446,7 +2447,7 @@ window.anexarFicheiro=function(){
+ <script src="LUME/formatador.js"></script><script src="LUME/dialogo.js"></script>
+ <script src="LUME/fisica.js"></script><script src="LUME/vendor/xlang-codigo.js"></script><script src="LUME/codigo.js"></script><script src="LUME/projeto.js"></script><script src="LUME/despachante.js"></script><script src="LUME/pesquisa_palavras.js"></script><script src="LUME/embeddings.js"></script><script src="LUME/pesquisa_flash.js"></script>
+ <script src="LUME/editor/lume-editor.js"></script>
+-<script src="LUME/editor/lume-projeto.js"></script><script src="LUME/voltar.js"></script>
++<script src="LUME/editor/lume-projeto.js"></script><script src="LUME/voltar.js"></script><script src="LUME/ensinar.js"></script>
+ <!-- Definições carregadas de LUME/definicoes.html -->
+ <script id="lume-defs-loader">
+ (function(){
+diff --git a/sw.js b/sw.js
+index a82a270..c29e013 100644
+--- a/sw.js
++++ b/sw.js
+@@ -11,7 +11,7 @@
+    antigas de uma vez, mudar VERSAO. Os ficheiros do bot sao descobertos sozinhos em LUME/bot/arquivos.json. */
+ "use strict";
+ 
+-var VERSAO = "0.5.88";
++var VERSAO = "0.5.89";
+ var P = "lume-";
+ var C_SHELL = P + "shell-" + VERSAO;
+ var C_DADOS = P + "dados-" + VERSAO;
+@@ -46,6 +46,7 @@ var NUCLEO = [
+   "LUME/editor/editor.html",
+   "LUME/projeto.js",
+   "LUME/voltar.js",
++  "LUME/ensinar.js",
+   "LUME/vendor/xlang-projeto.js",
+   "LUME/vendor/xlang-editar.js",
+   "LUME/vendor/nlp.min.js",
+-- 
+2.43.0
+
