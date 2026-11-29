@@ -40,9 +40,11 @@ function depoisDeDoisPontos(q){
 function semProjeto(){return ok("Ainda não há um projeto aberto. Diz «cria um projeto» com um nome, ou «abre o projeto» com o nome dele.")}
 function erro(e){return ok(String(e&&e.message||e).replace(/^[A-Za-z]+: /,"").replace(/^./,function(c){return c.toUpperCase()}))}
 
+var pendNome=0;
 async function responder(q){
  q=String(q||"").trim();
  if(!q||q.length>4000)return null;
+ if(pendNome){var _ag=Date.now()-pendNome<180000;pendNome=0;if(_ag&&/^[\w\- ]{1,40}$/.test(q)&&!/\b(projeto|ficheiro|arquivo)\b/i.test(q))q="cria um projeto "+q}
  var n=nz(q),L=P();
  var fala=/\b(projetos?|ficheiros?|arquivos?)\b/.test(n)||(/\bexemplo\b/.test(n)&&!!(window.XLangProjeto&&window.XLangProjeto.atual()));
  var caminho=caminhoDe(n,q);
@@ -56,7 +58,7 @@ async function responder(q){
   }
   if(/\bprojeto\b/.test(n)&&(verbo("cria|criar|crie|faz|fazer|inicia")||/\bnovo projeto\b/.test(n))&&!verbo("abre|abrir|abra")&&!/\b(ficheiro|arquivo)\b/.test(n)&&!/\bexemplo\b/.test(n)){
    var nm=nomeProjeto(n,q);
-   if(!nm)return ok("Que nome queres dar ao projeto? Usa letras, números, espaços ou hífens, até 40 caracteres.");
+   if(!nm){pendNome=Date.now();return ok("Que nome queres dar ao projeto? Usa letras, números, espaços ou hífens, até 40 caracteres.")}
    var ex=await L.lista();
    if(ex.indexOf(nm)>=0)return ok("O projeto «"+nm+"» já existe. Diz «abre o projeto "+nm+"» para o usares.");
    await L.criar(nm);window.XLangProjeto.abrir(nm);

@@ -629,3 +629,8 @@ Lume - historico de versoes
 
 0.5.95
 - A correcao da resolucao entende condicoes e substituicoes ("fazendo x²=a", "voltando a x²=a", "x=±1", "a=1 ou a=4"): converte o enunciado para a nova variavel, verifica cada passo, a volta a variavel original e o conjunto final de solucoes. Serve para qualquer substituicao polinomial, nao so x².
+
+0.5.96
+- A correcao da resolucao passou a entender condicoes com varias variaveis e funcoes (F=m*a, "se a=v*t", x^x, xlnx): verifica cada passo com as condicoes e avisa quando a propria condicao e falsa (com um exemplo numerico).
+- "Como seria a resolucao?" depois de uma correcao resolve a equacao do enunciado.
+- "Cria um projeto" passa a aceitar o nome na mensagem seguinte.

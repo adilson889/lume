@@ -833,6 +833,7 @@ function afirmacaoErrada(q){
 async function tentar(q){
  var _q0=q,NV=nivelModelo(),FL=NV==="flash",raciocinio=FL?function(){}:_racOrig;
  try{var _sr=comandoSemResposta(q);if(_sr&&typeof window.lumeOnReply==="function"){window.lumeOnReply({text:_sr});return true}}catch(_){}
+ try{if(window._lumeEqCorr&&/^\s*(como (seria|ficaria|fica|se faz|faco|fa[cç]o)( a| o)?( resolu[cç][aã]o| certo)?|mostra( me)?( a)?( resolu[cç][aã]o| passo a passo)|(a )?resolu[cç][aã]o( certa| correta)?|passo a passo)\s*[?!.]*\s*$/i.test(q)){q=window._lumeEqCorr;window._lumeEqCorr=null}else if(!/\n|=/.test(q)&&q.length<60&&window._lumeEqCorr)window._lumeEqCorr=null}catch(_){}
  try{var _cr=corrigirResolucao(q,FL);if(_cr&&typeof window.lumeOnReply==="function"){raciocinio("Vou ler cada passo e verificar se é equivalente ao anterior.");window.lumeOnReply({text:_cr});return true}}catch(_){}
  if(NV==="x"){var _nx=0;raciocinio=function(t,ms){_nx++;return _racOrig("["+_nx+"] "+t,ms)};
   try{if(typeof window.lumeOnReply==="function"&&q.length<=160){var _er=afirmacaoErrada(q);if(_er){raciocinio("Li uma afirmação e vou verificá-la antes de responder, sem concordar só por concordar.");raciocinio("Conferi a conta ou o conceito e a minha verificação "+(/^Correto/.test(_er)?"confirma":"contradiz")+" o que disseste.");window.lumeOnReply({text:_er});return true}}}catch(_){}
@@ -1385,7 +1386,7 @@ function corrigirComSubst(ls,pede,FL){
    var f=LP.add(it.L,it.R,-1);
    if(!g0){
     g0=compor(f);
-    if(!g0)return "**Correção da resolução**\n\n`"+it.txt+"` não se escreve só com `"+Ptxt+"`: tem termos que não são potências dessa expressão. A substituição `"+Ptxt+" = "+w+"` não serve para esta equação.";
+    if(!g0){window._lumeEqCorr=it.txt;return "**Correção da resolução**\n\n`"+it.txt+"` não se escreve só com `"+Ptxt+"`: tem termos que não são potências dessa expressão. A substituição `"+Ptxt+" = "+w+"` não serve para esta equação.";}
     Wt=raizes(g0);out.push(n+". `"+it.txt+"`  (enunciado)");prevW=g0;prevT=it.txt;continue}
    if(it.cv){claim=uniq(it.cv.map(function(v){return Math.round(v*1e9)/1e9}));claimT=it.txt}
    else if(it.pm!==null&&/^[a-z]$/.test(it.seg)){claim=uniq([it.pm,-it.pm].map(function(v){return Math.round(v*1e9)/1e9}));claimT=it.txt}
@@ -1417,12 +1418,122 @@ function corrigirComSubst(ls,pede,FL){
  }else{
   r+="Todos os passos estão corretos."+(Xt&&claim?" Resposta: "+fmt(Xt,X)+".":"");
  }
+ if(erro>=0||claimErr){window._lumeEqCorr=items[0].txt}
  if(erro>=0||claimErr)r+=FL?"\n\nQueres só o resultado? Escreve `resolve "+items[0].txt+"`.":"\n\nQueres a resolução passo a passo? Escreve só a equação: `"+items[0].txt+"`.";
  if(ign)r+="\n\n_Ignorei "+ign+(ign===1?" linha":" linhas")+" sem equação._";
  return r;
 }
 /* Corrige a resolucao de uma equacao escrita pelo aluno (polinomial, uma incognita): verifica cada passo */
-function corrigirResolucao(q,FL){
+/* Motor numerico geral: expressoes com varias variaveis e funcoes (x^x, xlnx, F=m*a...) para verificar condicoes e passos */
+var LG=(function(){
+ var FN={sqrt:Math.sqrt,asin:Math.asin,acos:Math.acos,atan:Math.atan,sin:Math.sin,cos:Math.cos,tan:Math.tan,log:Math.log10,ln:Math.log,exp:Math.exp,abs:Math.abs};
+ var FNS=Object.keys(FN).sort(function(a,b){return b.length-a.length});
+ function tok(t){
+  t=t.toLowerCase().replace(/[−–]/g,"-").replace(/×|·/g,"*").replace(/÷/g,"/").replace(/(\d),(\d)/g,"$1.$2").replace(/[\[{]/g,"(").replace(/[\]}]/g,")");
+  t=t.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g,function(m){return "^"+m.split("").map(function(h){return "⁰¹²³⁴⁵⁶⁷⁸⁹".indexOf(h)}).join("")});
+  var r=[],i=0,m;
+  while(i<t.length){
+   var c=t.charAt(i);
+   if(/\s/.test(c)){i++;continue}
+   if((m=/^\d+(?:\.\d+)?/.exec(t.slice(i)))){r.push({n:parseFloat(m[0])});i+=m[0].length;continue}
+   if(/[a-z]/.test(c)){
+    var run=/^[a-z]+/.exec(t.slice(i))[0],parts=[],j=0,temF=false;
+    while(j<run.length){var f=null;for(var k=0;k<FNS.length;k++)if(run.substr(j,FNS[k].length)===FNS[k]){f=FNS[k];break}
+     if(f){parts.push({f:f});j+=f.length;temF=true}else{parts.push({v:run.charAt(j)});j++}}
+    if(run.length>=3&&!temF)throw 0;
+    parts.forEach(function(p){r.push(p)});i+=run.length;continue}
+   if("+-*/^()".indexOf(c)<0)throw 0;
+   r.push({o:c});i++;
+  }
+  return r;
+ }
+ function parse(t){
+  var tk=tok(t),p=0,vars={};
+  function ok(o){return tk[p]&&tk[p].o===o}
+  function inicio(x){return x&&(x.n!==undefined||x.v||x.f||x.o==="(")}
+  function soma(){var a=termo();while(ok("+")||ok("-")){var o=tk[p++].o,b=termo();a=(function(a,b,o){return function(e){return o==="+"?a(e)+b(e):a(e)-b(e)}})(a,b,o)}return a}
+  function termo(){var a=unario();
+   while(ok("*")||ok("/")||inicio(tk[p])){var o="*";if(ok("*")||ok("/"))o=tk[p++].o;var b=unario();a=(function(a,b,o){return function(e){return o==="*"?a(e)*b(e):a(e)/b(e)}})(a,b,o)}
+   return a}
+  function unario(){if(ok("-")){p++;var a=unario();return function(e){return -a(e)}}if(ok("+")){p++;return unario()}return pot()}
+  function pot(){var b=atom();if(ok("^")){p++;var x=unario();return function(e){return Math.pow(b(e),x(e))}}return b}
+  function atom(){
+   var k=tk[p++];if(!k)throw 0;
+   if(k.n!==undefined)return function(){return k.n};
+   if(k.v){vars[k.v]=1;return function(e){return e[k.v]}}
+   if(k.f){var a;if(ok("(")){p++;a=soma();if(!ok(")"))throw 0;p++}else a=pot();var fn=FN[k.f];return function(e){return fn(a(e))}}
+   if(k.o==="("){var r=soma();if(!ok(")"))throw 0;p++;return r}
+   throw 0}
+  var f=soma();if(p<tk.length)throw 0;
+  return {f:f,vars:Object.keys(vars)};
+ }
+ return {parse:parse};
+})();
+function corrigirGeral(q,FL){
+ try{
+  var raw=String(q||"");if(raw.length>1500||(raw.match(/=/g)||[]).length<2)return null;
+  var ls=raw.replace(/\r/g,"").replace(/<=>|=>|<->|->|[⇒⟹→⇔↔]/g,"\n").split(/\n+/).map(function(x){return x.trim()}).filter(Boolean);
+  var STOP=/^(?:se|fazendo|fazemos|facamos|façamos|seja|considera\w*|chamando|chamemos|ponho|põe|poe|pomos|substitu\w*|sendo|suponha\w*|admitindo|vamos(?:\s+fazer)?|analis\w*|verific\w*|corrig\w*|confer\w*|avali\w*|revis\w*|ajud\w*|v[eê]|resolu[cç][aã]o|exerc[ií]cio|nest[ea]|ness[ea]|est[ea]|ess[ea]|isso|isto|voltando|onde errei|tá certo|ta certo|está certo|esta certo|[:\/\-…]|\.{2,})\s*/i;
+  var itens=[],ign=0,regras=[];
+  ls.forEach(function(l){
+   var s=l.replace(/^(?:\d+\s*[\).:-]|[-•*]|passo\s*\d+\s*[:.-]?|linha\s*\d+\s*[:.-]?)\s*/i,"").replace(/[.;,]+\s*$/,"").trim(),pre="",m2;
+   if((s.match(/=/g)||[]).length!==1){if(s.indexOf("=")>=0)ign++;return}
+   var antes;do{antes=s;m2=STOP.exec(s);if(m2&&m2[0]){pre+=" "+m2[0];s=s.slice(m2[0].length)}}while(s!==antes&&s);
+   var lado=s.split("="),A,B;
+   if(/^[a-z]\s+\S/.test(lado[0])&&/(voltando|volta)/i.test(pre))lado[0]=lado[0].replace(/^[a-z]\s+/,"");
+   try{A=LG.parse(lado[0]);B=LG.parse(lado[1])}catch(e){ign++;return}
+   itens.push({txt:s.trim(),pre:pre.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,""),A:A,B:B,L:lado[0].trim(),R:lado[1].trim()});
+  });
+  var pede=/\b(corrig|verific|confer|analis|avali|revis|errei|ajud)/i.test(raw)||/\b(certo|errado)\s*\?/i.test(raw);
+  if(itens.length<2||(itens.length<3&&!pede))return null;
+  var DK=/\b(se|fazendo|fazemos|facamos|seja|considera\w*|chamando|chamemos|ponho|poe|pomos|substitu\w*|sendo|suponha\w*|admitindo|vamos)\b/;
+  var ND=itens.filter(function(it){return !DK.test(it.pre)}).length;
+  if(ND<1)return null;
+  function rnd(){return 0.7+Math.random()*1.9}
+  function amostra(regs,vs){var e={};vs.forEach(function(v){e[v]=rnd()});regs.forEach(function(r){e[r.w]=r.expr.f(e)});return e}
+  function livres(its,regs){var s={};its.forEach(function(it){it.A.vars.concat(it.B.vars).forEach(function(v){s[v]=1})});regs.forEach(function(r){r.expr.vars.concat([r.w]).forEach(function(v){s[v]=1})});var asg={};regs.forEach(function(r){asg[r.w]=1});return Object.keys(s).filter(function(v){return !asg[v]})}
+  function num(x){return String(Math.round(x*1e4)/1e4).replace(".",",")}
+  function pr(a,b){if(!isFinite(a)||!isFinite(b))return null;return Math.abs(a-b)<=1e-7*(1+Math.abs(a)+Math.abs(b))}
+  function equiv(p,c,regs){
+   var vs=livres([p,c],regs),k=null,n=0,i;
+   for(i=0;i<12;i++){var e=amostra(regs,vs),dp=p.A.f(e)-p.B.f(e),dc=c.A.f(e)-c.B.f(e);
+    if(!isFinite(dp)||!isFinite(dc))continue;n++;
+    if(Math.abs(dp)<1e-9&&Math.abs(dc)<1e-9)continue;
+    if(Math.abs(dp)<1e-9||Math.abs(dc)<1e-9)return false;
+    var r=dc/dp;if(k===null)k=r;else if(Math.abs(r-k)>1e-6*(1+Math.abs(k)))return false}
+   return n>=3}
+  var out=[],erro=-1,msg="",prev=null,primeiro=null,tem=false;
+  for(var i=0;i<itens.length;i++){
+   var it=itens[i],n=out.length+1;
+   if(DK.test(it.pre)){
+    var Ls=/^[a-z]$/.test(it.L),Rs=/^[a-z]$/.test(it.R);
+    var w=null,ex=null;
+    if(Rs&&it.A.vars.indexOf(it.R)<0){w=it.R;ex=it.A}else if(Ls&&it.B.vars.indexOf(it.L)<0){w=it.L;ex=it.B}
+    if(w){regras.push({w:w,expr:ex});out.push(n+". `"+it.txt+"`  condição entendida: "+w+" passa a valer "+(w===it.R?it.L:it.R));continue}
+    var vs2=livres([it],regras),bad=null,e2;
+    for(var z=0;z<8&&!bad;z++){e2=amostra(regras,vs2);var a=it.A.f(e2),b=it.B.f(e2);if(isFinite(a)&&isFinite(b)&&pr(a,b)===false)bad={e:e2,a:a,b:b}}
+    if(bad){
+     var ps=vs2.map(function(v){return v+" = "+num(bad.e[v])}).join(", ");
+     var dica="";try{var ok2=true;for(var z2=0;z2<6;z2++){var e3=amostra(regras,vs2),a3=it.A.f(e3),b3=Math.exp(it.B.f(e3));if(isFinite(a3)&&isFinite(b3)&&pr(a3,b3)===false)ok2=false}if(ok2)dica=" Talvez quisesses `"+it.L+" = e^("+it.R+")`."}catch(_){}
+     out.push(n+". `"+it.txt+"`  **condição falsa**");
+     if(erro<0){erro=i;msg="`"+it.L+" = "+it.R+"` não é uma igualdade verdadeira. Com "+(ps||"valores quaisquer")+": o primeiro lado dá "+num(bad.a)+" e o segundo dá "+num(bad.b)+"."+dica}
+    }else out.push(n+". `"+it.txt+"`  condição entendida (identidade verdadeira)");
+    continue}
+   if(!prev){prev=it;primeiro=it;out.push(n+". `"+it.txt+"`  (enunciado)");continue}
+   var oke=equiv(prev,it,regras);
+   if(!oke&&erro<0){erro=i;msg="este passo não decorre do anterior"+(regras.length?" nem com as condições dadas":"")+": testei valores diferentes e as equações não dão o mesmo resultado."}
+   out.push(n+". `"+it.txt+"`"+(oke?"  certo":"  **erro**"));prev=it;
+  }
+  var r="**Correção da resolução**\n\n"+out.join("\n")+"\n\n";
+  if(erro>=0)r+="**Primeiro erro, linha "+(erro+1)+":** "+msg;
+  else r+="Todos os passos estão corretos"+(regras.length?" com as condições dadas":"")+".";
+  if(erro>=0&&primeiro)window._lumeEqCorr=primeiro.txt;
+  if(ign)r+="\n\n_Ignorei "+ign+(ign===1?" linha":" linhas")+" sem equação._";
+  return r;
+ }catch(e){return null}
+}
+function corrigirResolucao(q,FL){var r=corrigirResolucao0(q,FL);if(r)return r;return corrigirGeral(q,FL)}
+function corrigirResolucao0(q,FL){
  try{
   var raw=String(q||"");if(raw.length>1500)return null;
   var pede=/\b(corrig[ei]\w*|verific[ao]\w*|confer[ei]\w*|analis[ae]\w*|avali[ae]\w*|revis[ao]\w*|v[eê] se (est[aá]|fiz|isto|isso)|errei|ajud[ao]\w*[^\n]{0,25}\b(exerc[ií]cio|resolu[cç][aã]o|conta|equa[cç][aã]o|problema))\b|\b(est[aá]|ficou|fiz)\s+(certo|bem|correto|errado|mal)|\b(certo|correto|bem|errado)\s*\?|\b(onde|em que (passo|linha))\s+(errei|errou|est[aá] o erro|me enganei)|\bsera que (est[aá]|fiz)/i.test(raw)||/^\s*(corrige|corrigir|verifica|verifique|confere|analisa|analise|avalia|ajuda|ajude|v[eê])\b/i.test(raw);
@@ -1504,6 +1615,7 @@ function corrigirResolucao(q,FL){
   var rs=sol.length?sol.map(function(v){return V+" = "+num(v)}).join("  ou  "):"";
   var r="**Correção da resolução**\n\n"+out.join("\n")+"\n\n";
   if(erro>=0){
+   window._lumeEqCorr=eqs[0].txt;
    r+="**Primeiro erro, linha "+(erro+1)+":** de `"+eqs[erro-1].txt+"` para `"+eqs[erro].txt+"`, "+msg;
    if(rs)r+="\n\n**Resposta certa:** "+rs;
    r+=FL?"\n\nQueres só o resultado? Escreve `resolve "+eqs[0].txt+"`.":"\n\nQueres a resolução passo a passo? Escreve só a equação: `"+eqs[0].txt+"`.";

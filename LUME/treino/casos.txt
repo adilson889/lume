@@ -308,5 +308,8 @@ Analisa isso: 2x+3=11 => 2x=14 => x=7 | erro
 Ajuda nesse exercício: 3x-5=10 => 3x=5 => x=5/3 | erro
 2x+3=11 => 2x=8 => x=4 tá certo? | certo
 Verifica: x²-1=0 => fazendo x²=a => a-1=0 => a=1 => voltando a x²=a => x=±1 | estao corretos
-Verifica: x²-1=0 => fazendo x²=a => a-1=0 => a=1 => voltando a x²=a => x=1 | faltam soluções
+Verifica: x²-1=0 => fazendo x²=a => a-1=0 => a=1 => voltando a x²=a => x=1 | faltam solucoes
 Analisa: x²-9=0 => x²=9 => x=±3 | estao corretos
+F=m*a => se a=v*t => F=m*v*t | estao corretos
+F=m*a => se a=v*t => F=m*v*t*2 | erro
+Analisa: x^x-1=0 => fazendo x^x=xlnx => xlnx-1=0 | condicao falsa
