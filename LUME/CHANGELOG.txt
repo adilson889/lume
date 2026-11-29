@@ -613,3 +613,6 @@ Lume - historico de versoes
 
 0.5.90
 - Primeira saudacao sem nome guardado: o Lume cumprimenta pela hora do aparelho e pergunta "Por favor, qual e o teu nome?" (no maximo 3 vezes). A resposta e validada para nao tomar frases ou verbos por nomes. "esquece o meu nome" apaga o nome.
+
+0.5.91
+- Nomes: lista de ~280 nomes comuns (Ester, Walter, Amilcar...) aceites mesmo que acabem em -er/-ar/-ir; o filtro de verbos so se aplica a palavras fora da lista.

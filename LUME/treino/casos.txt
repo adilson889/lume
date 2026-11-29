@@ -301,3 +301,4 @@ cria uma variável ativa verdadeira | const ativa: boolean = true
 ola | (teu nome|como te chamas)
 ola >> adilson | prazer, adilson
 ola >> maria jose | prazer, maria
+ola >> ester | prazer, ester
