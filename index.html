@@ -1418,11 +1418,11 @@ function adicionarPedidoReacao(){const d=document.createElement("div");d.classNa
 /* Identificador aleatorio do aparelho: o servidor conta 1 voto por aparelho (e rede) em cada resposta. */
 function idDispositivo(){try{var k="lume_disp",v=localStorage.getItem(k);if(!v){v=String(window.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,12)).replace(/[^\w-]/g,"").slice(0,40);localStorage.setItem(k,v)}return v}catch(e){return""}}
 function votarLume(texto,voto){fetch(URL_API_BOTQL+"/api/lume/aprendido/voto",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({texto:texto,voto:voto,dispositivo:idDispositivo()})}).catch(()=>{})}
-function abrirEnsinar(acoes){
+function abrirEnsinar(acoes,opc){
 let q=acoes.previousElementSibling;
 while(q&&!q.classList.contains("usuario"))q=q.previousElementSibling;
 if(!q)return;
-const pergunta=q.textContent.trim();
+const lerPergunta=function(){return q.textContent.trim()};
 /* Limites do backend (/api/lume/aprendido/ensinar) */
 const MAX=1200,MIN=10;
 const HOST=/^https?:\/\/([a-z0-9-]+\.)*(wikipedia\.org|stackoverflow\.com|stackexchange\.com)(\/|$)/i;
@@ -1568,14 +1568,15 @@ atualizar();
 
 env.addEventListener("click",function(){
 const n=norm(ta.value),p=problemas(n);
+if(opc&&opc.validar){const v=opc.validar();if(v){mostrarToast(v);return}}
 if(n.length<MIN){mostrarToast("Escreva uma resposta mais completa");return}
 if(p.length){mostrarToast(p[0]);return}
 const nm=limparNomeAutor(nomeIn.value);
 if(nomeIn.value.trim()&&!nomeAutorValido(nm)){mostrarToast("Esse nome não pode ser usado como autor");nomeIn.focus();return}
 guardarNomeEnsino(nm);
 env.disabled=true;
-fetch(URL_API_BOTQL+"/api/lume/aprendido/ensinar",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify((function(){var au=nomeEnsino(),o={pergunta:pergunta,resposta:paraEnvio(n)};if(au)o.autor=au;return o})())}).then(function(x){
-if(x.ok){d.remove();mostrarToast("Obrigado por ensinar");return}
+fetch(URL_API_BOTQL+"/api/lume/aprendido/ensinar",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify((function(){var au=nomeEnsino(),o={pergunta:lerPergunta(),resposta:paraEnvio(n)};if(au)o.autor=au;return o})())}).then(function(x){
+if(x.ok){d.remove();mostrarToast("Obrigado por ensinar");if(opc&&opc.aoEnviar)opc.aoEnviar(lerPergunta(),n);return}
 /* em caso de erro mantem o texto escrito para o utilizador nao o perder */
 mostrarToast(x.status===429?"Aguarde uns segundos e tente de novo":x.status===400?"Resposta recusada. Veja HTML, links e tamanho":"Não foi possível enviar agora");
 atualizar();
@@ -2420,7 +2421,7 @@ window.anexarFicheiro=function(){
 <script src="LUME/formatador.js"></script><script src="LUME/dialogo.js"></script>
 <script src="LUME/fisica.js"></script><script src="LUME/vendor/xlang-codigo.js"></script><script src="LUME/codigo.js"></script><script src="LUME/projeto.js"></script><script src="LUME/despachante.js"></script><script src="LUME/pesquisa_palavras.js"></script><script src="LUME/embeddings.js"></script><script src="LUME/pesquisa_flash.js"></script>
 <script src="LUME/editor/lume-editor.js"></script>
-<script src="LUME/editor/lume-projeto.js"></script>
+<script src="LUME/editor/lume-projeto.js"></script><script src="LUME/ensinar.js"></script>
 <!-- Definições carregadas de LUME/definicoes.html -->
 <script id="lume-defs-loader">
 (function(){

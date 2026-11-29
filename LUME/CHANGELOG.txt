@@ -607,3 +607,6 @@ Lume - historico de versoes
 - Os dados dos projetos vivem na pagina do chat, nos modulos XLang xlang-projeto e xlang-editar (copias em LUME/vendor/, para funcionar offline e na app); o editor so mostra e pede alteracoes por mensagens (LUME/editor/lume-projeto.js).
 - sw.js: ficheiros novos no cache offline. index.html e mobile.html ja carregam os scripts novos.
 - Botao Voltar da app (LUME/voltar.js, so no mobile.html): fecha sempre a camada de cima (resultado e editor de projetos, editor, executar codigo, janelas, painel, folhas, menu da conversa, selecao de conversas, definicoes, barra lateral) e so sai da app quando estas no chat.
+
+0.5.89
+- Ensinar o Lume a partir do inicio passa a ser uma folha com a pergunta e o editor da resposta num so ecra (LUME/ensinar.js), em vez da sequencia de mensagens do chat; corrige o texto "Vamos ensinar-me". Reaproveita o editor que ja existia (abrirEnsinar ganhou o parametro opcional opc com validar e aoEnviar; a pergunta passa a ser lida no momento do envio). Guarda o rascunho se a folha for fechada sem enviar, o Voltar fecha-a e, depois de enviar, o chat mostra um cartao com a pergunta e a resposta ensinadas. O caminho a partir de "Ainda nao sei" nao muda.

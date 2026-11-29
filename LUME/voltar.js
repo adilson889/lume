@@ -18,6 +18,8 @@ var camadas=[
  function(){var o=el("exec-ov");if(!o)return false;var b=o.querySelector(".exec-topo button");if(b)b.click();else o.remove();return true},
  /* janelas de aviso, confirmacao, renomear e codigo */
  function(){var m=el("modal-overlay");if(!m||!m.classList.contains("show"))return false;fecharModal();return true},
+ /* folha Ensinar o Lume */
+ function(){return!!(window.lumeFecharEnsinar&&window.lumeFecharEnsinar())},
  /* painel */
  function(){var p=el("painel");if(!p)return false;var x=p.querySelector(".painel-x");if(x)x.click();else p.remove();return true},
  /* folhas por baixo: modelos, pensamentos, menu da conversa */
