@@ -313,3 +313,7 @@ Analisa: x²-9=0 => x²=9 => x=±3 | estao corretos
 F=m*a => se a=v*t => F=m*v*t | estao corretos
 F=m*a => se a=v*t => F=m*v*t*2 | erro
 Analisa: x^x-1=0 => fazendo x^x=xlnx => xlnx-1=0 | condicao falsa
+x³-1=0 | x = 1
+x^4-5x^2+4=0 | x = 2
+x³-6x²+11x-6=0 | x = 3
+x^3-2x-5=0 | 2.{0,3}0945

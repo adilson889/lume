@@ -634,3 +634,6 @@ Lume - historico de versoes
 - A correcao da resolucao passou a entender condicoes com varias variaveis e funcoes (F=m*a, "se a=v*t", x^x, xlnx): verifica cada passo com as condicoes e avisa quando a propria condicao e falsa (com um exemplo numerico).
 - "Como seria a resolucao?" depois de uma correcao resolve a equacao do enunciado.
 - "Cria um projeto" passa a aceitar o nome na mensagem seguinte.
+
+0.5.97
+- Resolve equacoes polinomiais do 3.o ao 8.o grau, passo a passo: evidencia, potencia isolada, bi-quadrada (com "fazendo x²=t"), raizes racionais por divisao (Ruffini) e valores aproximados quando nao ha raizes racionais.

@@ -1670,7 +1670,7 @@ function equacao(q){
  var l,r;
  try{l=poly(lados[0]);r=poly(lados[1])}
  catch(e){
-  if(e==="nl")return ER("Só resolvo equações do 1.º e 2.º grau com uma incógnita.");
+  if(e==="nl")return ER("Só resolvo equações polinomiais até ao 8.º grau com uma incógnita.");
   if(e==="z")return ER("Não dá para dividir por zero.");
   return null;
  }
@@ -1680,8 +1680,64 @@ function equacao(q){
  var X=nv[0],P=add(l,r,-1),g=grau(P);
  function Z(v){return Math.abs(v)<1e-12?0:v}
  var c0=Z(P[0]||0),c1=Z(P[1]||0),c2=Z(P[2]||0);
- if(grau(P)>2)return ER("Só resolvo equações do 1.º e 2.º grau com uma incógnita.");
  function F(n){n=Math.round(n*1e6)/1e6;if(n===0)n=0;return String(n).replace(".",",").replace("-","−")}
+ if(grau(P)>2){
+  /* equacoes de grau 3 a 8: evidencia, binomio, bi-quadrada, raizes racionais (Ruffini) e aproximacao */
+  var SUPD2="⁰¹²³⁴⁵⁶⁷⁸⁹";
+  var sup=function(k){return String(k).split("").map(function(h){return SUPD2.charAt(+h)}).join("")};
+  var pt=function(a){var o="";for(var k=a.length-1;k>=0;k--){var c=Z(a[k]||0);if(c===0)continue;var mg=Math.abs(c),pw=k===0?"":X+(k===1?"":sup(k)),bd=k===0?F(mg):(mg===1?"":F(mg))+pw;o+=o===""?(c<0?"−":"")+bd:" "+(c<0?"−":"+")+" "+bd}return o||"0"};
+  var Q=P.slice(0,grau(P)+1).map(Z),L3=["Passar tudo para o mesmo lado: "+mx(pt(Q)+" = 0")],rts=[];
+  var ev=function(a,x){var s=0;for(var k=a.length-1;k>=0;k--)s=s*x+a[k];return s};
+  var quad=function(a){var g=grau(a);if(g===1){rts.push(-a[0]/a[1]);return}if(g===2){var D=a[1]*a[1]-4*a[2]*a[0];if(Math.abs(D)<1e-9)D=0;if(D<0){L3.push("O fator "+mx(pt(a))+" tem "+mx("Δ = "+F(D))+", negativo: não dá raízes reais");return}if(D===0)rts.push(-a[1]/(2*a[2]));else{rts.push((-a[1]-Math.sqrt(D))/(2*a[2]));rts.push((-a[1]+Math.sqrt(D))/(2*a[2]))}L3.push("Fórmula resolvente em "+mx(pt(a))+": "+mx("Δ = "+F(D)))}};
+  var k0=0;while(k0<Q.length&&Q[k0]===0)k0++;
+  if(k0>0){Q=Q.slice(k0);rts.push(0);L3.push("Pôr "+mx(X+(k0>1?sup(k0):""))+" em evidência: "+mx(X+(k0>1?sup(k0):"")+"("+pt(Q)+") = 0")+", logo "+mx(X+" = 0")+" é solução")}
+  var n3=grau(Q),meio=Q.slice(1,n3).every(function(c){return c===0});
+  if(n3<=2)quad(Q);
+  else if(meio){
+   var cc=-Q[0]/Q[n3];L3.push("Isolar a potência: "+mx(X+sup(n3)+" = "+F(cc)));
+   if(n3%2===1){var rv=cc<0?-Math.pow(-cc,1/n3):Math.pow(cc,1/n3);rts.push(rv);L3.push("Raiz de índice "+n3+": "+mx(X+" = "+F(rv)))}
+   else if(cc<-1e-12)L3.push("Uma potência par nunca é negativa: sem solução real");
+   else if(Math.abs(cc)<1e-12)rts.push(0);
+   else{var rv2=Math.pow(cc,1/n3);rts.push(-rv2);rts.push(rv2);L3.push("Raiz de índice "+n3+" (duas soluções, por ser par): "+mx(X+" = ± "+F(rv2)))}
+  }else if(n3===4&&Q[1]===0&&Q[3]===0){
+   L3.push("Equação bi-quadrada. Fazendo "+mx(X+"² = t")+": "+mx(Q[4]===1?"t² "+pt([0,Q[2]]).replace(X,"t")+" "+(Q[0]<0?"−":"+")+" "+F(Math.abs(Q[0]))+" = 0":F(Q[4])+"t² "+(Q[2]<0?"−":"+")+" "+F(Math.abs(Q[2]))+"t "+(Q[0]<0?"−":"+")+" "+F(Math.abs(Q[0]))+" = 0"));
+   var Dt=Q[2]*Q[2]-4*Q[4]*Q[0],ts=[];
+   if(Dt>=-1e-9){Dt=Math.max(Dt,0);ts=Dt===0?[-Q[2]/(2*Q[4])]:[(-Q[2]-Math.sqrt(Dt))/(2*Q[4]),(-Q[2]+Math.sqrt(Dt))/(2*Q[4])]}
+   L3.push("Resolvendo em t: "+(ts.length?ts.map(function(t){return mx("t = "+F(t))}).join(" e "):"sem solução real"));
+   ts.forEach(function(t){if(t<-1e-12)L3.push("Voltando a "+mx(X+"² = "+F(t))+": impossível (quadrado negativo)");else if(Math.abs(t)<1e-12){rts.push(0);L3.push("Voltando a "+mx(X+"² = 0")+": "+mx(X+" = 0"))}else{var sr=Math.sqrt(t);rts.push(-sr);rts.push(sr);L3.push("Voltando a "+mx(X+"² = "+F(t))+": "+mx(X+" = ± "+F(sr)))}});
+  }else{
+   var ent=Q.slice(),mult=1;for(var tt2=0;tt2<8&&ent.some(function(c){return Math.abs(c-Math.round(c))>1e-9});tt2++){ent=ent.map(function(c){return c*10});mult*=10}
+   var okI=ent.every(function(c){return Math.abs(c-Math.round(c))<1e-9&&Math.abs(c)<1e9});
+   if(okI){
+    ent=ent.map(Math.round);
+    var divs=function(m){m=Math.abs(m);var r=[];for(var i=1;i*i<=m&&i<=100000;i++)if(m%i===0){r.push(i);if(i*i!==m)r.push(m/i)}return r};
+    var cur=ent.slice(),guard=0;
+    while(grau(cur)>2&&guard++<8){
+     var a0=cur[0],an=cur[grau(cur)],achou=null;
+     if(a0===0){achou=0}else{
+      var pd=divs(a0),qd=divs(an),cand=[];
+      pd.forEach(function(p){qd.forEach(function(q){cand.push(p/q);cand.push(-p/q)})});
+      cand.sort(function(x,y){return Math.abs(x)-Math.abs(y)});
+      for(var ci=0;ci<cand.length;ci++)if(Math.abs(ev(cur,cand[ci]))<1e-7){achou=cand[ci];break}
+     }
+     if(achou===null)break;
+     var g2=grau(cur),qt=[],rem=cur[g2];for(var kk=g2-1;kk>=0;kk--){qt[kk]=rem;rem=cur[kk]+rem*achou}
+     rts.push(achou);cur=qt;
+     L3.push("Testando divisores do termo independente: "+mx(X+" = "+F(achou))+" é raiz. Dividindo por "+mx("("+X+(achou<0?" + ":" − ")+F(Math.abs(achou))+")")+" fica "+mx(pt(cur)+" = 0"));
+    }
+    if(grau(cur)<=2)quad(cur);
+    else{
+     L3.push("O resto "+mx(pt(cur)+" = 0")+" não tem raízes racionais: valores aproximados");
+     var R0=1+Math.max.apply(null,cur.slice(0,-1).map(function(c){return Math.abs(c/cur[cur.length-1])})),pas=4000,xa=-R0,fa=ev(cur,xa);
+     for(var s2=1;s2<=pas;s2++){var xb=-R0+2*R0*s2/pas,fb=ev(cur,xb);if(fa===0)rts.push(xa);else if(fa*fb<0){var lo=xa,hi=xb;for(var it=0;it<80;it++){var md=(lo+hi)/2;if(ev(cur,lo)*ev(cur,md)<=0)hi=md;else lo=md}rts.push((lo+hi)/2)}xa=xb;fa=fb}
+    }
+   }else return ER("Só resolvo equações do 3.º grau ou superior com coeficientes decimais simples.");
+  }
+  var ur=[];rts.sort(function(x,y){return x-y}).forEach(function(v){if(!ur.length||Math.abs(v-ur[ur.length-1])>1e-6)ur.push(v)});
+  var rs3=ur.length?ur.map(function(v){return mx(X+" = "+F(v))}).join("; "):"sem solução real";
+  L3.push(ur.length?"Soluções reais: "+rs3:"A equação não tem solução real");
+  return {f:ur.length?String(Math.round(ur[0]*1e9)/1e9):"0",m:m0,p:passos(L3),e:"",r:ur.length?rs3:"sem solução real"};
+ }
  function W(n){return n<0?"("+F(n)+")":F(n)}
  function termos(a,b,c){
   var out="";
