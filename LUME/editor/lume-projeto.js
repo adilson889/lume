@@ -7,11 +7,10 @@
    - Quando algo muda (o bot escreve, o usuario guarda), o editor aberto atualiza sozinho.
    - Executar um ficheiro .xl corre-o com o interpretador XLang numa folha por cima do editor.
    Usa do chat (todos opcionais): carregarXlang, xlangClasse, carregarScript, mostrarToast, copiarTexto.
-   Os modulos sao carregados de MODULOS_BASE; depois de enviares os modulos para o repositorio
-   HTMLx-lang, muda MODULOS_COMMIT para o hash do commit que os contem (evita a cache do jsDelivr). */
+   Os modulos xlang-projeto e xlang-editar vivem em LUME/vendor/ (copias do repositorio HTMLx-lang, como o
+   xlang-codigo.js), por isso funcionam offline e na app; ao mudar os modulos, copia-os de novo para la. */
 (function(){
-var MODULOS_COMMIT="884532a3e7738731557e577fbaf3ab212ffa0d80";
-var MODULOS_BASE="https://cdn.jsdelivr.net/gh/adilson889/HTMLx-lang@"+MODULOS_COMMIT+"/modules/";
+var MODULOS_BASE="LUME/vendor/";
 var VARS=["--bg","--bg2","--bg3","--card","--text","--border","--muted","--r","--on"];
 
 function toast(t){if(typeof mostrarToast==="function")mostrarToast(t)}
@@ -170,6 +169,7 @@ window.lumeVoltar=function(){
 };
 
 window.lumeProjeto={
+ voltar:function(){if(folha){fecharFolha();return true}if(frame){fechar();return true}return false},
  abrir:abrir,
  fechar:fechar,
  executar:executar,

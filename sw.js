@@ -11,7 +11,7 @@
    antigas de uma vez, mudar VERSAO. Os ficheiros do bot sao descobertos sozinhos em LUME/bot/arquivos.json. */
 "use strict";
 
-var VERSAO = "0.5.87";
+var VERSAO = "0.5.88";
 var P = "lume-";
 var C_SHELL = P + "shell-" + VERSAO;
 var C_DADOS = P + "dados-" + VERSAO;
@@ -42,6 +42,12 @@ var NUCLEO = [
   "LUME/vendor/katex/katex.min.js",
   "LUME/vendor/katex/katex.min.css",
   "LUME/editor/lume-editor.js",
+  "LUME/editor/lume-projeto.js",
+  "LUME/editor/editor.html",
+  "LUME/projeto.js",
+  "LUME/voltar.js",
+  "LUME/vendor/xlang-projeto.js",
+  "LUME/vendor/xlang-editar.js",
   "LUME/vendor/nlp.min.js",
   "LUME/assets/icons/icon-192.png",
   "LUME/assets/icons/icon-512.png"

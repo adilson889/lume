@@ -601,3 +601,9 @@ Lume - historico de versoes
 
 0.5.87
 - Campo de escrita sempre no formato expandido (texto em cima, botoes por baixo), com o teclado aberto ou fechado. Antes passava a uma so linha quando o campo perdia o foco.
+
+0.5.88
+- Ambiente de projetos: o Lume cria e gere projetos de ficheiros por conversa (LUME/projeto.js: criar e abrir projetos; criar, escrever, mostrar, trocar texto, acrescentar, inserir, apagar e substituir linhas, desfazer, procurar e correr ficheiros XLang) e o editor (LUME/editor/editor.html) ganhou arvore de ficheiros, abas e uma barra de conversa que mostra as alteracoes em tempo real.
+- Os dados dos projetos vivem na pagina do chat, nos modulos XLang xlang-projeto e xlang-editar (copias em LUME/vendor/, para funcionar offline e na app); o editor so mostra e pede alteracoes por mensagens (LUME/editor/lume-projeto.js).
+- sw.js: ficheiros novos no cache offline. index.html e mobile.html ja carregam os scripts novos.
+- Botao Voltar da app (LUME/voltar.js, so no mobile.html): fecha sempre a camada de cima (resultado e editor de projetos, editor, executar codigo, janelas, painel, folhas, menu da conversa, selecao de conversas, definicoes, barra lateral) e so sai da app quando estas no chat.

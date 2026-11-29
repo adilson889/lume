@@ -49,6 +49,8 @@ function tema(){
 }
 var atual=null;
 function fechar(){if(atual){atual.frame.remove();atual=null}}
+/* para o botao Voltar da app (LUME/voltar.js): fecha o editor se estiver aberto e diz se fechou */
+window.lumeEditorFechar=function(){if(!atual)return false;fechar();return true};
 function abrir(h,opc){
  fechar();
  var f=document.createElement("iframe");
