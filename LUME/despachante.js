@@ -1316,12 +1316,12 @@ function graficoFuncao(q){
 function corrigirResolucao(q,FL){
  try{
   var raw=String(q||"");if(raw.length>1500)return null;
-  var pede=/\b(corrig[ei]\w*|verific[ao]\w*|confer[ei]\w*|v[eê] se (est[aá]|fiz)|est[aá] (certo|bem)|errei|revis[ao]\w*)\b[^\n]{0,40}\b(resolu[cç][aã]o|solu[cç][aã]o|passos|contas?|exerc[ií]cio|isto|isso)\b/i.test(raw)||/^\s*(corrige|corrigir|verifica|confere)\b/i.test(raw);
+  var pede=/\b(corrig[ei]\w*|verific[ao]\w*|confer[ei]\w*|analis[ae]\w*|avali[ae]\w*|revis[ao]\w*|v[eê] se (est[aá]|fiz|isto|isso)|errei|ajud[ao]\w*[^\n]{0,25}\b(exerc[ií]cio|resolu[cç][aã]o|conta|equa[cç][aã]o|problema))\b|\b(est[aá]|ficou|fiz)\s+(certo|bem|correto|errado|mal)|\b(certo|correto|bem|errado)\s*\?|\b(onde|em que (passo|linha))\s+(errei|errou|est[aá] o erro|me enganei)|\bsera que (est[aá]|fiz)/i.test(raw)||/^\s*(corrige|corrigir|verifica|verifique|confere|analisa|analise|avalia|ajuda|ajude|v[eê])\b/i.test(raw);
   var t=raw.replace(/\r/g,"").replace(/<=>|=>|<->|->|[⇒⟹→⇔↔]/g,"\n");
   var ls=t.split(/\n+/).map(function(x){return x.trim()}).filter(Boolean);
   var eqs=[],vars={},ignorou=0,G0=LP.grau;
   for(var i=0;i<ls.length;i++){
-   var s0=ls[i].replace(/^(?:\d+\s*[\).:-]|[-•*]|passo\s*\d+\s*[:.-]?|linha\s*\d+\s*[:.-]?)\s*/i,"").replace(/^(?:resolve|resolva|resolver|calcula|calcule|corrige|corrigir|verifica|confere|exerc[ií]cio|problema|enunciado|a minha resolu[cç][aã]o|resolu[cç][aã]o)\b[^=\n]*?[:\s]\s*(?=[^=]*=)/i,"").trim();
+   var s0=ls[i].replace(/^(?:\d+\s*[\).:-]|[-•*]|passo\s*\d+\s*[:.-]?|linha\s*\d+\s*[:.-]?)\s*/i,"").replace(/^(?:resolve|resolva|resolver|calcula|calcule|corrige|corrigir|verifica|verifique|confere|analisa|analise|avalia|ajuda|ajude|v[eê]|exerc[ií]cio|problema|enunciado|a minha resolu[cç][aã]o|resolu[cç][aã]o)\b(?:[^=\n]*:|[^=\n]*?\s)\s*(?=[^=]*=)/i,"").trim();
    var mo=/^([a-z])\s*=\s*([^=]+?)\s*(?:\bou\b|\be\b|;|,)\s*\1\s*=\s*([^=]+?)\s*[.;]*$/i.exec(s0);
    if(mo){
     try{var v1=LP.poly(mo[2].toLowerCase(),{}),v2=LP.poly(mo[3].toLowerCase(),{});
