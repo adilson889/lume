@@ -159,7 +159,25 @@ function aproximada(t,palavras){
 }
 function nomeGuardado(){try{return localStorage.getItem("lume_nome")||""}catch(e){return""}}
 function guardarNome(n){try{localStorage.setItem("lume_nome",n)}catch(e){}}
-var _aguardaEstado=0;
+var _aguardaEstado=0,_aguardaNome=0;
+function lerN(){try{return parseInt(localStorage.getItem("lume_nome_n")||"0",10)||0}catch(e){return 0}}
+function gravarN(v){try{localStorage.setItem("lume_nome_n",String(v))}catch(e){}}
+/* "esquece o meu nome" (a resposta a "qual e o teu nome?" e tratada em dialogo.js, que reescreve para "o meu nome e X") */
+function respostaNome(q){
+ var t0=norm(q).replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim();
+ if(/^(esquece|apaga|remove) (o )?(meu|teu) nome$/.test(t0)||/^esquece (o )?meu nome$/.test(t0)){try{localStorage.removeItem("lume_nome")}catch(e){}return "Pronto, já esqueci o teu nome."}
+ return "";
+}
+/* serve de filtro ao dialogo.js: rejeita respostas que nao parecem um nome */
+window.LumeNomeValido=function(x){
+ var ws=norm(String(x||"")).replace(/[^a-z ]+/g,"").trim().split(/\s+/).filter(Boolean);
+ if(!ws.length||ws.length>3)return false;
+ var COM=/^(estou|estudo|estudar|nada|nao|por|sim|ok|repete|decide|tudo|bem|mal|agora|depois|obrigado|obrigada|vamos|quero|preciso|talvez|ajuda|ajudar|trabalho|folga|escola|casa|tenho|vou|faz|fazer|cria|calcula|desenha|explica|diz|mostra|olha|espera|calma|claro|certo|exato|exacto|pronto|entao|ainda|sempre|nunca|hoje|amanha|ontem|isso|isto|aquilo|ele|ela|voce|tu|eu|nos|eles|elas|boa|bom|bora|fixe|top|show|oi|ola|boas|ei|hey|ninguem|anonimo|porque|descansando|relaxado|to|ta)$/;
+ return ws.every(function(w){
+  if(w.length===2)return w==="de"||w==="da"||w==="do";
+  return w.length>=3&&!COM.test(w)&&!/(ar|er|ir|ur|ando|endo|indo|mente|cao|oes|ado|ido)$/.test(w);
+ });
+};
 /* O que a pessoa diz sobre si: "bem", "mal", "neutro" ou "" (t ja normalizado). */
 function estadoDito(t){
  if(/\b(nao estou (muito |tao )?bem|nao me sinto bem|estou (um pouco |muito |bastante )?(mal|triste|cansado|cansada|doente|ansioso|ansiosa|nervoso|nervosa|preocupado|preocupada|desanimado|desanimada|aborrecido|aborrecida|stressado|stressada)|estou com (sono|dor|febre)|correr mal)\b/.test(t))return "mal";
@@ -211,6 +229,7 @@ function L(tipo,padrao){
  return r.length?r:padrao;
 }
 function gerarConversa(q){
+ var rn=respostaNome(q);if(rn)return rn;
  var c=detectarConversa(q);if(!c)return "";
  var nomeSalvo=nomeGuardado();
  function cumprimentoHorario(){
@@ -262,8 +281,8 @@ function gerarConversa(q){
   _aguardaEstado=Date.now();
  }else if(c.saudacao){
   var pa=escolher(L("pergunta_aberta",["Em que posso ajudar?"]),"aberta");
-  partes.push(pa);
-  if(/est[aá]s|tudo bem|contigo/i.test(pa))_aguardaEstado=Date.now();
+  if(!nomeSalvo&&lerN()<3&&norm(q).split(" ").length<=3){gravarN(lerN()+1);_aguardaNome=Date.now();partes.push("Por favor, qual é o teu nome?")}
+  else{partes.push(pa);if(/est[aá]s|tudo bem|contigo/i.test(pa))_aguardaEstado=Date.now()}
  }else if(c.agradecimento){
   partes.push(escolher(L("agradece",["Ainda bem que pude ajudar"]),"agradece")+".");
  }

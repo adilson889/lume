@@ -610,3 +610,6 @@ Lume - historico de versoes
 
 0.5.89
 - Ensinar o Lume a partir do inicio passa a ser uma folha com a pergunta e o editor da resposta num so ecra (LUME/ensinar.js), em vez da sequencia de mensagens do chat; corrige o texto "Vamos ensinar-me". Reaproveita o editor que ja existia (abrirEnsinar ganhou o parametro opcional opc com validar e aoEnviar; a pergunta passa a ser lida no momento do envio). Guarda o rascunho se a folha for fechada sem enviar, o Voltar fecha-a e, depois de enviar, o chat mostra um cartao com a pergunta e a resposta ensinadas. O caminho a partir de "Ainda nao sei" nao muda.
+
+0.5.90
+- Primeira saudacao sem nome guardado: o Lume cumprimenta pela hora do aparelho e pergunta "Por favor, qual e o teu nome?" (no maximo 3 vezes). A resposta e validada para nao tomar frases ou verbos por nomes. "esquece o meu nome" apaga o nome.

@@ -159,8 +159,9 @@ function reescrever(q){
   if(p.tipo==="proposta"&&p.pedido){var fa=analisar(q);if(fa.sim||/^(boa ideia|bora|pode ser|combinado|quero|vamos|ok|esta bem|ta bem)\b/.test(fa.c)){S.pend=null;gravar();rac("Aceitaste a minha proposta; transformei «"+cur(q,30)+"» no pedido «"+cur(p.pedido,60)+"».");return p.pedido}}
   var f=analisar(q);if(f.pergunta||f.n>12||f.sim||f.nao)return q;
   var novo=null;
-  if(p.tipo!=="nome"&&p.tipo!=="numeros"&&!(p.tipo==="confirmar"&&p.sub==="ouvir")&&!DECL.test(f.raw.toLowerCase()))novo=completar(q);
-  else if(p.tipo==="nome"&&/^[a-zà-ÿ]{2,20}( [a-zà-ÿ]{2,20})?$/i.test(f.raw))novo="o meu nome é "+f.raw.charAt(0).toUpperCase()+f.raw.slice(1);
+  var nomeOk=p.tipo==="nome"&&/^[a-zà-ÿ]{2,20}( [a-zà-ÿ]{2,20})?$/i.test(f.raw)&&(typeof window.LumeNomeValido!=="function"||window.LumeNomeValido(f.raw));
+  if(nomeOk)novo="o meu nome é "+f.raw.charAt(0).toUpperCase()+f.raw.slice(1);
+  else if(p.tipo!=="numeros"&&!(p.tipo==="confirmar"&&p.sub==="ouvir")&&!DECL.test(f.raw.toLowerCase()))novo=completar(q);
   else if(p.tipo==="numeros"&&/\d/.test(q)&&S.ultimoPedido)novo=S.ultimoPedido+" "+q;
   if(novo&&novo!==q){rac("Respondeste à minha pergunta anterior; completei o pedido como «"+cur(novo,60)+"».");S.pend=null;gravar();return novo}
  }catch(e){}
@@ -327,7 +328,7 @@ function conversar(q){
   if(f.critica&&!f.pergunta){rac("Percebi uma crítica; pedi mais detalhe para tentar outra vez.");S.pend={tipo:"ajuda",sub:"",pergunta:"",n:S.n};return dizer("critica_resp",["Desculpa, ainda estou a aprender. Diz-me com mais detalhe o que esperavas e eu tento outra vez."])}
   if(f.riso)rac("Percebi que te riste; respondi no mesmo tom.");if(f.riso)return dizer("riso_resp",["Ainda bem que te ri."]);
   /* situacao descrita pelo utilizador ("nada", "tô descansando", "estudo fisica"): so depois de uma pergunta minha, ou em 1.a pessoa */
-  var pq=S.pend&&S.n-S.pend.n<=3&&["ajuda","livre","confirmar","estado"].indexOf(S.pend.tipo)>=0;
+  var pq=S.pend&&S.n-S.pend.n<=3&&["ajuda","livre","confirmar","estado","nome"].indexOf(S.pend.tipo)>=0;
   var pp=/^(eu |entao |pois |ah |ai )?(estou|to|tou|ando|fico|vou|faco|fiz|estive|fui|tive|costumo|continuo|nao|nada|por enquanto|por agora|de momento|ainda|so |apenas |sem )/.test(f.c);
   if(!f.pergunta&&f.n<=12&&(pq||pp)){
    var st=situacao(f);
