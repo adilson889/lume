@@ -162,6 +162,13 @@ function varrer(){document.querySelectorAll("div.lume-proj[data-proj]").forEach(
 new MutationObserver(varrer).observe(document.body,{childList:true,subtree:true});
 varrer();
 
+/* botao Voltar da app Android: fecha primeiro o resultado, depois o editor; devolve true se fechou algo */
+window.lumeVoltar=function(){
+ if(folha){fecharFolha();return true}
+ if(frame){fechar();return true}
+ return false;
+};
+
 window.lumeProjeto={
  abrir:abrir,
  fechar:fechar,
