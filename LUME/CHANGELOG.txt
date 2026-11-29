@@ -626,3 +626,6 @@ Lume - historico de versoes
 
 0.5.94
 - A correcao da resolucao sugere agora "escreve so a equacao" para o passo a passo (no Flash, "resolve ..." para so o resultado).
+
+0.5.95
+- A correcao da resolucao entende condicoes e substituicoes ("fazendo x²=a", "voltando a x²=a", "x=±1", "a=1 ou a=4"): converte o enunciado para a nova variavel, verifica cada passo, a volta a variavel original e o conjunto final de solucoes. Serve para qualquer substituicao polinomial, nao so x².
