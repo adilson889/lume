@@ -302,3 +302,5 @@ ola | (teu nome|como te chamas)
 ola >> adilson | prazer, adilson
 ola >> maria jose | prazer, maria
 ola >> ester | prazer, ester
+2x+3=11 => 2x=14 => x=7 | erro
+2x+3=11 => 2x=8 => x=4 | certo

@@ -619,3 +619,7 @@ Lume - historico de versoes
 
 0.5.92
 - Quando o Lume pergunta o nome, aparece logo por baixo um campo "O teu nome" com botao Guardar que grava direto na memoria do aparelho (sem interpretar texto). Escrever o nome na caixa normal continua a funcionar.
+
+0.5.93
+- Novo "Corrige a minha resolucao": se colares os passos de uma equacao (um por linha ou com setas), o Lume verifica cada passo, aponta o primeiro erro, diz o que correu mal e mostra a resposta certa.
+- O Lume regista neste aparelho as perguntas a que nao soube responder. Depois de desbloquear, "mostra as perguntas sem resposta" lista as mais frequentes; "limpa as perguntas sem resposta" apaga.

@@ -832,6 +832,8 @@ function afirmacaoErrada(q){
 }
 async function tentar(q){
  var _q0=q,NV=nivelModelo(),FL=NV==="flash",raciocinio=FL?function(){}:_racOrig;
+ try{var _sr=comandoSemResposta(q);if(_sr&&typeof window.lumeOnReply==="function"){window.lumeOnReply({text:_sr});return true}}catch(_){}
+ try{var _cr=corrigirResolucao(q,FL);if(_cr&&typeof window.lumeOnReply==="function"){raciocinio("Vou ler cada passo e verificar se é equivalente ao anterior.");window.lumeOnReply({text:_cr});return true}}catch(_){}
  if(NV==="x"){var _nx=0;raciocinio=function(t,ms){_nx++;return _racOrig("["+_nx+"] "+t,ms)};
   try{if(typeof window.lumeOnReply==="function"&&q.length<=160){var _er=afirmacaoErrada(q);if(_er){raciocinio("Li uma afirmação e vou verificá-la antes de responder, sem concordar só por concordar.");raciocinio("Conferi a conta ou o conceito e a minha verificação "+(/^Correto/.test(_er)?"confirma":"contradiz")+" o que disseste.");window.lumeOnReply({text:_er});return true}}}catch(_){}
   raciocinio("Vou interpretar o pedido, procurar premissas falsas e só depois resolver.")}
@@ -1310,6 +1312,124 @@ function graficoFuncao(q){
  }catch(err){return null}
 }
 /* Equacoes do 1.o e 2.o grau com uma incognita: 2x+3=11, x²-5x+6=0, x^2=9, (x+1)^2=4, 3(x-1)=x+5 */
+/* Corrige a resolucao de uma equacao escrita pelo aluno (polinomial, uma incognita): verifica cada passo */
+function corrigirResolucao(q,FL){
+ try{
+  var raw=String(q||"");if(raw.length>1500)return null;
+  var pede=/\b(corrig[ei]\w*|verific[ao]\w*|confer[ei]\w*|v[eê] se (est[aá]|fiz)|est[aá] (certo|bem)|errei|revis[ao]\w*)\b[^\n]{0,40}\b(resolu[cç][aã]o|solu[cç][aã]o|passos|contas?|exerc[ií]cio|isto|isso)\b/i.test(raw)||/^\s*(corrige|corrigir|verifica|confere)\b/i.test(raw);
+  var t=raw.replace(/\r/g,"").replace(/<=>|=>|<->|->|[⇒⟹→⇔↔]/g,"\n");
+  var ls=t.split(/\n+/).map(function(x){return x.trim()}).filter(Boolean);
+  var eqs=[],vars={},ignorou=0,G0=LP.grau;
+  for(var i=0;i<ls.length;i++){
+   var s0=ls[i].replace(/^(?:\d+\s*[\).:-]|[-•*]|passo\s*\d+\s*[:.-]?|linha\s*\d+\s*[:.-]?)\s*/i,"").replace(/^(?:resolve|resolva|resolver|calcula|calcule|corrige|corrigir|verifica|confere|exerc[ií]cio|problema|enunciado|a minha resolu[cç][aã]o|resolu[cç][aã]o)\b[^=\n]*?[:\s]\s*(?=[^=]*=)/i,"").trim();
+   var mo=/^([a-z])\s*=\s*([^=]+?)\s*(?:\bou\b|\be\b|;|,)\s*\1\s*=\s*([^=]+?)\s*[.;]*$/i.exec(s0);
+   if(mo){
+    try{var v1=LP.poly(mo[2].toLowerCase(),{}),v2=LP.poly(mo[3].toLowerCase(),{});
+     if(G0(v1)===0&&G0(v2)===0){vars[mo[1].toLowerCase()]=1;var pr=[v1[0]*v2[0],-(v1[0]+v2[0]),1];eqs.push({txt:s0.replace(/[.;]+$/,""),L:pr,R:[0],f:pr});continue}}catch(e){}
+    ignorou++;continue}
+   if((s0.match(/=/g)||[]).length!==1){ignorou++;continue}
+   var lados=s0.toLowerCase().replace(/[.;]+$/,"").split("=");
+   if(!lados[0].trim()||!lados[1].trim()){ignorou++;continue}
+   var L,R;
+   try{L=LP.poly(lados[0],vars);R=LP.poly(lados[1],vars)}catch(e){ignorou++;continue}
+   if(Object.keys(vars).length>1)return null;
+   eqs.push({txt:s0.replace(/[.;]+$/,""),L:L,R:R,f:LP.add(L,R,-1)});
+  }
+  var V=Object.keys(vars)[0];
+  if(!V||eqs.length<2||(eqs.length<3&&!pede))return null;
+  var G=LP.grau;
+  function tira(a){return a.slice(0,G(a)+1)}
+  function mono(a){a=tira(a);var c=a[a.length-1];if(Math.abs(c)<1e-12)return [0];return a.map(function(x){return x/c})}
+  function igual(a,b){if(a.length!==b.length)return false;for(var i=0;i<a.length;i++)if(Math.abs(a[i]-b[i])>1e-7)return false;return true}
+  function nulo(a){return G(a)===0&&Math.abs(a[0])<1e-12}
+  function equiv(a,b){if(nulo(a)||nulo(b))return nulo(a)&&nulo(b);return igual(mono(a),mono(b))}
+  function num(x){return String(Math.round(x*1e6)/1e6).replace(".",",")}
+  function nome(j){return j===0?"termo independente":"termo em "+V+(j===1?"":j===2?"²":j===3?"³":"^"+j)}
+  function diag(p,c){
+   var g0=diagG(p,c);if(/^mudaste/.test(g0))return g0;
+   if(G(p.f)===1&&G(c.f)===1&&Math.abs(c.f[1])>1e-12){
+    var vp=-p.f[0]/p.f[1],vc=-c.f[0]/c.f[1];
+    return "a solução desta linha é "+V+" = "+num(vc)+", mas a da linha anterior é "+V+" = "+num(vp)+".";
+   }
+   if(G(p.f)===2&&G(c.f)===1&&Math.abs(c.f[1])>1e-12){
+    var A2=p.f[2],B2=p.f[1],C2=p.f[0],D2=B2*B2-4*A2*C2,vc2=-c.f[0]/c.f[1];
+    if(D2>=0){var r1=(-B2-Math.sqrt(D2))/(2*A2),r2=(-B2+Math.sqrt(D2))/(2*A2);
+     if(Math.abs(vc2-r1)<1e-7||Math.abs(vc2-r2)<1e-7){var out2=Math.abs(vc2-r1)<1e-7?r2:r1;return V+" = "+num(vc2)+" é uma solução, mas falta "+V+" = "+num(out2)+": a equação do 2.º grau tem duas soluções."}}
+   }
+   return g0;
+  }
+  function diagG(p,c){
+   var n=Math.max(p.f.length,c.f.length),a=[],b=[],i;for(i=0;i<n;i++){a.push(p.f[i]||0);b.push(c.f[i]||0)}
+   var ks=[1,-1];for(i=0;i<n;i++)if(Math.abs(a[i])>1e-12&&Math.abs(b[i])>1e-12)ks.push(b[i]/a[i]);
+   var best=null;
+   ks.forEach(function(k){var r=[];for(var j=0;j<n;j++)if(Math.abs(b[j]-k*a[j])>1e-7)r.push(j);if(!best||r.length<best.r.length)best={k:k,r:r}});
+   if(!best||best.r.length===0)return "este passo não é equivalente ao anterior.";
+   if(best.r.length===1){
+    var j=best.r[0],esp=best.k*a[j],got=b[j],d=got-esp;
+    if(best.k===1){
+     var cand=[p.L[j]||0,p.R[j]||0];
+     for(var q2=0;q2<2;q2++)if(Math.abs(cand[q2])>1e-12&&Math.abs(Math.abs(d)-2*Math.abs(cand[q2]))<1e-7)
+      return "mudaste o "+nome(j)+" ("+num(Math.abs(cand[q2]))+") de lado sem trocar o sinal.";
+    }
+    if(Math.abs(esp+got)<1e-7&&Math.abs(got)>1e-12)return "erro de sinal no "+nome(j)+": devia ficar "+num(esp)+" e ficou "+num(got)+" (com tudo passado para um lado).";
+    return "conta errada no "+nome(j)+": devia dar "+num(esp)+" e deu "+num(got)+" (com tudo passado para um lado).";
+   }
+   return "vários termos mudaram de forma incoerente; refaz este passo com calma.";
+  }
+  var out=[],erro=-1,msg="";
+  for(var i2=0;i2<eqs.length;i2++){
+   var ok=true;
+   if(i2>0&&!equiv(eqs[i2-1].f,eqs[i2].f)){ok=false;if(erro<0){erro=i2;msg=diag(eqs[i2-1],eqs[i2])}}
+   out.push((i2+1)+". `"+eqs[i2].txt+"`"+(i2===0?"  (enunciado)":ok?"  certo":"  **erro**"));
+  }
+  if(erro>=0)for(var i3=erro+1;i3<eqs.length;i3++){
+   var bate=equiv(eqs[0].f,eqs[i3].f);
+   out[i3]=out[i3].replace(/  (certo|\*\*erro\*\*)$/,"")+(bate?"  volta a ser equivalente ao enunciado":"  não equivalente ao enunciado");
+  }
+  var f0=tira(eqs[0].f),sol=[];
+  if(G(f0)===1)sol=[-f0[0]/f0[1]];
+  else if(G(f0)===2){var A=f0[2],B=f0[1],C=f0[0],D=B*B-4*A*C;if(D>0)sol=[(-B-Math.sqrt(D))/(2*A),(-B+Math.sqrt(D))/(2*A)];else if(Math.abs(D)<1e-12)sol=[-B/(2*A)]}
+  var rs=sol.length?sol.map(function(v){return V+" = "+num(v)}).join("  ou  "):"";
+  var r="**Correção da resolução**\n\n"+out.join("\n")+"\n\n";
+  if(erro>=0){
+   r+="**Primeiro erro, linha "+(erro+1)+":** de `"+eqs[erro-1].txt+"` para `"+eqs[erro].txt+"`, "+msg;
+   if(rs)r+="\n\n**Resposta certa:** "+rs;
+   if(!FL)r+="\n\nQueres a resolução passo a passo? Escreve `resolve "+eqs[0].txt+"`.";
+  }else{
+   var u=eqs[eqs.length-1],g=G(tira(u.f)),fin="";
+   if(g===1){var v=-u.f[0]/u.f[1],o0=eqs[0].f,val=0;for(var k=o0.length-1;k>=0;k--)val=val*v+o0[k];fin=Math.abs(val)<1e-7?"Substituindo "+V+" = "+num(v)+" na equação original dá os dois lados iguais: confere.":"Atenção: com "+V+" = "+num(v)+" a equação original não se verifica."}
+   r+="Todos os passos estão corretos."+(fin?" "+fin:"")+(rs&&g!==1?" Resposta: "+rs+".":"");
+  }
+  if(ignorou&&!(ignorou===1&&pede&&!/=/.test(ls[0]||"")))r+="\n\n_Ignorei "+ignorou+(ignorou===1?" linha":" linhas")+" sem equação._";
+  return r;
+ }catch(e){return null}
+}
+/* Registo local das perguntas a que o Lume nao soube responder (so neste aparelho; ver com "mostra as perguntas sem resposta" depois de desbloquear) */
+window.lumeRegistarSemResposta=function(q){
+ try{
+  q=String(q||"").trim().replace(/\s+/g," ");
+  if(q.length<4||q.length>200||q.indexOf("```")>=0)return;
+  var k=norm(q).replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim();
+  if(!k||/^(ok|sim|nao|obrigado|obrigada|tchau|adeus)$/.test(k))return;
+  var L=JSON.parse(localStorage.getItem("lume_sem_resposta")||"[]"),f=false;
+  for(var i=0;i<L.length;i++)if(L[i].k===k){L[i].n++;L[i].t=Date.now();f=true;break}
+  if(!f)L.push({k:k,q:q,n:1,t:Date.now()});
+  if(L.length>300){L.sort(function(a,b){return b.n-a.n||b.t-a.t});L=L.slice(0,300)}
+  localStorage.setItem("lume_sem_resposta",JSON.stringify(L));
+ }catch(e){}
+};
+function comandoSemResposta(q){
+ var t=norm(q).replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim(),lib="";
+ try{lib=localStorage.getItem("lume_lib")||""}catch(e){}
+ if(!lib)return null;
+ if(/^(limpa|apaga|limpar) (as )?perguntas sem resposta$/.test(t)){try{localStorage.removeItem("lume_sem_resposta")}catch(e){}return "Lista de perguntas sem resposta apagada."}
+ if(!/^(mostra|mostrar|ver|lista|listar|exporta|exportar) (as )?perguntas sem resposta$/.test(t))return null;
+ var L=[];try{L=JSON.parse(localStorage.getItem("lume_sem_resposta")||"[]")}catch(e){}
+ if(!L.length)return "Ainda não há perguntas sem resposta registadas neste aparelho.";
+ L.sort(function(a,b){return b.n-a.n||b.t-a.t});
+ var top=L.slice(0,30);
+ return "**Perguntas sem resposta** ("+L.length+" no total, as 30 mais frequentes)\n\n"+top.map(function(x,i){return (i+1)+". ("+x.n+"x) "+x.q}).join("\n")+"\n\nPara copiar para os casos de treino:\n\n```\n"+top.map(function(x){return x.q+" | "}).join("\n")+"\n```";
+}
 function equacao(q){
  try{
  var s=String(q||"").toLowerCase().trim();
