@@ -284,7 +284,7 @@ function gerarConversa(q){
   _aguardaEstado=Date.now();
  }else if(c.saudacao){
   var pa=escolher(L("pergunta_aberta",["Em que posso ajudar?"]),"aberta");
-  if(!nomeSalvo&&lerN()<3&&norm(q).split(" ").length<=3){gravarN(lerN()+1);_aguardaNome=Date.now();partes.push("Por favor, qual é o teu nome?")}
+  if(!nomeSalvo&&lerN()<3&&norm(q).split(" ").length<=3){gravarN(lerN()+1);_aguardaNome=Date.now();try{window.lumePedirNome=true}catch(e){}partes.push("Por favor, qual é o teu nome?")}
   else{partes.push(pa);if(/est[aá]s|tudo bem|contigo/i.test(pa))_aguardaEstado=Date.now()}
  }else if(c.agradecimento){
   partes.push(escolher(L("agradece",["Ainda bem que pude ajudar"]),"agradece")+".");
