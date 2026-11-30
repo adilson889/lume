@@ -18,11 +18,19 @@ jobs:
         run: |
           git config user.name "adilson889"
           git config user.email "adilson889@users.noreply.github.com"
-          git am patches/*.patch
+          shopt -s nullglob
+          ficheiros=(patches/*.patch)
+          if [ ${#ficheiros[@]} -eq 0 ]; then
+            echo "Nao ha ficheiros .patch na pasta patches/"
+            exit 1
+          fi
+          git am "${ficheiros[@]}"
 
-      - name: Apagar a pasta de patches
+      - name: Remover os patches aplicados e manter a pasta
         run: |
-          git rm -rq patches
+          git rm -q patches/*.patch
+          touch patches/.gitkeep
+          git add patches/.gitkeep
           git commit -m "Remove patches ja aplicados"
 
       - name: Enviar para a main
