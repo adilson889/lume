@@ -147,12 +147,19 @@ function executar(caminho,texto){
 function montarCartao(el){
  if(el.dataset.pronto)return;el.dataset.pronto="1";
  var nome=el.getAttribute("data-proj")||"",n=el.getAttribute("data-n")||"0";
- el.style.cssText="display:flex;align-items:center;gap:10px;max-width:360px;padding:12px 14px;border:1px solid var(--border,#c9ceb8);border-radius:14px;background:var(--card,#fff);color:var(--text,#1d2410);cursor:pointer;-webkit-tap-highlight-color:transparent";
+ el.style.cssText="display:flex;align-items:center;gap:12px;width:100%;max-width:340px;box-sizing:border-box;margin:6px 0;padding:10px 12px 10px 10px;border:1px solid var(--border,#e2e2e2);border-radius:16px;background:var(--bg3,#f2f2f2);color:var(--text,#000);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s,border-color .12s";
  el.setAttribute("role","button");el.tabIndex=0;
+ var ic=document.createElement("span");
+ ic.style.cssText="flex:none;width:42px;height:42px;border-radius:12px;background:var(--text,#000);color:var(--bg,#fff);display:flex;align-items:center;justify-content:center";
+ ic.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
  var t=document.createElement("span");t.style.cssText="flex:1;min-width:0";
- var a=document.createElement("span");a.style.cssText="display:block;font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap";a.textContent=nome;
- var b=document.createElement("span");b.style.cssText="display:block;font-size:12px;color:var(--muted,#5c6b3a)";b.textContent="Projeto · "+n+(n==="1"?" ficheiro":" ficheiros")+" · toca para abrir";
- t.appendChild(a);t.appendChild(b);el.appendChild(t);
+ var a=document.createElement("span");a.style.cssText="display:block;font-weight:700;font-size:15px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap";a.textContent=nome;
+ var b=document.createElement("span");b.style.cssText="display:block;margin-top:2px;font-size:12.5px;color:var(--muted,#5f5f5f)";b.textContent=n+(n==="1"?" ficheiro":" ficheiros")+" \u00b7 Abrir projeto";
+ var ch=document.createElement("span");ch.style.cssText="flex:none;color:var(--muted,#5f5f5f);display:flex";
+ ch.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
+ t.appendChild(a);t.appendChild(b);el.appendChild(ic);el.appendChild(t);el.appendChild(ch);
+ el.addEventListener("pointerdown",function(){el.style.transform="scale(.98)"});
+ ["pointerup","pointerleave","pointercancel"].forEach(function(ev){el.addEventListener(ev,function(){el.style.transform=""})});
  function ir(){abrir(nome).catch(function(e){toast(String(e&&e.message||e))})}
  el.addEventListener("click",ir);
  el.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();ir()}});

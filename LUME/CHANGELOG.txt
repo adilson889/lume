@@ -667,3 +667,6 @@ Lume - historico de versoes
 
 0.5.106
 - Aviso de nova versao tambem na app (mobile.html): o mobile nao regista o service worker (sw.js), que e do PWA e so existe no index.html, por isso LUME/versao.js compara o ficheiro LUME/VERSION ao abrir, de 30 em 30 minutos e quando a app volta ao primeiro plano, e mostra o cartao "Atualizar / Depois".
+
+0.5.107
+- Novo estilo do cartao de projeto no chat: icone de pasta, nome, numero de ficheiros e seta, com as cores do tema.
