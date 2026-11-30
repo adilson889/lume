@@ -1446,7 +1446,7 @@ var LD=(function(){
   while(i<t.length){
    var c=t.charAt(i);
    if(/\s/.test(c)){i++;continue}
-   if((m=/^\d+(?:\.\d+)?/.exec(t.slice(i)))){r.push({n:parseFloat(m[0])});i+=m[0].length;continue}
+   if((m=/^\d+(?:\.\d+)?/.exec(t.slice(i)))){r.push({n:parseFloat(m[0]),adj:/[a-z]/.test(t.charAt(i+m[0].length))});i+=m[0].length;continue}
    if(/[a-z]/.test(c)){
     var run=/^[a-z]+/.exec(t.slice(i))[0];
     if(run==="pi"){r.push({v:"pi"});i+=2;continue}
@@ -1469,7 +1469,7 @@ var LD=(function(){
    while(ok("*")||ok("/")||inicio(tk[p])){var o="*";if(ok("*")||ok("/"))o=tk[p++].o;var b=unario();if(o==="*")fs.push(b);else{a=fs.length===1?fs[0]:M(fs);fs=[Dv(a,b)]}}
    return fs.length===1?fs[0]:M(fs)}
   function unario(){if(ok("-")){p++;return neg(unario())}if(ok("+")){p++;return unario()}return pot()}
-  function pot(){var b=atom();if(ok("^")){p++;var x=unario();return P(b,x)}return b}
+  function pot(){var b=atom();if(ok("^")){p++;var x;if(b.k==="v"&&b.n==="e"&&tk[p]&&tk[p].n!==undefined&&tk[p].adj&&tk[p+1]&&tk[p+1].v){x=M([N(tk[p].n),V(tk[p+1].v)]);p+=2}else x=unario();return P(b,x)}return b}
   function fator(){ /* argumento de funcao sem parenteses: produto de fatores ate um operador ou outra funcao */
    var fs=[pot()];
    while(inicio(tk[p])&&!tk[p].f&&tk[p].o!=="("){fs.push(pot())}
@@ -1492,7 +1492,7 @@ var LD=(function(){
  function chave(e){return pr(e,0)}
  function S(e){
   switch(e.k){
-   case"n":case"v":return e;
+   case"n":case"v":case"d":case"i":return e;
    case"f":{var a=S(e.a);
     if(e.n==="ln"&&a.k==="v"&&a.n==="e")return N(1);
     if(e.n==="ln"&&isN(a,1))return N(0);
@@ -1584,7 +1584,7 @@ var LD=(function(){
     if(!tem(e,x))return N(0);
     var dep=e.a.filter(function(z){return tem(z,x)}),cons=e.a.filter(function(z){return !tem(z,x)});
     if(dep.length===1&&cons.length){
-     reg("Regra do múltiplo constante","a constante $"+s(M(cons))+"$ fica fora da derivada");
+     if(!(cons.length===1&&isN(cons[0],-1)))reg("Regra do múltiplo constante","a constante $"+s(M(cons))+"$ fica fora da derivada");
      return M(cons.concat([D(dep[0],x,st)]))}
     if(e.a.length===2)reg("Regra do produto","$(uv)'=u'v+uv'$, com $u="+s(e.a[0])+"$ e $v="+s(e.a[1])+"$");
     else reg("Regra do produto","derivar um fator de cada vez e somar");
@@ -1631,6 +1631,8 @@ var LD=(function(){
  function neg1(e){return e.k==="*"&&isN(e.a[0])&&e.a[0].v<0||isN(e)&&e.v<0}
  function tex(e){
   switch(e.k){
+   case"d":return "\\left("+tex(e.a)+"\\right)'";
+   case"i":return "\\int "+tex(e.a)+"\\,d"+e.x;
    case"n":return num(e.v);
    case"v":return e.n==="pi"?"\\pi":e.n;
    case"f":{if(e.n==="exp")return "e^{"+tex(e.a)+"}";if(e.n==="lnabs")return "\\ln\\left|"+tex(e.a)+"\\right|";var nm=nomePT(e.n),a=tex(e.a);return (["cos","ln","log"].indexOf(nm)>=0?"\\"+nm:"\\operatorname{"+nm+"}")+"("+a+")"}
@@ -1664,6 +1666,44 @@ var LD=(function(){
     return (sg?"-":"")+"\\frac{"+(nu.length||ac!==1?nt:"1")+"}{"+dt+"}"}
   }
  }
+ function Dn(z){return {k:"d",a:z}}
+ function mapD(e,fn){
+  switch(e.k){case"n":case"v":return e;case"d":return fn(e.a);
+   case"+":case"*":return {k:e.k,a:e.a.map(function(z){return mapD(z,fn)})};
+   case"^":case"/":return {k:e.k,a:mapD(e.a,fn),b:mapD(e.b,fn)};
+   case"f":return Fn(e.n,mapD(e.a,fn))}}
+ function temD(e){switch(e.k){case"d":return true;case"n":case"v":return false;case"+":case"*":return e.a.some(temD);case"^":case"/":return temD(e.a)||temD(e.b);case"f":return temD(e.a)}}
+ function d1(u,x){
+  var dd=function(z){return !tem(z,x)?N(0):(z.k==="v"?N(1):Dn(z))};
+  if(!tem(u,x))return N(0);
+  switch(u.k){
+   case"v":return N(1);
+   case"+":return A(u.a.map(dd));
+   case"*":{
+    var dep=u.a.filter(function(z){return tem(z,x)}),cons=u.a.filter(function(z){return !tem(z,x)});
+    if(cons.length)return M(cons.concat([dd(dep.length===1?dep[0]:M(dep))]));
+    return A(u.a.map(function(z,i){return M(u.a.map(function(w,j){return i===j?dd(w):w}))}))}
+   case"/":
+    if(!tem(u.b,x))return Dv(dd(u.a),u.b);
+    if(!tem(u.a,x))return Dv(M([N(-1),u.a,dd(u.b)]),P(u.b,N(2)));
+    return Dv(A([M([dd(u.a),u.b]),M([N(-1),u.a,dd(u.b)])]),P(u.b,N(2)));
+   case"^":{
+    var bx=tem(u.a,x),ex=tem(u.b,x),pw=function(b,n){return n.k==="n"&&n.v===1?b:P(b,n)};
+    if(bx&&!ex){var n1=u.b.k==="n"?N(u.b.v-1):A([u.b,N(-1)]),core=M([u.b,pw(u.a,n1)]);return u.a.k==="v"?core:M([core,dd(u.a)])}
+    if(!bx&&ex){var base=u.a.k==="v"&&u.a.n==="e"?[u]:[u,Fn("ln",u.a)];return M(base.concat([dd(u.b)]))}
+    return M([u,A([M([dd(u.b),Fn("ln",u.a)]),Dv(M([u.b,dd(u.a)]),u.a)])])}
+   case"f":{var g=dtab(u.n,u.a);return u.a.k==="v"?g:M([g,dd(u.a)])}
+  }}
+ function linhasDeriv(e,x,ordem){
+  var L=[],cur=e,pl=["","'","''","'''"],nm=function(k){return "f"+pl[k]+"("+x+")"};
+  L.push(nm(0)+"&="+tex(e));
+  for(var o=1;o<=ordem;o++){
+   var c=Dn(cur);L.push(nm(o)+"&="+tex(c));
+   var g=0;
+   while(temD(c)&&g++<10){c=mapD(c,function(a){return d1(a,x)});L.push(nm(o)+"&="+tex(c))}
+   var fin=S(c);if(tex(fin)!==tex(c))L.push(nm(o)+"&="+tex(fin));
+   cur=fin}
+  return L}
  /* ---------- avaliacao numerica (para verificar) ---------- */
  var EV={sin:Math.sin,cos:Math.cos,tan:Math.tan,cot:function(x){return 1/Math.tan(x)},sec:function(x){return 1/Math.cos(x)},csc:function(x){return 1/Math.sin(x)},asin:Math.asin,acos:Math.acos,atan:Math.atan,sinh:Math.sinh,cosh:Math.cosh,tanh:Math.tanh,ln:Math.log,lnabs:function(x){return Math.log(Math.abs(x))},log:Math.log10,exp:Math.exp};
  function ev(e,env){
@@ -1751,7 +1791,7 @@ var LD=(function(){
   var r=tabela(e,x,st,d,reg);if(r)return r;
   r=porSubst(e,x,st,d,reg);if(r)return r;
   r=porPartes(e,x,st,d,reg);if(r)return r;
-  var ex=S(expandE(e));if(tex(ex)!==tex(e)){var st2=[],z2=I(ex,x,st2,d+1);if(z2){reg("Desenvolver","multiplicar para obter uma soma de termos simples: $"+tex(ex)+"$");st2.forEach(function(p){st.push(p)});return z2}}
+  var ex=S(expandE(e));if(tex(ex)!==tex(e)){var st2=[],z2=I(ex,x,st2,d+1);if(z2){reg("Desenvolver","multiplicar para obter uma soma de termos simples: $"+tex(ex).replace(/u\d+_/g,"u")+"$");st2.forEach(function(p){st.push(p)});return z2}}
   return null}
  function tabela(e,x,st,d,reg){
   var l;
@@ -1847,7 +1887,7 @@ var LD=(function(){
    if(tem(w2,x))continue;
    var st2=[],F=I(w2,nv,st2,d+1);
    if(F){
-    var R=S(substV(F,nv,u));if(!verificaPrim(e,R,x,Object.keys(vars(e))))continue;reg("Substituição","$u="+tex(u)+"$, $du="+tex(du)+"\\,d"+x+"$; o integral fica $\\int "+tex(S(w2)).replace(/u\d+_/g,"u")+"\\,du$");st2.forEach(function(p){st.push(p)});return R}}
+    var R=S(substV(F,nv,u));if(!verificaPrim(e,R,x,Object.keys(vars(e))))continue;reg("Substituição","$u="+tex(u)+"$, $du="+tex(du)+"\\,d"+x+"$; o integral fica $\\int "+tex(S(w2)).replace(/u\d+_/g,"u")+"\\,du$");st2.forEach(function(p){st.push(p)});LASTM={t:"s",u:u,du:du,w:w2,Fu:F};return R}}
   return null}
  function porPartes(e,x,st,d,reg){
   if(d>3)return null;
@@ -1861,6 +1901,7 @@ var LD=(function(){
   var du=S(D(u,x,[])),rest=I(S(M([v,du])),x,st2,d+1);if(!rest)return null;
   reg("Integração por partes","$\\int u\\,dv=uv-\\int v\\,du$, com $u="+tex(u)+"$ e $dv="+tex(S(dv))+"\\,dx$, logo $v="+tex(S(v))+"$ e $du="+tex(du)+"\\,dx$");
   st2.forEach(function(p){st.push(p)});
+  LASTM={t:"p",u:u,dv:S(dv),v:S(v),du:du};
   return S(A([M([u,v]),neg(rest)]))}
  /* verificacao numerica: F' == f */
  function verificaPrim(f,F,x,vs){
@@ -1894,7 +1935,43 @@ var LD=(function(){
    else{var ap2=simpson(e,x,a,b);if(!isFinite(ap2))return null;r.val=ap2;r.aprox=true}
    r.lim=lim}
   return r}
- return {derivar:derivar,integrar:integrar,tex:tex,S:S};
+ var LASTM=null;
+ function In(z,x){return {k:"i",a:z,x:x}}
+ function mapI(e,fn){switch(e.k){case"n":case"v":case"raw":return e;case"i":return fn(e);
+   case"+":case"*":return {k:e.k,a:e.a.map(function(z){return mapI(z,fn)})};
+   case"^":case"/":return {k:e.k,a:mapI(e.a,fn),b:mapI(e.b,fn)};
+   case"f":return Fn(e.n,mapI(e.a,fn))}}
+ function temI(e){switch(e.k){case"i":return true;case"n":case"v":case"raw":return false;case"+":case"*":return e.a.some(temI);case"^":case"/":return temI(e.a)||temI(e.b);case"f":return temI(e.a)}}
+ function i1(n,ex){
+  var u=S(n.a),x=n.x,dep,cons;
+  if(!tem(u,x))return S(M([u,V(x)]));
+  if(u.k==="+")return A(u.a.map(function(z){return In(z,x)}));
+  if(u.k==="*"){dep=u.a.filter(function(z){return tem(z,x)});cons=u.a.filter(function(z){return !tem(z,x)});
+   if(cons.length&&dep.length===1)return M(cons.concat([In(dep[0],x)]))}
+  LASTM=null;NI=0;
+  var F=tabela(u,x,[],0,function(){});if(F)return F;
+  var G=null;try{G=I(u,x,[],0)}catch(e){G=null}
+  if(G&&LASTM){
+   var m=LASTM;
+   if(m.t==="p"){ex.push("u&="+tex(m.u)+",\\quad dv="+tex(m.dv)+"\\,d"+x);ex.push("du&="+tex(m.du)+"\\,d"+x+",\\quad v="+tex(m.v));
+    return A([M([m.u,m.v]),M([N(-1),In(S(M([m.v,m.du])),x)])])}
+   if(m.t==="s"){ex.push("u&="+tex(m.u)+",\\quad du="+tex(m.du)+"\\,d"+x);
+    return {k:"sub",w:m.w,Fu:m.Fu,G:G,u:m.u}}
+  }
+  var xx=S(expandE(u));if(tex(xx)!==tex(u))return In(xx,x);
+  return G||u}
+ function linhasInt(e,x,lim){
+  var L=[],ex=[],c=In(e,x),g=0;
+  L.push(tex(c));
+  while(temI(c)&&g++<12){
+   ex=[];
+   c=mapI(c,function(n){return i1(n,ex)});
+   ex.forEach(function(t){L.push(t)});
+   if(c.k==="sub"){L.push("&=\\int "+tex(S(c.w)).replace(/u\d+_/g,"u")+"\\,du");L.push("&="+tex(S(c.Fu)).replace(/u\d+_/g,"u"));c=S(c.G)}
+   L.push("&="+tex(c))}
+  var fin=S(c);if(tex(fin)!==tex(c))L.push("&="+tex(fin));
+  return {L:L,F:fin}}
+ return {derivar:derivar,integrar:integrar,tex:tex,S:S,linhas:linhasDeriv,linhasI:linhasInt,subV:substV};
 })();
 
 function comandoDerivada(q,FL){
@@ -1921,7 +1998,8 @@ function comandoDerivada(q,FL){
    var vistos={},ls=[];r.passos.forEach(function(p){var k=p.r+p.x;if(vistos[k])return;vistos[k]=1;ls.push("- **"+p.r+":** "+(p.x||"")+(p.x?"":""))});
    if(ls.length)o+=ls.join("\n")+"\n\n";
   }
-  r.res.forEach(function(d,i){o+=(i===r.res.length-1?"**Resultado:** ":"")+"$f"+pr(i+1)+"("+X+") = "+T(d)+"$"+(i===r.res.length-1?"":"\n\n")});
+  o+="$$\\begin{aligned}"+LD.linhas(r.orig,X,ordem).join("\\\\")+"\\end{aligned}$$\n\n";
+  o+="**Resultado:** $f"+pr(r.res.length)+"("+X+") = "+T(r.res[r.res.length-1])+"$";
   if(pa&&pa.v===X){
    var env={};env[X]=pa.n;var val=r.ev(r.res[r.res.length-1],env);
    var fr2=function(v){if(!isFinite(v))return null;if(Math.abs(v-Math.round(v))<1e-9)return String(Math.round(v));for(var q2=2;q2<=200;q2++){var p2=Math.round(v*q2);if(Math.abs(v-p2/q2)<1e-9)return (p2<0?"-":"")+"\\frac{"+Math.abs(p2)+"}{"+q2+"}"}return String(Math.round(v*1e4)/1e4).replace(".","{,}")};
@@ -1966,10 +2044,13 @@ function comandoIntegral(q,FL){
   var L=lim?lim.map(function(v){return Math.abs(v-Math.PI)<1e-9?"\\pi":Math.abs(v+Math.PI)<1e-9?"-\\pi":fmt(v)}):null;
   var o="**Integral"+(lim?" definido":"")+"** $\\int"+(lim?"_{"+L[0]+"}^{"+L[1]+"}":"")+" "+T(r.orig)+dx+"$\n\n";
   if(!FL&&r.passos.length){var vi={},ls=[];r.passos.forEach(function(p){var k=p.r+p.x;if(vi[k])return;vi[k]=1;ls.push("- **"+p.r+":** "+p.x)});o+=ls.join("\n")+"\n\n"}
-  if(!lim){o+="**Resultado:** $\\int "+T(r.orig)+dx+" = "+T(r.F)+" + C$";return o}
+  var li=null;try{li=LD.linhasI(r.orig,X)}catch(_){li=null}
+  var blk=function(ls){return "$$\\begin{aligned}&"+ls.join("\\\\")+"\\end{aligned}$$\n\n"};
+  if(!lim){if(li){var l2=li.L.slice();l2[l2.length-1]+=" + C";o+=blk(l2)}o+="**Resultado:** $\\int "+T(r.orig)+dx+" = "+T(r.F)+" + C$";return o}
   if(r.aprox){var ap=fmt(r.val);o+="Não encontrei uma primitiva elementar, por isso calculei por aproximação numérica (Simpson).\n\n**Resultado:** $\\approx "+String(Math.round(r.val*1e6)/1e6).replace(".","{,}")+"$";return o}
-  o+="Primitiva: $F("+X+") = "+T(r.F)+"$. Pela regra de Barrow, $\\int_{"+L[0]+"}^{"+L[1]+"} f\\,d"+X+" = F("+L[1]+") - F("+L[0]+")$.\n\n";
   var vv=fmt(r.val);
+  if(li){var l3=li.L.slice(),Fx=T(r.F),pb=T(LD.subV(r.F,X,{k:"n",v:lim[1]})),pa=T(LD.subV(r.F,X,{k:"n",v:lim[0]}));
+   l3.push("&=\\left["+Fx+"\\right]_{"+L[0]+"}^{"+L[1]+"}");l3.push("&=\\left("+pb+"\\right)-\\left("+pa+"\\right)");if(vv!==null)l3.push("&="+vv);o+=blk(l3)}
   o+="**Resultado:** $"+(vv!==null?vv:"\\text{indefinido}")+"$"+(vv&&!/^-?\d+$|frac/.test(vv)?"":"");
   return o;
  }catch(e){return null}

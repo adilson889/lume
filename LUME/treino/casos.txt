@@ -330,3 +330,6 @@ integral de x/(x+1) | ln
 integral de 0 a 2 de x^2 | frac\{8\}\{3\}
 integral de 1/(x^2+1) | arctg
 integral de e^x sen x | frac\{e
+Deriva 2x³-77x²+e^2x | 2e\^\{2x\}
+deriva 2x+1 | begin\{aligned\}
+integra 3x^2+2x | begin\{aligned\}

@@ -646,3 +646,7 @@ Lume - historico de versoes
 
 0.5.100
 - O Lume calcula integrais com passos: "integra x e^x", "primitiva de 2x cos(x^2)", "integral de x/(x^2+1)", "integral de 0 a 2 de x^2", "∫₀² x² dx". Metodos: linearidade, imediatas (potencia, exponencial, trigonometricas, logaritmo, arcos), substituicao, por partes (LIATE e ciclico e^x sen x), formula de reducao de sen/cos, fracoes parciais e completar o quadrado. Definidos por Barrow; sem primitiva elementar, valor aproximado (Simpson). Cada primitiva e verificada derivando antes de responder.
+
+0.5.101
+- Derivadas e integrais mostram agora a sequencia real de passos, linha a linha e sem texto (f(x)=..., f'(x)=(...)', expansao de cada regra, resultado), depois o texto do resultado final. Integrais definidos acrescentam [F]ab e F(b)-F(a).
+- "e^2x" passa a ser lido como e^(2x).
