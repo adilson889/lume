@@ -181,7 +181,7 @@ bom dia >> repete | (digo outra vez)
 x = 3 | (x = 3)
 resolve x²-5x+6 | (x₁ = 3|x1 = 3)
 3x+5 | (x = −1|x = -1)
-resolve x²+4x+8=0 | (solucao real)
+resolve x²+4x+8=0 | sem solucao real
 x²-2x+1=0 >> Resolver juntos, passo a passo | (identificar os coeficientes)
 x²-2x+1=0 >> sim >> a=1, b=-2, c=1 | (exatamente|isso mesmo|muito bem|certo|boa).*discriminante
 x²-2x+1=0 >> sim >> a=1, b=2, c=1 | (quase)
@@ -196,7 +196,7 @@ x²-2x+1=0 >> sim >> sair | (ficamos por aqui)
 x²-2x+1=0 >> sim >> a=0 b=1 c=1 >> a=1, b=-2, c=3 | (os coeficientes sao)
 x²-2x+1=0 >> O Lume resolve sozinho | (mesmos passos)
 resolve x²-5x+6=0 | (x₁ = 3 e x₂ = 2)
-x²-5x+6=0 >> O Lume resolve sozinho | (ultimo passo.*x₁ = 3 e x₂ = 2)
+x²-5x+6=0 >> O Lume resolve sozinho | x₁ = 3.*x₂ = 2
 1/2 + 1/3 | frac\{5\}\{6
 simplifica 12/18 | frac\{2\}\{3
 x + y = 10 e x - y = 2 | x = 6

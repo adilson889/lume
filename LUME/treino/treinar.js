@@ -22,7 +22,7 @@ function novo(){
   if(esp==="BOT")bom=!r||/^\s*(<program|<!--)/.test(raw)===false&&!r;
   else bom=r&&new RegExp(esp,"i").test(esp.startsWith("<")?raw:nz(resp));
   if(esp==="BOT")bom=!r;
-  total++;if(bom)ok++;else falhas.push([l,r?"respondeu: "+resp.slice(0,110):"passou ao bot"]);
+  total++;if(bom)ok++;else falhas.push([l,r?"respondeu: "+resp.slice(0,110)+(process.env.DBGT?" ... "+resp.slice(-120):""):"passou ao bot"]);
   if(V)console.log((bom?"ok  ":"FALHA ")+l+"\n      -> "+(r?resp.slice(0,110):"(bot)"));
  }
  console.log(`\nTreino: ${ok}/${total} (${Math.round(100*ok/total)}%)`);

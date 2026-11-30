@@ -417,12 +417,13 @@ function tPasso(T,etapa){
 }
 function tSolucaoCorpo(e){
  var X=e.X,a=e.a,b=e.b,c=e.c,D=b*b-4*a*c;if(Math.abs(D)<1e-9)D=0;
- var o="**Primeiro passo: identificar os coeficientes.**\n\nA equação\n\n$$"+lTermos(a,b,c,X)+" = 0$$\n\ntem $a = "+lF(a)+"$, $b = "+lF(b)+"$ e $c = "+lF(c)+"$ (o **a** acompanha $"+X+"^2$, o **b** acompanha $"+X+"$ e o **c** é o termo sem $"+X+"$).";
- o+="\n\n**Segundo passo: o discriminante $\\Delta$.**\n\nA fórmula é $\\Delta = b^2 - 4ac$. Substituindo:\n\n$$\\Delta = "+lW(b)+"^2 - 4 \\times "+lW(a)+" \\times "+lW(c)+"$$\n\n$$\\Delta = "+lF(b*b)+" - "+lW(4*a*c)+" = "+lF(D)+"$$";
- if(D<0)return o+"\n\nComo o $\\Delta$ é **negativo**, não existe raiz quadrada real de $\\Delta$: a equação **não tem solução real**.\n\n**Resultado:** sem solução real";
- if(D===0){var x=-b/(2*a);return o+"\n\nComo o $\\Delta$ é **zero**, a equação tem uma **raiz dupla**.\n\n**Último passo: a fórmula de Bhaskara.**\n\n$$"+X+" = \\frac{-b}{2a}$$\n\n$$"+X+" = \\frac{-"+lW(b)+"}{2 \\times "+lW(a)+"} = \\frac{"+lF(-b)+"}{"+lF(2*a)+"} = "+lF(x)+"$$\n\n**Resultado:** $"+X+" = "+lF(x)+"$ (raiz dupla)"}
+ var bl=function(L){return "$$\\begin{aligned}"+L.map(function(x){return "&"+x}).join("\\\\")+"\\end{aligned}$$"};
+ var L=[lTermos(a,b,c,X)+" = 0","a = "+lF(a)+",\\ b = "+lF(b)+",\\ c = "+lF(c),"\\Delta = b^2 - 4ac","\\Delta = "+lW(b)+"^2 - 4 \\times "+lW(a)+" \\times "+lW(c),"\\Delta = "+lF(b*b)+" - "+lW(4*a*c),"\\Delta = "+lF(D)];
+ var o="**Equação do 2.º grau:** $"+lTermos(a,b,c,X)+" = 0$\n\n";
+ if(D<0)return o+bl(L.slice(1).concat(["\\Delta \\lt 0"]))+"\n\n**Resultado:** sem solução real (o $\\Delta$ é negativo)";
+ if(D===0){var x=-b/(2*a);return o+bl(L.slice(1).concat([X+" = \\frac{-b}{2a}",X+" = \\frac{-"+lW(b)+"}{2 \\times "+lW(a)+"}",X+" = "+lF(x)]))+"\n\n**Resultado:** $"+X+" = "+lF(x)+"$ (raiz dupla)"}
  var s=Math.sqrt(D),x1=(-b+s)/(2*a),x2=(-b-s)/(2*a);
- return o+"\n\nComo o $\\Delta$ é **positivo**, a equação tem **duas raízes reais diferentes**.\n\n**Último passo: a fórmula de Bhaskara.**\n\n$$"+X+" = \\frac{-b \\pm \\sqrt{\\Delta}}{2a}$$\n\ncom $\\sqrt{\\Delta} = "+lF(s)+"$:\n\n$$"+X+"_1 = \\frac{-"+lW(b)+" + "+lF(s)+"}{2 \\times "+lW(a)+"} = \\frac{"+lF(-b+s)+"}{"+lF(2*a)+"} = "+lF(x1)+"$$\n\n$$"+X+"_2 = \\frac{-"+lW(b)+" - "+lF(s)+"}{2 \\times "+lW(a)+"} = \\frac{"+lF(-b-s)+"}{"+lF(2*a)+"} = "+lF(x2)+"$$\n\n**Resultado:** $"+X+"_1 = "+lF(x1)+"$ e $"+X+"_2 = "+lF(x2)+"$";
+ return o+bl(L.slice(1).concat([X+" = \\frac{-b \\pm \\sqrt{\\Delta}}{2a}",X+" = \\frac{-"+lW(b)+" \\pm "+lF(s)+"}{2 \\times "+lW(a)+"}",X+"_1 = \\frac{-"+lW(b)+" + "+lF(s)+"}{2 \\times "+lW(a)+"} = "+lF(x1),X+"_2 = \\frac{-"+lW(b)+" - "+lF(s)+"}{2 \\times "+lW(a)+"} = "+lF(x2)]))+"\n\n**Resultado:** $"+X+"_1 = "+lF(x1)+"$ e $"+X+"_2 = "+lF(x2)+"$"
 }
 function tFim(msg){_tutor=null;return {texto:msg,fim:true,rac:"Terminei a resolução guiada."}}
 function tSubst(a,b,c,r){
@@ -697,7 +698,10 @@ function textoConta(fm){
  var seq=[],notas=[],res=fm.r||"";
  (fm.p||[]).forEach(function(x){if(/^(Primeiro|Depois|Por fim):/.test(x))seq.push(x);else notas.push(x)});
  if(!res&&seq.length){var u=seq[seq.length-1],g=u.match(/\u27e6[^\u27e6\u27e7]*\u27e7/g),mm=g?g[g.length-1].slice(1,-1):u,i=mm.lastIndexOf(" = ");if(i>=0)res=mx(mm.slice(i+3))}
- var passos=seq.map(function(x){var m=/^(Primeiro|Depois|Por fim): ([\s\S]*)$/.exec(x);return "- **"+m[1]+":** "+md(m[2])}).join("\n");
+ var linhas=[];
+ seq.forEach(function(x){var m=/^(Primeiro|Depois|Por fim): ([\s\S]*)$/.exec(x),g=m[2].match(/\u27e6[^\u27e6\u27e7]*\u27e7/g);
+  if(g){var gi=g.filter(function(z){return z.indexOf("=")>=0});if(gi.length)g=gi;g.forEach(function(z){linhas.push("&"+lx(z.slice(1,-1)))})}});
+ var passos=linhas.length?"$$\\begin{aligned}"+linhas.join("\\\\")+"\\end{aligned}$$":seq.map(function(x){var m=/^(Primeiro|Depois|Por fim): ([\s\S]*)$/.exec(x);return "- **"+m[1]+":** "+md(m[2])}).join("\n");
  var o="Li a conta como: "+md(fm.m)+"\n\n"+passos;
  if(res)o+="\n\n**Resultado:** "+md(res);
  if(notas.length)o+="\n\n"+notas.join(" ");

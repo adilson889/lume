@@ -650,3 +650,6 @@ Lume - historico de versoes
 0.5.101
 - Derivadas e integrais mostram agora a sequencia real de passos, linha a linha e sem texto (f(x)=..., f'(x)=(...)', expansao de cada regra, resultado), depois o texto do resultado final. Integrais definidos acrescentam [F]ab e F(b)-F(a).
 - "e^2x" passa a ser lido como e^(2x).
+
+0.5.102
+- Equacoes (1.o ao 8.o grau) e contas passam a mostrar so as linhas de calculo (sem texto entre elas), depois o resultado; o cabecalho fica em cima. Mesma regra em derivadas, integrais e equacoes do 2.o grau resolvidas pelo Lume.
