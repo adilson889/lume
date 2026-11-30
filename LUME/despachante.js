@@ -417,6 +417,7 @@ function tPasso(T,etapa){
 }
 function tSolucaoCorpo(e){
  var X=e.X,a=e.a,b=e.b,c=e.c,D=b*b-4*a*c;if(Math.abs(D)<1e-9)D=0;
+ window._lumeExpl="**Explicação passo a passo**\n\n1. **Coeficientes.** Numa equação $ax^2 + bx + c = 0$, o **a** acompanha $"+X+"^2$, o **b** acompanha $"+X+"$ e o **c** é o termo sem $"+X+"$. Aqui $a = "+lF(a)+"$, $b = "+lF(b)+"$ e $c = "+lF(c)+"$.\n2. **Discriminante.** $\\Delta = b^2 - 4ac = "+lF(D)+"$. O sinal de $\\Delta$ diz quantas raízes reais há: positivo, duas; zero, uma (dupla); negativo, nenhuma.\n3. **Fórmula resolvente.** "+(D<0?"Como $\\Delta$ é negativo, não existe $\\sqrt{\\Delta}$ real, por isso não há solução real.":"Aplica-se $"+X+" = \\frac{-b \\pm \\sqrt{\\Delta}}{2a}$ com $\\sqrt{\\Delta} = "+lF(Math.sqrt(D))+"$"+(D===0?", que dá uma só raiz.":": o sinal $+$ dá $"+X+"_1$ e o sinal $-$ dá $"+X+"_2$."));
  var bl=function(L){return "$$\\begin{aligned}"+L.map(function(x){return "&"+x}).join("\\\\")+"\\end{aligned}$$"};
  var L=[lTermos(a,b,c,X)+" = 0","a = "+lF(a)+",\\ b = "+lF(b)+",\\ c = "+lF(c),"\\Delta = b^2 - 4ac","\\Delta = "+lW(b)+"^2 - 4 \\times "+lW(a)+" \\times "+lW(c),"\\Delta = "+lF(b*b)+" - "+lW(4*a*c),"\\Delta = "+lF(D)];
  var o="**Equação do 2.º grau:** $"+lTermos(a,b,c,X)+" = 0$\n\n";
@@ -713,7 +714,8 @@ function textoConta(fm){
  if(!res&&seq.length){var u=seq[seq.length-1],g=u.match(/\u27e6[^\u27e6\u27e7]*\u27e7/g),mm=g?g[g.length-1].slice(1,-1):u,i=mm.lastIndexOf(" = ");if(i>=0)res=mx(mm.slice(i+3))}
  var linhas=[];
  seq.forEach(function(x){var m=/^(Primeiro|Depois|Por fim): ([\s\S]*)$/.exec(x),g=m[2].match(/\u27e6[^\u27e6\u27e7]*\u27e7/g);
-  if(g){var gi=g.filter(function(z){return z.indexOf("=")>=0});if(gi.length)g=gi;g.forEach(function(z){linhas.push("&"+lx(z.slice(1,-1)))})}});
+  if(g){var gi=g.filter(function(z){return z.indexOf("=")>=0});if(gi.length)g=gi;g.forEach(function(z){var ln="&"+lx(z.slice(1,-1));if(linhas[linhas.length-1]!==ln)linhas.push(ln)})}});
+ window._lumeExpl="**Explicação passo a passo**\n\n"+seq.map(function(x,i){var m=/^(Primeiro|Depois|Por fim): ([\s\S]*)$/.exec(x);return (i+1)+". "+md(m[2])}).join("\n");
  var passos=linhas.length?"$$\\begin{aligned}"+linhas.join("\\\\")+"\\end{aligned}$$":seq.map(function(x){var m=/^(Primeiro|Depois|Por fim): ([\s\S]*)$/.exec(x);return "- **"+m[1]+":** "+md(m[2])}).join("\n");
  var o="Li a conta como: "+md(fm.m)+"\n\n"+passos;
  if(res)o+="\n\n**Resultado:** "+md(res);
@@ -851,6 +853,7 @@ async function tentar(q){
  var _q0=q,NV=nivelModelo(),FL=NV==="flash",raciocinio=FL?function(){}:_racOrig;
  try{var _sr=comandoSemResposta(q);if(_sr&&typeof window.lumeOnReply==="function"){window.lumeOnReply({text:_sr});return true}}catch(_){}
  try{if(window._lumeEqCorr&&/^\s*(como (seria|ficaria|fica|se faz|faco|fa[cç]o)( a| o)?( resolu[cç][aã]o| certo)?|mostra( me)?( a)?( resolu[cç][aã]o| passo a passo)|(a )?resolu[cç][aã]o( certa| correta)?|passo a passo)\s*[?!.]*\s*$/i.test(q)){q=window._lumeEqCorr;window._lumeEqCorr=null}else if(!/\n|=/.test(q)&&q.length<60&&window._lumeEqCorr)window._lumeEqCorr=null}catch(_){}
+ try{if(window._lumeExpl){if(/^\s*(como assim|explica(?:\s+me)?(?:\s+melhor|\s+por passos|\s+os passos|\s+isso|\s+isto)?|n[aã]o (?:percebi|entendi)(?:\s+nada)?|n[aã]o percebo|explica[- ]?me|porqu[eê]|por que|detalha|mais detalhes|passo a passo)\s*[?!.]*\s*$/i.test(q)&&typeof window.lumeOnReply==="function"){raciocinio("Vou explicar os passos do último exercício.");window.lumeOnReply({text:window._lumeExpl});return true}else window._lumeExpl=null}}catch(_){}
  try{var _iv=comandoIntegral(q,FL);if(_iv&&typeof window.lumeOnReply==="function"){raciocinio("Vou escolher o método de integração (imediata, substituição ou por partes) e verificar derivando o resultado.");window.lumeOnReply({text:_iv});return true}}catch(_){}
  try{var _dv=comandoDerivada(q,FL);if(_dv&&typeof window.lumeOnReply==="function"){raciocinio("Vou identificar as regras de derivação e aplicá-las passo a passo.");window.lumeOnReply({text:_dv});return true}}catch(_){}
  try{var _cr=corrigirResolucao(q,FL);if(_cr&&typeof window.lumeOnReply==="function"){raciocinio("Vou ler cada passo e verificar se é equivalente ao anterior.");window.lumeOnReply({text:_cr});return true}}catch(_){}
@@ -2011,10 +2014,9 @@ function comandoDerivada(q,FL){
   var r=LD.derivar(expr,x||"",ordem);if(!r)return null;
   var X=r.x,fx="f("+X+")",T=LD.tex,pr=function(k){return k===1?"'":k===2?"''":"'''"};
   var o="**Derivada de** $"+fx+" = "+T(r.orig)+"$"+(X!=="x"?" (em ordem a $"+X+"$)":"")+"\n\n";
-  if(!FL){
-   var vistos={},ls=[];r.passos.forEach(function(p){var k=p.r+p.x;if(vistos[k])return;vistos[k]=1;ls.push("- **"+p.r+":** "+(p.x||"")+(p.x?"":""))});
-   if(ls.length)o+=ls.join("\n")+"\n\n";
-  }
+  var vistos={},ls0=[];r.passos.forEach(function(p){var k=p.r+p.x;if(vistos[k])return;vistos[k]=1;ls0.push("- **"+p.r+":** "+(p.x||""))});
+  if(!FL&&ls0.length)o+=ls0.join("\n")+"\n\n";
+  window._lumeExpl="**Explicação passo a passo**\n\nA derivada calcula-se aplicando regras, uma de cada vez, ao que ainda está por derivar. Regras usadas:\n\n"+ls0.join("\n")+"\n\nCada linha do cálculo aplica a regra à parte que ainda tinha o símbolo de derivada (′); no fim simplifica-se o resultado.";
   o+="$$\\begin{aligned}"+LD.linhas(r.orig,X,ordem).join("\\\\")+"\\end{aligned}$$\n\n";
   o+="**Resultado:** $f"+pr(r.res.length)+"("+X+") = "+T(r.res[r.res.length-1])+"$";
   if(pa&&pa.v===X){
@@ -2062,6 +2064,7 @@ function comandoIntegral(q,FL){
   var o="**Integral"+(lim?" definido":"")+"** $\\int"+(lim?"_{"+L[0]+"}^{"+L[1]+"}":"")+" "+T(r.orig)+dx+"$\n\n";
   if(!FL&&r.passos.length){var vi={},ls=[];r.passos.forEach(function(p){var k=p.r+p.x;if(vi[k])return;vi[k]=1;ls.push("- **"+p.r+":** "+p.x)});o+=ls.join("\n")+"\n\n"}
   var li=null;try{li=LD.linhasI(r.orig,X)}catch(_){li=null}
+  if(r.passos.length){var vi2={},ls2=[];r.passos.forEach(function(p){var k=p.r+p.x;if(vi2[k])return;vi2[k]=1;ls2.push("- **"+p.r+":** "+p.x)});window._lumeExpl="**Explicação passo a passo**\n\nO integral resolve-se por métodos, aplicados por ordem. Métodos usados:\n\n"+ls2.join("\n")+"\n\nNo fim confirma-se a primitiva derivando-a: tem de dar a função inicial."}
   var blk=function(ls){return "$$\\begin{aligned}&"+ls.join("\\\\")+"\\end{aligned}$$\n\n"};
   if(!lim){if(li){var l2=li.L.slice();l2[l2.length-1]+=" + C";o+=blk(l2)}o+="**Resultado:** $\\int "+T(r.orig)+dx+" = "+T(r.F)+" + C$";return o}
   if(r.aprox){var ap=fmt(r.val);o+="Não encontrei uma primitiva elementar, por isso calculei por aproximação numérica (Simpson).\n\n**Resultado:** $\\approx "+String(Math.round(r.val*1e6)/1e6).replace(".","{,}")+"$";return o}

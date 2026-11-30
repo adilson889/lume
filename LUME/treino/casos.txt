@@ -333,3 +333,5 @@ integral de e^x sen x | frac\{e
 Deriva 2x³-77x²+e^2x | 2e\^\{2x\}
 deriva 2x+1 | begin\{aligned\}
 integra 3x^2+2x | begin\{aligned\}
+deriva x^2 sen x >> como assim? | explicacao passo a passo
+x²-9=0 >> O Lume resolve sozinho >> explica | explicacao passo a passo
