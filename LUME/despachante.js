@@ -436,6 +436,19 @@ function tSubst(a,b,c,r){
  var ok=Math.abs(tot)<=1e-6*mag;
  return {tex:l1+" = "+l2+" = "+(ok?"0":lF(tot)),ok:ok};
 }
+function plano(s){
+ var SPu="⁰¹²³⁴⁵⁶⁷⁸⁹",SBu="₀₁₂₃₄₅₆₇₈₉";
+ s=String(s).replace(/\*\*/g,"").replace(/\$/g,"");
+ for(var k=0;k<3;k++)s=s.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g,"($1)/($2)");
+ s=s.replace(/\\times/g,"×").replace(/\\checkmark/g,"✓").replace(/\\pm/g,"±").replace(/\\Delta/g,"Δ").replace(/\\sqrt\{([^{}]*)\}/g,"√($1)").replace(/\\text\{([^{}]*)\}/g,"$1").replace(/\\[;,!]/g," ").replace(/\\[a-zA-Z]+/g,"");
+ s=s.replace(/\^\{?(\d)\}?/g,function(_,n){return SPu.charAt(+n)}).replace(/_\{?(\d)\}?/g,function(_,n){return SBu.charAt(+n)}).replace(/[{}]/g,"").replace(/\s+/g," ").trim();
+ return s}
+function paraPainel(t){
+ var log=[];String(t.depois||"").split(/\n\n+/).forEach(function(p){p=plano(p);if(p&&p!=="Sobre os testes")log.push(p)});
+ var et=(t.etapas||[]).slice(),fim=et.pop(),conc=et.pop();
+ t.etapas=[et[0]].concat(log).concat([conc,fim]);
+ return t}
+function corpoComTestes(t,corpo){return (t.ok?"":"**Atenção:** os testes de verificação não bateram. Confirma esta resposta antes de a usar.\n\n")+corpo}
 function tTestes(e){
  var X=e.X,a=e.a,b=e.b,c=e.c,D=b*b-4*a*c;if(Math.abs(D)<1e-9)D=0;
  if(D<0)return null;
@@ -454,16 +467,16 @@ function tTestes(e){
  var antes="Antes de te responder, deixa-me testar o resultado por dois caminhos diferentes: substituir as raízes na equação e conferir a soma e o produto das raízes.\n\n"+(ok?"Bom, os testes passaram e deram o mesmo resultado. Vou então mostrar-te os passos.":"Hmm, os testes não deram o mesmo resultado, por isso não te aconselho a usar esta resposta. Mesmo assim, aqui estão os passos para veres onde pode estar a diferença.")+"\n\n";
  var xs=D===0?X+" = "+tF(r1):X+"₁ = "+tF(r1)+" e "+X+"₂ = "+tF(r2);
  var et=["A testar o resultado por dois caminhos","Teste 1: a substituir "+xs+" na equação","Teste 2: a conferir a soma ("+tF(S)+") e o produto ("+tF(P)+") das raízes",ok?"Os testes passaram e deram o mesmo resultado":"Os testes não bateram: não recomendo esta resposta","A preparar a resposta com os cálculos"];
- return {ok:ok,etapas:et,antes:antes,depois:"**Sobre os testes**\n\n"+t1+t2+"\n\n"+fim};
+ return paraPainel({ok:ok,etapas:et,antes:antes,depois:"**Sobre os testes**\n\n"+t1+t2+"\n\n"+fim});
 }
 var _etapasTestes=null;
 function tSolucaoDe(e){
  var corpo=tSolucaoCorpo(e),t=tTestes(e);
  _etapasTestes=t?t.etapas:null;
  if(!t)return corpo;
- return t.antes+corpo+"\n\n"+t.depois;
+ return corpoComTestes(t,corpo);
 }
-function tSolucao(T,pref){var o=tSolucaoDe(T.q);_tutor=null;return {texto:(pref||"Está bem, resolvo eu, com os mesmos passos.")+"\n\n"+o,rac:"Resolvi sozinho, com os mesmos passos e sem perguntas.",etapas:_etapasTestes,g:tGraf(T.q)}}
+function tSolucao(T,pref){var o=tSolucaoDe(T.q);_tutor=null;return {texto:(pref?pref+"\n\n":"")+o,rac:"Resolvi sozinho, com os mesmos passos e sem perguntas.",etapas:_etapasTestes,g:tGraf(T.q)}}
 /* testes genericos (2 caminhos) para os pedidos novos: a={d,t,c,ok}, b={d,t,c,ok}; c leva matematica em md(mx(..)) */
 function eqn(a,b){return Math.abs(a-b)<=1e-6*(Math.abs(b)+1)}
 function TT2(a,b){
@@ -472,14 +485,14 @@ function TT2(a,b){
  var antes="Antes de te responder, deixa-me testar o resultado por dois caminhos diferentes: "+a.d+" e "+b.d+".\n\n"+(ok?"Bom, os testes passaram e deram o mesmo resultado. Vou então mostrar-te os passos.":"Hmm, os testes não deram o mesmo resultado, por isso não te aconselho a usar esta resposta. Mesmo assim, aqui estão os passos para veres onde pode estar a diferença.")+"\n\n";
  var fim=ok?"Os dois testes deram o mesmo resultado, por isso a resposta está **correta** e podes usá-la com confiança.":"Algum teste não bateu, por isso **não te aconselho a usar esta resposta**.";
  var mk=function(i,x){return "**Teste "+i+": "+x.t+"**\n\n"+x.c+(x.ok?" $\\checkmark$":" (falhou)")};
- return {ok:ok,etapas:et,antes:antes,depois:"**Sobre os testes**\n\n"+mk(1,a)+"\n\n"+mk(2,b)+"\n\n"+fim};
+ return paraPainel({ok:ok,etapas:et,antes:antes,depois:"**Sobre os testes**\n\n"+mk(1,a)+"\n\n"+mk(2,b)+"\n\n"+fim});
 }
 var T_ETAPA_TESTE=8000;
 function comTestes(fm,corpo){
  var t=fm&&fm.tt;
  if(!t||!t.etapas||!t.etapas.length)return corpo;
- t.etapas.forEach(function(e){raciocinio(e,T_ETAPA_TESTE)});
- return t.antes+corpo+"\n\n"+t.depois;
+ t.etapas.forEach(function(e,i){raciocinio(e,i===0?T_ETAPA_TESTE:undefined)});
+ return corpoComTestes(t,corpo);
 }
 /* testes da equacao do 1.o grau: substituir nos dois lados e conferir a forma simplificada */
 function tTestes1(l,r,c1,c0,x,X){
@@ -494,7 +507,7 @@ function tTestes1(l,r,c1,c0,x,X){
   var fim=ok?"Os dois testes deram o mesmo resultado, por isso a resposta está **correta** e podes usá-la com confiança.":"Algum teste não bateu, por isso **não te aconselho a usar esta resposta**.";
   var antes="Antes de te responder, deixa-me testar o resultado por dois caminhos diferentes: substituir "+X+" nos dois lados da equação e conferir a equação simplificada.\n\n"+(ok?"Bom, os testes passaram e deram o mesmo resultado. Vou então mostrar-te os passos.":"Hmm, os testes não deram o mesmo resultado, por isso não te aconselho a usar esta resposta. Mesmo assim, aqui estão os passos para veres onde pode estar a diferença.")+"\n\n";
   var et=["A testar o resultado por dois caminhos","Teste 1: a substituir "+X+" = "+tF(x)+" nos dois lados da equação","Teste 2: a conferir a equação simplificada ("+(c1===1?"":c1===-1?"−":tF(c1))+X+" "+(c0<0?"−":"+")+" "+tF(Math.abs(c0))+" = 0)",ok?"Os testes passaram e deram o mesmo resultado":"Os testes não bateram: não recomendo esta resposta","A preparar a resposta com os cálculos"];
-  return {ok:ok,etapas:et,antes:antes,depois:"**Sobre os testes**\n\n"+t1+"\n\n"+t2+"\n\n"+fim};
+  return paraPainel({ok:ok,etapas:et,antes:antes,depois:"**Sobre os testes**\n\n"+t1+"\n\n"+t2+"\n\n"+fim});
  }catch(e){return null}
 }
 /* testes das contas simples: recalcular sobre a expressao e prova real com a operacao inversa */
@@ -539,7 +552,7 @@ function tTestesCalc(arv,v,D,F,W){
  var fim=ok?(n===2?"Os dois testes deram":"O teste deu")+" o mesmo resultado, por isso a resposta está **correta** e podes usá-la com confiança.":"Algum teste não bateu, por isso **não te aconselho a usar esta resposta**.";
  var antes="Antes de te responder, deixa-me testar o resultado"+(n===2?" por dois caminhos diferentes: recalcular a conta de novo e fazer a prova real com a operação inversa.":" recalculando a conta de novo.")+"\n\n"+(ok?"Bom, "+(n===2?"os testes passaram e deram":"o teste passou e deu")+" o mesmo resultado. Vou então mostrar-te os passos.":"Hmm, os testes não deram o mesmo resultado, por isso não te aconselho a usar esta resposta. Mesmo assim, aqui estão os passos para veres onde pode estar a diferença.")+"\n\n";
  var et=[n===2?"A testar o resultado por dois caminhos":"A testar o resultado","Teste 1: a recalcular a conta de novo"].concat(t2?["Teste 2: a fazer a prova real com a operação inversa"]:[],[ok?(n===2?"Os testes passaram e deram o mesmo resultado":"O teste passou e deu o mesmo resultado"):"Os testes não bateram: não recomendo esta resposta","A preparar a resposta com os cálculos"]);
- return {ok:ok,etapas:et,antes:antes,depois:"**Sobre os testes**\n\n"+t1+(t2?"\n\n"+t2:"")+"\n\n"+fim};
+ return paraPainel({ok:ok,etapas:et,antes:antes,depois:"**Sobre os testes**\n\n"+t1+(t2?"\n\n"+t2:"")+"\n\n"+fim});
 }
 /* Grafico da parabola no fim da resolucao: bloco XLang com a lib xlang-grafico (carregada do CDN pelo interpretador). */
 function tGraf(q){
@@ -845,7 +858,7 @@ async function tentar(q){
   try{if(typeof window.lumeOnReply==="function"&&q.length<=160){var _er=afirmacaoErrada(q);if(_er){raciocinio("Li uma afirmação e vou verificá-la antes de responder, sem concordar só por concordar.");raciocinio("Conferi a conta ou o conceito e a minha verificação "+(/^Correto/.test(_er)?"confirma":"contradiz")+" o que disseste.");window.lumeOnReply({text:_er});return true}}}catch(_){}
   raciocinio("Vou interpretar o pedido, procurar premissas falsas e só depois resolver.")}
  q=coloquial(q);
- if(!FL&&typeof window.lumeOnReply==="function"&&window.lumeTutorAtivo()){var rt=tutorResponder(q);if(rt){if(rt.etapas&&rt.etapas.length)rt.etapas.forEach(function(e){raciocinio(e,T_ETAPA_TESTE)});else if(rt.rac)raciocinio(rt.rac);window.lumeOnReply({text:rt.texto});if(rt.g)window.lumeOnReply({html:rt.g});return true}}
+ if(!FL&&typeof window.lumeOnReply==="function"&&window.lumeTutorAtivo()){var rt=tutorResponder(q);if(rt){if(rt.etapas&&rt.etapas.length)rt.etapas.forEach(function(e,i){raciocinio(e,i===0?T_ETAPA_TESTE:undefined)});else if(rt.rac)raciocinio(rt.rac);window.lumeOnReply({text:rt.texto});if(rt.g)window.lumeOnReply({html:rt.g});return true}}
  var _vis=null;try{_vis=pedidoVisual(_q0)}catch(_){}
  if(_vis&&typeof window.lumeOnReply==="function"){raciocinio(_vis.rac);_vis.html.forEach(function(h){window.lumeOnReply({html:h})});return true}
  var DL=window.LumeDialogo;

@@ -653,3 +653,7 @@ Lume - historico de versoes
 
 0.5.102
 - Equacoes (1.o ao 8.o grau) e contas passam a mostrar so as linhas de calculo (sem texto entre elas), depois o resultado; o cabecalho fica em cima. Mesma regra em derivadas, integrais e equacoes do 2.o grau resolvidas pelo Lume.
+
+0.5.103
+- Ecra mais limpo: os testes de verificacao e os seus argumentos passam para o painel de atividades (Pensamentos). No chat ficam so o cabecalho, as linhas de calculo e o resultado. Se algum teste falhar, aparece um aviso curto no chat.
+- Removido o texto "Esta bem, resolvo eu, com os mesmos passos".
