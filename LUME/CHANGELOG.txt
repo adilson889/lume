@@ -637,3 +637,6 @@ Lume - historico de versoes
 
 0.5.97
 - Resolve equacoes polinomiais do 3.o ao 8.o grau, passo a passo: evidencia, potencia isolada, bi-quadrada (com "fazendo x²=t"), raizes racionais por divisao (Ruffini) e valores aproximados quando nao ha raizes racionais.
+
+0.5.98
+- Nova base de calculo (conhecimento_calculo.txt, 43 temas): definicao e todas as regras de derivacao (potencia, produto, quociente, cadeia, tabela, logaritmica, implicita, inversa), aplicacoes (tangente, extremos, concavidade, otimizacao, L Hopital) e integrais indefinidos e definidos (tabela, substituicao, partes, fracoes parciais, trigonometricos, Barrow, areas, volumes, improprios, numericos). Lida pelo Flash e pelo X.

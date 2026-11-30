@@ -13,7 +13,7 @@
   async function carregar() {
     if (blocos) return blocos;
     var b = [];
-    for (var f of ["bot/conhecimento_programacao.txt", "bot/aprendido.txt"]) {
+    for (var f of ["bot/conhecimento_programacao.txt", "bot/conhecimento_calculo.txt", "bot/aprendido.txt"]) {
       try {
         var r = await fetch(BASE + f); if (!r.ok) continue;
         (await r.text()).split(/\n\s*\n/).forEach(function (t) { t = t.trim(); if (t.length > 30) b.push(t); });

@@ -1,0 +1,231 @@
+Derivada (definição de derivada, o que é uma derivada, limite do quociente incremental, taxa de variação): a derivada de f em x mede a taxa de variação instantânea da função e é o declive da reta tangente ao gráfico nesse ponto.
+f′(x) = lim (h→0) [f(x+h) − f(x)] / h
+Outras notações: dy/dx, df/dx, y′. Se o limite existir, f é derivável em x; toda a função derivável é contínua, mas nem toda a função contínua é derivável (ex.: |x| em x = 0).
+
+Regra da constante (derivada de uma constante, derivada de um número): a derivada de uma constante é zero.
+(c)′ = 0
+
+Regra da potência (derivada de x elevado a n, derivada de potência, derivar xⁿ): para qualquer n real, descer o expoente a multiplicar e subtrair 1 ao expoente.
+(xⁿ)′ = n·xⁿ⁻¹
+Exemplos: (x³)′ = 3x²; (x)′ = 1; (√x)′ = 1/(2√x); (1/x)′ = −1/x².
+
+Regra do múltiplo constante (derivada de uma constante vezes uma função): a constante sai da derivada.
+(c·f)′ = c·f′
+Exemplo: (5x²)′ = 10x.
+
+Regra da soma e da diferença (derivada da soma, derivada de polinómios): deriva-se termo a termo.
+(f ± g)′ = f′ ± g′
+Exemplo: (x³ + 2x − 7)′ = 3x² + 2.
+
+Regra do produto (derivada do produto de duas funções, derivar produto): derivada do primeiro vezes o segundo, mais o primeiro vezes a derivada do segundo.
+(u·v)′ = u′·v + u·v′
+Exemplo: (x·eˣ)′ = eˣ + x·eˣ = eˣ(1 + x).
+
+Regra do quociente (derivada do quociente, derivada de uma fração, derivar divisão de funções): derivada do numerador vezes o denominador, menos o numerador vezes a derivada do denominador, tudo a dividir pelo denominador ao quadrado.
+(u/v)′ = (u′·v − u·v′) / v²   (v ≠ 0)
+Exemplo: (x/(x+1))′ = 1/(x+1)².
+
+Regra da cadeia (derivada da função composta, derivar função de função, regra da função composta): derivada da função de fora, calculada na de dentro, vezes a derivada da função de dentro.
+[f(g(x))]′ = f′(g(x))·g′(x)
+Em notação de Leibniz: dy/dx = dy/du · du/dx.
+Exemplo: [(3x+1)⁵]′ = 5(3x+1)⁴·3 = 15(3x+1)⁴.
+Casos úteis: (uⁿ)′ = n·uⁿ⁻¹·u′; (eᵘ)′ = eᵘ·u′; (ln u)′ = u′/u; (sen u)′ = cos u·u′.
+
+Derivadas de exponenciais e logaritmos (derivada de e elevado a x, derivada do logaritmo natural, derivada de ln x, derivada de a elevado a x, derivada de log): 
+(eˣ)′ = eˣ
+(aˣ)′ = aˣ·ln a   (a > 0)
+(ln x)′ = 1/x   (x > 0)
+(ln|x|)′ = 1/x   (x ≠ 0)
+(logₐ x)′ = 1/(x·ln a)
+
+Derivadas das funções trigonométricas (derivada de seno, derivada de cosseno, derivada de tangente, derivada de sen, cos, tg, tabela de derivadas trigonométricas): 
+(sen x)′ = cos x
+(cos x)′ = −sen x
+(tg x)′ = sec² x = 1/cos² x = 1 + tg² x
+(cotg x)′ = −cosec² x = −1/sen² x
+(sec x)′ = sec x·tg x
+(cosec x)′ = −cosec x·cotg x
+Com a regra da cadeia: (sen 3x)′ = 3cos 3x.
+
+Derivadas das funções trigonométricas inversas (derivada de arcsen, derivada de arccos, derivada de arctg, derivada de arco tangente): 
+(arcsen x)′ = 1/√(1 − x²)   (|x| < 1)
+(arccos x)′ = −1/√(1 − x²)   (|x| < 1)
+(arctg x)′ = 1/(1 + x²)
+(arccotg x)′ = −1/(1 + x²)
+(arcsec x)′ = 1/(|x|·√(x² − 1))
+
+Derivadas das funções hiperbólicas (derivada de seno hiperbólico, derivada de cosseno hiperbólico, senh, cosh, tgh): 
+(senh x)′ = cosh x
+(cosh x)′ = senh x
+(tgh x)′ = 1/cosh² x = 1 − tgh² x
+Definições: senh x = (eˣ − e⁻ˣ)/2; cosh x = (eˣ + e⁻ˣ)/2.
+
+Tabela de derivadas (derivadas básicas, formulário de derivadas, todas as derivadas, regras de derivação, regras de derivadas): 
+(c)′ = 0 · (xⁿ)′ = n·xⁿ⁻¹ · (eˣ)′ = eˣ · (aˣ)′ = aˣ·ln a · (ln x)′ = 1/x · (logₐ x)′ = 1/(x·ln a)
+(sen x)′ = cos x · (cos x)′ = −sen x · (tg x)′ = sec² x · (cotg x)′ = −cosec² x
+(sec x)′ = sec x·tg x · (cosec x)′ = −cosec x·cotg x
+(arcsen x)′ = 1/√(1−x²) · (arccos x)′ = −1/√(1−x²) · (arctg x)′ = 1/(1+x²)
+Regras: (cf)′ = cf′ · (f±g)′ = f′±g′ · (uv)′ = u′v + uv′ · (u/v)′ = (u′v − uv′)/v² · [f(g)]′ = f′(g)·g′
+
+Derivação logarítmica (derivada de x elevado a x, derivada de função elevada a função, derivar uˣ, derivada de f(x)^g(x)): usa-se quando a base e o expoente dependem de x. Toma-se o logaritmo natural dos dois lados e deriva-se.
+y = f(x)^g(x)  →  ln y = g(x)·ln f(x)  →  y′/y = g′·ln f + g·f′/f
+y′ = f^g · [g′·ln f + g·f′/f]
+Exemplo: (xˣ)′ = xˣ(ln x + 1).
+
+Derivação implícita (derivada implícita, derivar implicitamente, y definido implicitamente): quando y não está isolado, deriva-se os dois lados em ordem a x, lembrando que y depende de x (regra da cadeia: (y²)′ = 2y·y′), e isola-se y′.
+Exemplo: x² + y² = 25 → 2x + 2y·y′ = 0 → y′ = −x/y.
+
+Derivada da função inversa (derivada da inversa): se f é derivável e f′(x) ≠ 0, então a inversa g = f⁻¹ tem derivada
+(f⁻¹)′(y) = 1 / f′(x), com y = f(x).
+É assim que se obtém, por exemplo, (ln x)′ = 1/x a partir de (eˣ)′ = eˣ.
+
+Derivadas de ordem superior (segunda derivada, derivada de segunda ordem, derivada n-ésima): derivar a derivada.
+f″(x) = (f′)′ ; f‴(x) = (f″)′ ; notação f⁽ⁿ⁾(x) ou dⁿy/dxⁿ.
+Exemplo: f = x⁴ → f′ = 4x³ → f″ = 12x² → f‴ = 24x.
+
+Reta tangente e reta normal (equação da tangente, equação da reta tangente ao gráfico, declive da tangente, reta normal): no ponto (a, f(a)):
+Tangente: y − f(a) = f′(a)·(x − a)
+Normal (perpendicular à tangente, se f′(a) ≠ 0): y − f(a) = −1/f′(a)·(x − a)
+
+Monotonia e extremos (crescente decrescente, máximos e mínimos, pontos críticos, teste da primeira derivada, estudo da monotonia): 
+Pontos críticos: f′(x) = 0 ou f′ não existe.
+f′ > 0 num intervalo → f crescente; f′ < 0 → f decrescente.
+Se f′ muda de + para − em c → máximo local em c; de − para + → mínimo local.
+Teste da segunda derivada: f′(c) = 0 e f″(c) > 0 → mínimo local; f″(c) < 0 → máximo local; f″(c) = 0 → inconclusivo.
+
+Concavidade e pontos de inflexão (concavidade do gráfico, segunda derivada e concavidade, ponto de inflexão): 
+f″ > 0 → concavidade voltada para cima; f″ < 0 → voltada para baixo.
+Ponto de inflexão: onde a concavidade muda de sentido (f″ muda de sinal, com f″(x) = 0 ou inexistente).
+
+Problemas de otimização (otimizar, máximo e mínimo aplicados, maximizar área, minimizar custo): 
+1) Escreve a grandeza a otimizar em função de uma só variável (usa as condições do enunciado para eliminar as outras).
+2) Deriva e resolve f′(x) = 0.
+3) Confirma se é máximo ou mínimo (sinal de f′ ou teste de f″) e compara com os extremos do domínio.
+4) Responde ao que foi perguntado, com unidades.
+
+Teoremas do cálculo diferencial (teorema de Rolle, teorema de Lagrange, teorema do valor médio, Weierstrass, Bolzano): 
+Rolle: f contínua em [a,b], derivável em ]a,b[ e f(a) = f(b) → existe c com f′(c) = 0.
+Lagrange (valor médio): f contínua em [a,b] e derivável em ]a,b[ → existe c com f′(c) = [f(b) − f(a)]/(b − a).
+Bolzano: f contínua em [a,b] com f(a)·f(b) < 0 → existe c com f(c) = 0.
+Weierstrass: f contínua em [a,b] tem máximo e mínimo absolutos nesse intervalo.
+
+Regra de L'Hôpital (regra de L'Hospital, limites indeterminados, indeterminação 0/0, indeterminação infinito sobre infinito): se lim f/g dá 0/0 ou ∞/∞, então
+lim f(x)/g(x) = lim f′(x)/g′(x)
+desde que este último limite exista. Pode repetir-se. Outras indeterminações (0·∞, ∞−∞, 1^∞, 0⁰, ∞⁰) passam primeiro a 0/0 ou ∞/∞ por manipulação algébrica ou com logaritmos.
+Exemplo: lim (x→0) sen x / x = lim cos x / 1 = 1.
+
+Diferencial (diferencial de uma função, aproximação linear, linearização): dy = f′(x)·dx. Para pequenas variações, f(x + h) ≈ f(x) + f′(x)·h.
+Exemplo: √4,1 ≈ 2 + (1/(2·2))·0,1 = 2,025.
+
+Primitiva (antiderivada, o que é uma primitiva, integral indefinida, integral indefinido): F é uma primitiva de f se F′(x) = f(x). Todas as primitivas diferem por uma constante, por isso
+∫ f(x) dx = F(x) + C
+onde C é a constante de integração. Integrar é o contrário de derivar: d/dx ∫ f dx = f.
+
+Propriedades da integral indefinida (linearidade da integral, integral da soma, constante sai do integral): 
+∫ c·f(x) dx = c·∫ f(x) dx
+∫ [f(x) ± g(x)] dx = ∫ f dx ± ∫ g dx
+Não há regra simples para o produto nem para o quociente: ∫ f·g dx ≠ ∫ f dx · ∫ g dx.
+
+Integrais imediatas (tabela de integrais, primitivas imediatas, integrais básicos, formulário de integrais, todas as integrais, regras de integração): 
+∫ k dx = kx + C
+∫ xⁿ dx = xⁿ⁺¹/(n+1) + C   (n ≠ −1)
+∫ 1/x dx = ln|x| + C
+∫ eˣ dx = eˣ + C
+∫ aˣ dx = aˣ/ln a + C
+∫ sen x dx = −cos x + C
+∫ cos x dx = sen x + C
+∫ sec² x dx = tg x + C
+∫ cosec² x dx = −cotg x + C
+∫ sec x·tg x dx = sec x + C
+∫ cosec x·cotg x dx = −cosec x + C
+∫ 1/(1+x²) dx = arctg x + C
+∫ 1/√(1−x²) dx = arcsen x + C
+∫ senh x dx = cosh x + C ; ∫ cosh x dx = senh x + C
+
+Integral de uma potência (primitiva de xⁿ, integral de x ao quadrado, integral de raiz): somar 1 ao expoente e dividir pelo novo expoente.
+∫ xⁿ dx = xⁿ⁺¹/(n+1) + C   (n ≠ −1)
+Exemplos: ∫ x² dx = x³/3 + C; ∫ √x dx = (2/3)x^(3/2) + C; ∫ 1/x² dx = −1/x + C.
+O caso n = −1 é à parte: ∫ 1/x dx = ln|x| + C.
+
+Integrais de funções compostas simples (integral com função linear no argumento, integrais do tipo f(ax+b)): se F é primitiva de f, então
+∫ f(ax + b) dx = F(ax + b)/a + C
+Exemplos: ∫ cos 3x dx = sen 3x / 3 + C; ∫ e²ˣ dx = e²ˣ/2 + C; ∫ 1/(2x+1) dx = ½·ln|2x+1| + C.
+Forma geral: ∫ u′·f(u) dx = F(u) + C; em particular ∫ u′/u dx = ln|u| + C e ∫ u′·uⁿ dx = uⁿ⁺¹/(n+1) + C.
+
+Integração por substituição (integral por substituição, integrar por substituição, mudança de variável, método da substituição, substituição simples, integrar por substituição): escolhe-se u = g(x) cuja derivada aparece no integral.
+1) u = g(x), du = g′(x) dx.
+2) Reescreve o integral só em u e integra.
+3) Volta a x (nos integrais definidos, pode mudar os limites: x = a → u = g(a); x = b → u = g(b)).
+Exemplo: ∫ 2x·cos(x²) dx, com u = x² e du = 2x dx, dá sen(x²) + C.
+
+Integração por partes (integrar por partes, fórmula da integração por partes, integral de um produto): 
+∫ u dv = u·v − ∫ v du
+Escolhe-se u pela ordem LIATE: Logarítmicas, Inversas trigonométricas, Algébricas (polinómios), Trigonométricas, Exponenciais; o resto é dv.
+Exemplos: ∫ x·eˣ dx = x·eˣ − eˣ + C; ∫ ln x dx = x·ln x − x + C; ∫ x·cos x dx = x·sen x + cos x + C.
+Em definidos: ∫ₐᵇ u dv = [u·v]ₐᵇ − ∫ₐᵇ v du.
+
+Integração de frações racionais (frações parciais, decomposição em frações simples, integrar fração racional): se grau do numerador ≥ grau do denominador, faz-se primeiro a divisão de polinómios. Depois decompõe-se o denominador em fatores:
+Fator (x − a) → A/(x − a)
+Fator (x − a)² → A/(x − a) + B/(x − a)²
+Fator irredutível (x² + bx + c) → (Ax + B)/(x² + bx + c)
+Exemplo: 1/(x²−1) = ½·[1/(x−1) − 1/(x+1)] → ∫ = ½·ln|(x−1)/(x+1)| + C.
+
+Integrais trigonométricas (integrais de seno e cosseno, potências de sen e cos, identidades para integrar, integrar sen ao quadrado): 
+sen² x = (1 − cos 2x)/2 → ∫ sen² x dx = x/2 − sen 2x/4 + C
+cos² x = (1 + cos 2x)/2 → ∫ cos² x dx = x/2 + sen 2x/4 + C
+sen x·cos x = ½·sen 2x
+Potência ímpar de sen (ou cos): separa um fator e usa sen² = 1 − cos² (ou cos² = 1 − sen²), com u = cos x (ou u = sen x).
+∫ tg x dx = −ln|cos x| + C ; ∫ cotg x dx = ln|sen x| + C ; ∫ sec x dx = ln|sec x + tg x| + C.
+
+Substituição trigonométrica (integral com raiz de a² − x², integral com raiz de x² + a², substituição por seno, tangente ou secante): 
+√(a² − x²) → x = a·sen θ  (usa 1 − sen² = cos²)
+√(a² + x²) → x = a·tg θ  (usa 1 + tg² = sec²)
+√(x² − a²) → x = a·sec θ  (usa sec² − 1 = tg²)
+Útil também: ∫ dx/(a² + x²) = (1/a)·arctg(x/a) + C e ∫ dx/√(a² − x²) = arcsen(x/a) + C.
+
+Integral definida (integral de Riemann, o que é uma integral definida, área sob a curva, soma de Riemann): é o limite das somas de Riemann e, para f ≥ 0, dá a área entre o gráfico, o eixo dos xx e as retas x = a e x = b.
+∫ₐᵇ f(x) dx = lim (n→∞) Σ f(xᵢ)·Δx, com Δx = (b − a)/n.
+Se f muda de sinal, o integral dá a área com sinal (as partes abaixo do eixo contam negativo). O resultado é um número, não uma função.
+
+Teorema fundamental do cálculo (Newton-Leibniz, regra de Barrow, como calcular integral definido, fórmula de Newton Leibniz): 
+1.ª parte: se F(x) = ∫ₐˣ f(t) dt, então F′(x) = f(x) (f contínua).
+2.ª parte (regra de Barrow): se F é uma primitiva de f,
+∫ₐᵇ f(x) dx = F(b) − F(a) = [F(x)]ₐᵇ
+Exemplo: ∫₀² x² dx = [x³/3]₀² = 8/3.
+Com limites variáveis: d/dx ∫ₐ^g(x) f(t) dt = f(g(x))·g′(x).
+
+Propriedades da integral definida (propriedades dos integrais definidos, aditividade dos limites, trocar limites de integração, integral de função par, integral de função ímpar): 
+∫ₐᵃ f dx = 0
+∫ₐᵇ f dx = −∫ᵦᵃ f dx   (trocar os limites muda o sinal)
+∫ₐᵇ f dx = ∫ₐᶜ f dx + ∫ᶜᵇ f dx
+∫ₐᵇ [c·f ± g] dx = c·∫ₐᵇ f dx ± ∫ₐᵇ g dx
+Se f ≥ 0 em [a,b] então ∫ₐᵇ f dx ≥ 0; se f ≤ g então ∫ f ≤ ∫ g; |∫ f| ≤ ∫ |f|.
+Simetria: f par → ∫₋ₐᵃ f dx = 2·∫₀ᵃ f dx; f ímpar → ∫₋ₐᵃ f dx = 0.
+
+Área entre curvas (área entre duas funções, área delimitada por curvas, área da região): se f ≥ g em [a,b],
+A = ∫ₐᵇ [f(x) − g(x)] dx
+Procedimento: 1) acha os pontos de interseção (f = g) para obter os limites; 2) vê qual função está por cima em cada intervalo; 3) integra (separa em vários integrais se as curvas se cruzam). Entre a curva e o eixo dos xx quando f muda de sinal: A = ∫ₐᵇ |f(x)| dx.
+
+Volume de sólidos de revolução (volume por discos, método dos discos, método das cascas, rotação em torno do eixo, volume de revolução): 
+Disco (rotação em torno do eixo dos xx): V = π·∫ₐᵇ [f(x)]² dx
+Arruela (entre f e g, f ≥ g ≥ 0): V = π·∫ₐᵇ ([f(x)]² − [g(x)]²) dx
+Casca cilíndrica (rotação em torno do eixo dos yy): V = 2π·∫ₐᵇ x·f(x) dx
+Exemplo: esfera de raio r (f = √(r² − x²), de −r a r): V = 4πr³/3.
+
+Comprimento de arco e outras aplicações do integral (comprimento de uma curva, valor médio de uma função, trabalho, área de superfície de revolução): 
+Comprimento do arco do gráfico de f entre a e b: L = ∫ₐᵇ √(1 + [f′(x)]²) dx
+Valor médio de f em [a,b]: f_med = 1/(b − a) · ∫ₐᵇ f(x) dx
+Área da superfície de revolução em torno do eixo dos xx: S = 2π·∫ₐᵇ f(x)·√(1 + [f′(x)]²) dx
+Distância percorrida: ∫ v(t) dt; variação total de uma grandeza: ∫ (taxa de variação) dt.
+
+Integrais impróprios (integral impróprio, limites infinitos, integral até ao infinito, integral divergente, integral convergente): quando um limite é infinito ou a função é ilimitada, define-se por limite.
+∫ₐ^∞ f dx = lim (t→∞) ∫ₐᵗ f dx
+Se o limite for finito o integral converge; caso contrário diverge.
+Referência: ∫₁^∞ 1/xᵖ dx converge se p > 1 (e vale 1/(p−1)) e diverge se p ≤ 1.
+
+Integração numérica (regra dos trapézios, regra de Simpson, aproximar um integral, soma de Riemann aproximada): com n subintervalos e h = (b − a)/n,
+Trapézios: ∫ₐᵇ f dx ≈ (h/2)·[f(x₀) + 2f(x₁) + … + 2f(xₙ₋₁) + f(xₙ)]
+Simpson (n par): ∫ₐᵇ f dx ≈ (h/3)·[f(x₀) + 4f(x₁) + 2f(x₂) + 4f(x₃) + … + 4f(xₙ₋₁) + f(xₙ)]
+Simpson é em geral muito mais precisa do que os trapézios.
+
+Diferença entre derivada e integral (derivar e integrar, relação entre derivada e integral, derivada vs integral): a derivada dá a taxa de variação (declive da tangente); o integral soma contribuições infinitesimais (acumulação, área). São operações inversas, pelo teorema fundamental do cálculo. A integral indefinida é uma família de funções (F + C); a definida é um número.
