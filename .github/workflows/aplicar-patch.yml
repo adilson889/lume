@@ -29,6 +29,7 @@ jobs:
       - name: Remover os patches aplicados e manter a pasta
         run: |
           git rm -q patches/*.patch
+          mkdir -p patches
           touch patches/.gitkeep
           git add patches/.gitkeep
           git commit -m "Remove patches ja aplicados"
