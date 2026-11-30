@@ -322,3 +322,11 @@ derivada de x³+2x | 3x
 qual é a derivada de ln(x^2+1) | frac\{2x\}
 segunda derivada de x^4 | 12x
 derivada de e^(2t) em ordem a t | 2e
+integra x^2 | frac\{x\^\{3\}\}\{3\}
+integral de x e^x | xe\^\{x\} - e\^\{x\}
+integral de ln x | x\\ln
+primitiva de 2x cos(x^2) | sen
+integral de x/(x+1) | ln
+integral de 0 a 2 de x^2 | frac\{8\}\{3\}
+integral de 1/(x^2+1) | arctg
+integral de e^x sen x | frac\{e

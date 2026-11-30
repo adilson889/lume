@@ -643,3 +643,6 @@ Lume - historico de versoes
 
 0.5.99
 - O Lume calcula derivadas com passos: "deriva x^2 sen x", "derivada de ln(x^2+1)", "segunda derivada de x^4", "derivada de e^(2t) em ordem a t", "... em x = 2". Aplica soma, multiplo constante, potencia, produto, quociente, cadeia, exponencial, derivacao logaritmica e a tabela trigonometrica/inversa/hiperbolica. O resultado e verificado numericamente antes de responder; se a verificacao falhar, nao responde.
+
+0.5.100
+- O Lume calcula integrais com passos: "integra x e^x", "primitiva de 2x cos(x^2)", "integral de x/(x^2+1)", "integral de 0 a 2 de x^2", "∫₀² x² dx". Metodos: linearidade, imediatas (potencia, exponencial, trigonometricas, logaritmo, arcos), substituicao, por partes (LIATE e ciclico e^x sen x), formula de reducao de sen/cos, fracoes parciais e completar o quadrado. Definidos por Barrow; sem primitiva elementar, valor aproximado (Simpson). Cada primitiva e verificada derivando antes de responder.
