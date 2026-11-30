@@ -661,3 +661,6 @@ Lume - historico de versoes
 0.5.104
 - "Como assim?", "Explica", "Nao percebi", "Passo a passo" depois de um exercicio explicam os passos desse exercicio (equacoes, derivadas, integrais) em vez de dar uma resposta generica.
 - Linhas repetidas no calculo das equacoes de grau alto deixam de aparecer duas vezes.
+
+0.5.105
+- Codigo TypeScript dentro dos projetos: "cria o ficheiro alunos.ts com uma lista notas com 10, 12 e 15" e "acrescenta em alunos.ts uma funcao dobro que calcula o dobro de a" usam o gerador de LUME/codigo/ e escrevem o resultado no ficheiro (varios pedidos separados por linha ou ponto e virgula). Recusa nomes ja declarados no ficheiro e pedidos que o gerador nao entende, sem escrever nada. Com dois pontos a seguir ao ficheiro continua a escrever o texto tal como esta.

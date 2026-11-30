@@ -6,7 +6,8 @@
    Frases: "cria um projeto loja", "abre o projeto loja", "lista os projetos", "cria um exemplo",
    "cria o ficheiro app.xl", "escreve em app.xl: <texto>", "mostra app.xl", "lista os ficheiros",
    "troca 'ola' por 'bom dia' em app.xl", "procura total nos ficheiros", "desfaz app.xl",
-   "corre app.xl", "abre o ficheiro app.xl". */
+   "corre app.xl", "abre o ficheiro app.xl", e codigo TypeScript gerado pelo Lume:
+   "cria o ficheiro alunos.ts com uma lista notas com 10, 12 e 15" e "acrescenta em alunos.ts uma funcao dobro que calcula o dobro de a". */
 (function(){
 "use strict";
 var EXEMPLO="<program>\n  <var name=\"nome\" value=\"'Mundo'\"></var>\n  <print>Ola, {nome}!</print>\n</program>\n";
@@ -41,6 +42,54 @@ function semProjeto(){return ok("Ainda não há um projeto aberto. Diz «cria um
 function erro(e){return ok(String(e&&e.message||e).replace(/^[A-Za-z]+: /,"").replace(/^./,function(c){return c.toUpperCase()}))}
 
 var pendNome=0;
+/* "cria o ficheiro X.ts com <pedido>" ou "acrescenta em X.ts <pedido>": o Lume gera o codigo com o gerador de
+   LUME/codigo/ (TypeScript). Com dois pontos logo a seguir ao ficheiro o texto e escrito tal como esta.
+   Devolve {modo:"criar"|"acrescentar",pedidos:[...]} ou null. */
+function geracaoPedida(n,q,caminho){
+ var i=n.indexOf(caminho.toLowerCase());if(i<0)return null;
+ var antes=n.slice(0,i),resto=q.slice(i+caminho.length);
+ if(/^\s*:/.test(resto))return null;
+ var criar=/\b(cria|criar|crie|faz|fazer|gera|gerar|novo|nova)\b/.test(antes)&&/\b(ficheiro|arquivo)\b/.test(antes);
+ var acrescentar=/\b(acrescenta|acrescentar|adiciona|adicionar|junta|juntar|escreve|escrever|gera|gerar|coloca|colocar)\b/.test(antes);
+ if(!criar&&!acrescentar)return null;
+ var corpo=resto.replace(/^\s*(?:com|que tenha|que tem|para)\s*:?\s*/i,"").trim();
+ if(!corpo)return null;
+ var linhas=corpo.split(/\n|;/).map(function(x){return x.replace(/^\s*(e|depois)\s+/i,"").trim()}).filter(Boolean);
+ if(!linhas.length||linhas.length>12)return null;
+ var pedidos=linhas.map(function(l){return/^(cria|criar|crie|declara|declarar|define|definir|faz|fazer|gera|gerar|escreve|escrever)\b/i.test(l)?l:"cria "+l});
+ return{modo:criar&&!/\b(acrescenta|acrescentar|adiciona|adicionar|junta|juntar)\b/.test(antes)?"criar":"acrescentar",pedidos:pedidos};
+}
+function nomesDeclarados(codigo){
+ var v=[],re=/^(?:export\s+)?(?:const|let|function|interface|type|class)\s+([A-Za-z_$][\w$]*)/gm,m;
+ while((m=re.exec(codigo)))v.push(m[1]);
+ return v;
+}
+function gerarNoFicheiro(PR,caminho,g){
+ if(!/\.ts$/i.test(caminho))return ok("Por agora só gero código TypeScript. Usa um ficheiro com a extensão .ts, por exemplo «alunos.ts».");
+ var G=window.LumeCodigoChat;
+ if(!G)return ok("O gerador de código ainda não está disponível. Tenta outra vez daqui a um instante.");
+ var existe=PR.existe(caminho);
+ if(g.modo==="criar"&&existe)return ok("«"+caminho+"» já existe. Para juntar código diz «acrescenta em "+caminho+"» e o pedido.");
+ var base=existe?PR.ler(caminho):"",blocos=[],etapas=[],vistos=nomesDeclarados(base);
+ for(var i=0;i<g.pedidos.length;i++){
+  var r=null;try{r=G.responder(g.pedidos[i])}catch(e){r=null}
+  if(!r)return ok("Não percebi o pedido «"+g.pedidos[i].replace(/^cria /,"")+"». Não escrevi nada no ficheiro. Diz, por exemplo, «uma lista notas com 10, 12 e 15» ou «uma função dobro que calcula o dobro de a».");
+  var m=/^```ts\n([\s\S]*?)\n```$/.exec(r.texto||"");
+  if(!m)return ok((r.texto||"Não consegui gerar esse código.")+"\n\nNão escrevi nada no ficheiro.");
+  var nomes=nomesDeclarados(m[1]);
+  for(var k=0;k<nomes.length;k++){
+   if(vistos.indexOf(nomes[k])>=0)return ok("«"+nomes[k]+"» já está declarado em «"+caminho+"». Usa outro nome. Não escrevi nada no ficheiro.");
+   vistos.push(nomes[k]);
+  }
+  blocos.push(m[1]);
+  (r.etapas||[]).forEach(function(e){if(etapas.length<4)etapas.push(e)});
+ }
+ var novo=blocos.join("\n\n")+"\n";
+ var texto=existe&&base.trim()?base.replace(/\n*$/,"\n\n")+novo:novo;
+ PR.escrever(caminho,texto);PR.abrirFicheiro(caminho);
+ return ok((existe?"Acrescentei ao «":"Criei o «")+caminho+"» ("+blocos.length+(blocos.length===1?" bloco":" blocos")+") no projeto «"+PR.atual()+"»:\n\n"+cerca(novo,"ts"),cartao(PR.atual(),PR.ficheiros().length),etapas);
+}
+
 async function responder(q){
  q=String(q||"").trim();
  if(!q||q.length>4000)return null;
@@ -94,6 +143,9 @@ async function responder(q){
   }
   if(!caminho)return null;
   var s3=preciso();if(s3)return s3;
+  /* ---- codigo TypeScript gerado pelo Lume dentro do ficheiro ---- */
+  var gp=geracaoPedida(n,q,caminho);
+  if(gp)return gerarNoFicheiro(PR,caminho,gp);
   /* ---- linhas: acrescentar, inserir, apagar, substituir e mostrar ---- */
   var ln=/\blinhas?\s+(\d+)(?:\s*(?:a|ate|-)\s*(\d+))?/.exec(n);
   var cont=depoisDeDoisPontos(q),corpo=cont===null?null:cont.replace(/\n$/,"");
