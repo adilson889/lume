@@ -317,3 +317,8 @@ x³-1=0 | x = 1
 x^4-5x^2+4=0 | x = 2
 x³-6x²+11x-6=0 | x = 3
 x^3-2x-5=0 | 2.{0,3}0945
+deriva x^2 sen x | produto
+derivada de x³+2x | 3x
+qual é a derivada de ln(x^2+1) | frac\{2x\}
+segunda derivada de x^4 | 12x
+derivada de e^(2t) em ordem a t | 2e

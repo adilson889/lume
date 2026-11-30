@@ -640,3 +640,6 @@ Lume - historico de versoes
 
 0.5.98
 - Nova base de calculo (conhecimento_calculo.txt, 43 temas): definicao e todas as regras de derivacao (potencia, produto, quociente, cadeia, tabela, logaritmica, implicita, inversa), aplicacoes (tangente, extremos, concavidade, otimizacao, L Hopital) e integrais indefinidos e definidos (tabela, substituicao, partes, fracoes parciais, trigonometricos, Barrow, areas, volumes, improprios, numericos). Lida pelo Flash e pelo X.
+
+0.5.99
+- O Lume calcula derivadas com passos: "deriva x^2 sen x", "derivada de ln(x^2+1)", "segunda derivada de x^4", "derivada de e^(2t) em ordem a t", "... em x = 2". Aplica soma, multiplo constante, potencia, produto, quociente, cadeia, exponencial, derivacao logaritmica e a tabela trigonometrica/inversa/hiperbolica. O resultado e verificado numericamente antes de responder; se a verificacao falhar, nao responde.
