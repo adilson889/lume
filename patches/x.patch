@@ -1,0 +1,92 @@
+From 8d122d4b8aae0b3a9bc44f5085777e3eeca09e00 Mon Sep 17 00:00:00 2001
+From: adilson889 <adilson889@users.noreply.github.com>
+Date: Tue, 1 Dec 2026 09:43:08 +0100
+Subject: [PATCH] Ficheiros enviados em grelha, fora do balao (0.5.113)
+
+Os ficheiros enviados aparecem numa grelha que se ajusta a largura
+do ecra, sem balao. So o texto escrito fica no balao, por baixo.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_013mpj8CHR2KQ5eHquWJURHh
+---
+ LUME/CHANGELOG.txt | 3 +++
+ LUME/VERSION       | 2 +-
+ index.html         | 9 +++++----
+ mobile.html        | 9 +++++----
+ sw.js              | 2 +-
+ 5 files changed, 15 insertions(+), 10 deletions(-)
+
+diff --git a/LUME/CHANGELOG.txt b/LUME/CHANGELOG.txt
+index a42a02c..4a2be7a 100644
+--- a/LUME/CHANGELOG.txt
++++ b/LUME/CHANGELOG.txt
+@@ -690,3 +690,6 @@ Lume - historico de versoes
+ 
+ 0.5.112
+ - Anexar: ate 5 ficheiros de uma vez (imagens ou texto), em fila com scroll, cada um com o seu X.
++
++0.5.113
++- Ficheiros enviados: grelha que se ajusta a largura do ecra, fora do balao; so o texto fica no balao.
+diff --git a/LUME/VERSION b/LUME/VERSION
+index 71d4787..13cd94d 100644
+--- a/LUME/VERSION
++++ b/LUME/VERSION
+@@ -1 +1 @@
+-0.5.112
++0.5.113
+diff --git a/index.html b/index.html
+index 3e95eb7..24e3a64 100644
+--- a/index.html
++++ b/index.html
+@@ -2243,10 +2243,11 @@ enviar=function(){
+ #anexo-chip::-webkit-scrollbar{display:none}
+ .anexo-item{position:relative;flex:none}
+ #anexo-chip .remover{position:absolute;top:6px;right:6px;width:26px;height:26px;padding:0;border:0;border-radius:50%;background:var(--bg);color:var(--text);opacity:.9;font-size:17px;line-height:26px;text-align:center;cursor:pointer}
+-.anexos-linha{display:flex;gap:8px;overflow-x:auto;max-width:100%;margin:0 0 8px;scrollbar-width:none}
+-.anexos-linha::-webkit-scrollbar{display:none}
+-.anexos-linha .anexo-card{margin:0}
+-.anexos-linha .anexo-card:first-child{margin-left:auto}
++/* Enviados: os ficheiros ficam numa grelha ao largo do ecra (sem balao); o texto escrito fica no seu balao por baixo */
++.anexos-linha{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;width:100%;margin:0}
++.msg.usuario .anexos-linha .anexo-card{width:100%;height:auto;aspect-ratio:1/1;margin:0;background:var(--bg2)}
++.msg.usuario:has(>.anexos-linha){align-self:stretch;max-width:100%;width:100%;display:flex;flex-direction:column;gap:8px;padding:0;background:none;border:none;box-shadow:none;cursor:default}
++.msg.usuario:has(>.anexos-linha) .anexo-texto{align-self:flex-end;max-width:85%;padding:10px 16px;border-radius:20px;background:var(--bolha,var(--bg3))}
+ #input-area .pv-pill.com-anexo{flex-direction:column;align-items:stretch;gap:4px;padding:12px 12px 8px 16px;border-radius:26px}
+ #input-area .pv-pill.com-anexo .pv-linha-botoes{display:flex;align-items:center;gap:6px}
+ #input-area .pv-pill.com-anexo .pv-espaco{display:block;flex:1}
+diff --git a/mobile.html b/mobile.html
+index cde977e..75fde43 100644
+--- a/mobile.html
++++ b/mobile.html
+@@ -2280,10 +2280,11 @@ el.addEventListener("touchcancel",fim,{passive:true});
+ #anexo-chip::-webkit-scrollbar{display:none}
+ .anexo-item{position:relative;flex:none}
+ #anexo-chip .remover{position:absolute;top:6px;right:6px;width:26px;height:26px;padding:0;border:0;border-radius:50%;background:var(--bg);color:var(--text);opacity:.9;font-size:17px;line-height:26px;text-align:center;cursor:pointer}
+-.anexos-linha{display:flex;gap:8px;overflow-x:auto;max-width:100%;margin:0 0 8px;scrollbar-width:none}
+-.anexos-linha::-webkit-scrollbar{display:none}
+-.anexos-linha .anexo-card{margin:0}
+-.anexos-linha .anexo-card:first-child{margin-left:auto}
++/* Enviados: os ficheiros ficam numa grelha ao largo do ecra (sem balao); o texto escrito fica no seu balao por baixo */
++.anexos-linha{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;width:100%;margin:0}
++.msg.usuario .anexos-linha .anexo-card{width:100%;height:auto;aspect-ratio:1/1;margin:0;background:var(--bg2)}
++.msg.usuario:has(>.anexos-linha){align-self:stretch;max-width:100%;width:100%;display:flex;flex-direction:column;gap:8px;padding:0;background:none;border:none;box-shadow:none;cursor:default}
++.msg.usuario:has(>.anexos-linha) .anexo-texto{align-self:flex-end;max-width:85%;padding:10px 16px;border-radius:20px;background:var(--bolha,var(--bg3))}
+ #input-area .pv-pill.com-anexo{flex-direction:column;align-items:stretch;gap:4px;padding:12px 12px 8px 16px;border-radius:26px}
+ #input-area .pv-pill.com-anexo .pv-linha-botoes{display:flex;align-items:center;gap:6px}
+ #input-area .pv-pill.com-anexo .pv-espaco{display:block;flex:1}
+diff --git a/sw.js b/sw.js
+index 36f22c9..a40ffde 100644
+--- a/sw.js
++++ b/sw.js
+@@ -11,7 +11,7 @@
+    antigas de uma vez, mudar VERSAO. Os ficheiros do bot sao descobertos sozinhos em LUME/bot/arquivos.json. */
+ "use strict";
+ 
+-var VERSAO = "0.5.112";
++var VERSAO = "0.5.113";
+ var P = "lume-";
+ var C_SHELL = P + "shell-" + VERSAO;
+ var C_DADOS = P + "dados-" + VERSAO;
+-- 
+2.43.0
+
