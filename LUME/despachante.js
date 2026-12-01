@@ -928,7 +928,13 @@ async function tentar1(q){
  var ativos=caps.filter(function(c){return ativa(c,t,m)});
  /* em caso de empate, ganha a unica capacidade cujas condicoes (requer) se cumprem */
  if(ativos.length>1){var cumprem=ativos.filter(function(x){return cumpre(x.requer,m)});if(cumprem.length===1)ativos=cumprem}
- if(!ativos.length&&DL){var cv=DL.conversar(q);if(cv){window.lumeOnReply({text:cv});return true}}
+ if(!ativos.length&&DL){
+  /* camada de lingua (LUME/lingua/): antes do eco so para o que o eco nao sabe (posse, nome, pertenca...), depois dele para o resto */
+  var LG=null;try{LG=DL.lingua&&DL.lingua(q)}catch(_){}
+  if(LG&&LG.tipo==="prioridade"){raciocinio(LG.explicacao);DL.semPend&&DL.semPend();window.lumeOnReply({text:LG.resposta});return true}
+  var cv=DL.conversar(q);if(cv){window.lumeOnReply({text:cv});return true}
+  if(LG&&LG.tipo==="fallback"){raciocinio(LG.explicacao);DL.semPend&&DL.semPend();window.lumeOnReply({text:LG.resposta});return true}
+ }
  if(ativos.length!==1){raciocinio(ativos.length?"Mais de uma capacidade corresponde ("+ativos.map(function(x){return "«"+(NOMES_CAP[x.nome]||x.nome)+"»"}).join(", ")+"); passei o pedido ao motor do bot para decidir.":"Nenhuma capacidade nativa corresponde ao pedido; passei-o ao motor do bot.");return false}
  var c=ativos[0];
  raciocinio(descreverCapacidade(c,t,m,caps.length));

@@ -104,6 +104,7 @@ D.resp={
  ganho:["{verbo} {np}{quando}! Parabéns."],
  pertence:["{np} é {dono}. Quem é essa pessoa para ti?"],
  ident_relacao:["{ele} é {np}{nome}. Como se chama?"],
+ nome_fixado:["{Np} chama-se {nome}."],
  ident_relacao_nomeada:["{sujeito} é {np}. Há quanto tempo se conhecem?"],
  ident_relacao_nome:["{ele} é {np}{nome}."],
  estado_outro_neg:["{Np} {verbo} {adj}{quando}. Queres falar sobre isso?"],

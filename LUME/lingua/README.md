@@ -1,7 +1,7 @@
-# Camada de língua do Lume (v0.1, ainda não ligada ao Lume)
+# Camada de língua do Lume
 
 Parte a frase em português (quem faz o quê, a quem pertence, quanto), guarda **factos** e responde a partir deles.
-JS puro, sem rede, sem `localStorage`: quem a usa guarda o estado. Serve os três níveis (Flash, Lume, X), porque é pequena e funciona offline.
+JS puro, sem rede, sem `localStorage`: quem a usa (o `dialogo.js`) guarda o estado. Serve os três níveis (Flash, Lume, X), porque é pequena e funciona offline.
 
 ## Ficheiros
 - `dados.js`: só dados (verbos, pronomes, possessivos, quantificadores, substantivos, estados, respostas). Para ensinar uma palavra nova, acrescenta uma linha aqui.
@@ -19,11 +19,11 @@ r.estado     // o estado atualizado (entidades + factos)
 ```
 Se `resposta` é `null`, o Lume segue o caminho normal (capacidades, motor do bot). A lib **não inventa**: só responde quando percebeu.
 
-## Como encaixar (por fazer, ver `MEMORIA.md`)
-1. Chamar `LumeLingua.processar` **depois** das capacidades do despachante e do `pend` (respostas curtas a perguntas pendentes) e **antes** do motor BotQL.
-2. Guardar o estado numa chave própria (`lume_factos_v1`). Factos com `sensivel:true` (ex.: saúde de alguém) não se guardam sem permissão da pessoa.
-3. `memorizar()` continua a escrever `lume_memoria_v1` e `lume_nome` (compatibilidade com os cumprimentos).
-4. `LumeLingua.resumo(estado)` dá as frases para «o que sabes de mim»; esquecer = remover factos/entidades do estado.
+## Como está ligada ao Lume
+- `despachante.js` chama `LumeDialogo.lingua(q)` quando nenhuma capacidade correspondeu: **antes** do eco (`conversar`) para posse, nome, pertença, relação e comparação, e **depois** dele para terceiros, perdas, ganhos e trabalho.
+- `dialogo.js` guarda o estado em `lume_factos_v1`. Factos com `sensivel:true` (saúde de alguém) ficam só na sessão.
+- `lista()`/`esquecer("f:<id>")`/`limpar()`/`recuperar()` do `dialogo.js` já incluem os factos (as Definições mostram-nos).
+- Casos de teste: `LUME/tests/lingua_casos.txt` (a lib) e `LUME/treino/casos.txt` (ponta a ponta, secção «camada de lingua»).
 
 ## O que percebe hoje
 Posse (ter), identidade (ser), estado (estar/ficar, «com fome»), local (morar), gosto, desejo, necessidade, nome (chamar-se), perda/ganho, trabalho, idade, pertença («é do João»), comparação («mais velho que eu»), pessoa e número, negação, quantidade (muitos, dois, 0), «ele/ela» pela última pessoa mencionada, e perguntas sobre o que a pessoa já disse («Quantos amigos eu tenho?», «Como se chama o meu irmão?»).

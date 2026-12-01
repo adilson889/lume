@@ -93,6 +93,7 @@ function registar(texto){
   var r0=String(texto||"").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim();if(r0)S.ultimaResposta=r0.slice(0,1500);
   if(r0&&Array.isArray(S.hist)&&S.hist.length){var hu=S.hist[S.hist.length-1];if(hu&&!hu.r)hu.r=r0.slice(0,300)}
   if(S.pend&&S.pend.tipo==="proposta"&&S.pend.n===S.n){gravar();return}
+  if(S.semPend===S.n){S.pend=null;S.ultimaPergunta="";gravar();return} /* resposta da camada de lingua: ela propria guarda o que espera */
   var s=String(texto||"");
   if(/^\s*(<program|<!doctype|<html)/i.test(s)||s.length>700){S.pend=null;S.ultimaPergunta="";gravar();return}
   s=s.replace(/<[^>]*>/g," ").replace(/&nbsp;/g," ").replace(/\s+/g," ").trim();
@@ -393,21 +394,63 @@ function memorizar(q){
  }catch(e){}
  return null;
 }
+/* Factos da camada de lingua (LUME/lingua/): o estado fica em localStorage, mas o que e sensivel
+   (saude de alguem, por exemplo) so existe enquanto a pagina esta aberta. */
+var FK="lume_factos_v1",FE=null;
+function festado(){
+ if(FE)return FE;
+ try{var j=localStorage.getItem(FK);if(j){var o=JSON.parse(j);if(o&&o.entidades&&Array.isArray(o.factos))FE=o}}catch(e){}
+ if(!FE&&window.LumeLingua)FE=window.LumeLingua.novoEstado();
+ return FE;
+}
+function fgravar(){
+ if(!FE)return;
+ try{var c=JSON.parse(JSON.stringify(FE));c.espera=null;c.factos=c.factos.filter(function(f){return !f.sensivel});localStorage.setItem(FK,JSON.stringify(c))}catch(e){}
+}
+/* prioridade: o molde de eco nao sabe isto (posse, nome, pertenca, relacao, comparacao); fallback: so se o eco nao respondeu */
+var PRIO={tem:1,chama_se:1,pertence_a:1,relacao:1,comparativo:1},FALL={perdeu:1,ganhou:1,trabalha_em:1,estado:1};
+function lingua(q){
+ var L=window.LumeLingua;if(!L||!q||q.length>200)return null;
+ var E=festado();if(!E)return null;
+ var r;try{r=L.processar(q,E)}catch(e){return null}
+ if((r.factos&&r.factos.length)||r.resposta)fgravar();
+ if(!r.resposta)return null;
+ var cl=(r.clausulas||[])[0]||{},tipo=null;
+ if(cl.resto>0)return null;
+ if(cl.espera||PRIO[cl.r])tipo="prioridade";
+ else if(FALL[cl.r]&&!(cl.r==="estado"&&cl.s==="eu"))tipo="fallback";
+ return {resposta:r.resposta,explicacao:L.explicar(r),tipo:tipo,novos:(r.factos||[]).length};
+}
+
+function semPend(){S.semPend=S.n}
 function recuperar(q){
  var c=nz(q).replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim();
  if(!/(o que sabes (de|sobre) mim|lembras te de mim|o que tens guardado|o que guardaste|a tua memoria|minha memoria)/.test(c))return null;
- var m=mler(),ks=Object.keys(m);
- if(!ks.length)return {achou:false,resposta:"Ainda não tenho nada guardado sobre ti. Diz-me, por exemplo, como te chamas."};
- return {achou:true,n:ks.length,rots:ks.map(function(k){return m[k].rot.toLowerCase()}).join(", "),resposta:"Sei isto sobre ti: "+ks.map(function(k){return m[k].rot.toLowerCase()+": "+m[k].val}).join("; ")+"."};
+ var m=mler(),ks=Object.keys(m),E=festado(),fs=window.LumeLingua&&E?window.LumeLingua.resumo(E):[];
+ if(!ks.length&&!fs.length)return {achou:false,resposta:"Ainda não tenho nada guardado sobre ti. Diz-me, por exemplo, como te chamas."};
+ var rots=ks.map(function(k){return m[k].rot.toLowerCase()});
+ if(fs.length)rots.push(fs.length+(fs.length===1?" frase tua":" frases tuas"));
+ return {achou:true,n:ks.length+fs.length,rots:rots.join(", "),resposta:"Sei isto sobre ti: "+ks.map(function(k){return m[k].rot.toLowerCase()+": "+m[k].val}).concat(fs.map(function(f){return "«"+f+"»"})).join("; ")+"."};
 }
 function memoriaTexto(){
  var m=mler(),l=Object.keys(m).map(function(k){return "• "+m[k].rot+": "+m[k].val});
  if(S.ultimoPedido)l.push("• Último pedido: "+S.ultimoPedido);
  return l.length?l.join("\n"):"Ainda não há nada guardado.";
 }
-function lista(){var m=mler();return Object.keys(m).map(function(k){return {k:k,rot:m[k].rot,val:m[k].val}})}
-function esquecer(k){var m=mler();delete m[k];mgravar(m);if(k==="nome"){try{localStorage.removeItem("lume_nome")}catch(e){}}}
-function limpar(){try{localStorage.removeItem(MK);localStorage.removeItem("lume_nome");S.ultimoPedido="";S.ultimaResposta="";S.hist=[];S.seg=null;gravar()}catch(e){}}
+function lista(){
+ var m=mler(),a=Object.keys(m).map(function(k){return {k:k,rot:m[k].rot,val:m[k].val}}),E=festado();
+ if(E)E.factos.forEach(function(f){if(!f.sensivel)a.push({k:"f:"+f.id,rot:"Facto",val:f.frase})});
+ return a;
+}
+function esquecer(k){
+ if(/^f:/.test(k)){ /* um facto da camada de lingua: tira o facto e o nome que ele deu a uma pessoa */
+  var E=festado();if(E){var f=E.factos.filter(function(x){return "f:"+x.id===k})[0];
+   if(f&&f.r==="chama_se"&&E.entidades[f.s]){E.entidades[f.s].nomes=E.entidades[f.s].nomes.filter(function(n){return n!==f.o})}
+   E.factos=E.factos.filter(function(x){return "f:"+x.id!==k});fgravar()}
+  return;
+ }
+ var m=mler();delete m[k];mgravar(m);if(k==="nome"){try{localStorage.removeItem("lume_nome")}catch(e){}}}
+function limpar(){FE=null;try{localStorage.removeItem(FK)}catch(e){}try{localStorage.removeItem(MK);localStorage.removeItem("lume_nome");S.ultimoPedido="";S.ultimaResposta="";S.hist=[];S.seg=null;gravar()}catch(e){}}
 function historico(){return Array.isArray(S.hist)?S.hist.slice():[]}
-window.LumeDialogo={memorizar:memorizar,recuperar:recuperar,memoriaTexto:memoriaTexto,lista:lista,esquecer:esquecer,limpar:limpar,ver:ver,registar:registar,reescrever:reescrever,resolver:resolver,conversar:conversar,analisar:analisar,historico:historico,estado:function(){return S}};
+window.LumeDialogo={memorizar:memorizar,recuperar:recuperar,memoriaTexto:memoriaTexto,lista:lista,esquecer:esquecer,limpar:limpar,ver:ver,registar:registar,reescrever:reescrever,resolver:resolver,conversar:conversar,lingua:lingua,semPend:semPend,analisar:analisar,historico:historico,estado:function(){return S}};
 })();

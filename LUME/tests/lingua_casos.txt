@@ -65,6 +65,20 @@ Tenho fome | r=estado; resp~com fome
 Moro em Luanda e gosto de futebol | r=mora_em; resp~Gostas de futebol
 Quantos anos tens? | bot=idade; resp~programa
 Estou em casa | r=esta_em; resp~Estás em casa
+--- tinha deixado cair partes da frase (corrigido)
+tenho 2 gatos e 3 caes, mais um peixe | r=tem; resp=nenhuma
+Tenho 2 gatos e 3 cães | r=tem; resp~2 gatos e 3 cães
+tens nome | delegar=sobre_lume; resp=nenhuma
+Tu és bom | resp=nenhuma
+--- nomes em minusculas
+o meu amigo chama-se paulo | r=chama_se; resp~O teu amigo chama-se Paulo
+o joao é meu amigo | r=relacao; resp~O Joao é o teu amigo
+--- conversa 3: nome em minusculas
+tenho um irmão | resp~Como se chama
+paulo | resp~O teu irmão chama-se Paulo
+--- conversa 4: outra coisa em vez do nome
+tenho um irmão | resp~Como se chama
+obrigado | resp=nenhuma
 --- conversa 1: irmao e amigos
 Tenho um irmão | r=tem; resp~Tens um irmão
 Ele é mais velho que eu | r=comparativo; resp~mais velho do que tu

@@ -353,3 +353,23 @@ integra x*e^x >> sim | (resultado|primitiva|integral)
 como estas? >> estou bem | (1\. .*2\. .*3\. )
 como estas? >> estou bem >> Cálculos e equações | (equac|derivar|integrar|conta|que tal|posso mostrar)
 como estas? >> estou bem >> Derivadas e integrais | (equac|derivar|integrar|que tal|posso mostrar|tenho uma ideia)
+
+# --- camada de lingua (LUME/lingua): factos ditos pela pessoa, pertenca, nomes, perguntas sobre o que ja disse ---
+tenho um irmão | ^tens um irmao.*como se chama
+tenho um irmão >> Paulo | o teu irmao chama-se paulo
+tenho um irmão >> ele é mais velho que eu | mais velho do que tu
+tenho um irmão >> o meu irmão chama-se Paulo >> como se chama o meu irmão? | o teu irmao chama-se paulo
+tenho um irmão >> como se chama o meu irmão? | ainda nao me disseste como se chama o teu irmao
+quantos amigos eu tenho? | ainda nao me disseste quantos amigos tens
+tenho muitos amigos >> quantos amigos eu tenho? | disseste-me que tens muitos amigos
+não tenho amigos | nao tens amigos
+tenho dois irmãos e uma irmã | dois irmaos e uma irma
+tenho uma amiga >> ela chama-se Ana >> como se chama a minha amiga? | a tua amiga chama-se ana
+A Ana é minha vizinha | a ana e a tua vizinha
+Esse livro é do João | do joao
+a minha irmã está triste | a tua irma esta triste
+a minha mãe está doente | lamento saber que a tua mae esta doente
+perdi o meu telemóvel | perdeste o teu telemovel
+o meu pai trabalha na cantina | o teu pai trabalha na cantina
+ela é minha amiga | quem e .ela
+tenho um carro >> o que sabes de mim | tenho um carro

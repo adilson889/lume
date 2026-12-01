@@ -756,3 +756,9 @@ Lume - historico de versoes
 
 0.5.134
 - Na app Android o botao + ganha o item Estudo (abre a EstudoActivity: foto com OCR, exercicio do dia com lembrete, historico offline). So aparece dentro da app.
+
+0.5.135
+- Camada de lingua (LUME/lingua/): o Lume analisa a frase em portugues (verbo, quem faz, a quem pertence, quanto), guarda factos em lume_factos_v1 e responde a perguntas sobre o que a pessoa disse («Quantos amigos eu tenho?», «Como se chama o meu irmao?»). Percebe «ele» e «ela». O que e sensivel (saude de alguem) nao vai para o disco.
+- Ligada no despachante: antes do eco so para posse, nome, pertenca, relacao e comparacao; depois do eco para terceiros, perdas, ganhos e trabalho. Pedidos, contas e conhecimento passam sempre ao resto do Lume.
+- As Definicoes mostram os factos e deixam esquece-los; «o que sabes de mim?» tambem os lista.
+- Treino: 350 casos (18 novos) e 82 casos proprios da camada de lingua (node LUME/tests/lingua.js).
