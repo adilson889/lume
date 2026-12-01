@@ -28,3 +28,12 @@
  new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(conv);if(m.target&&m.type==="characterData")conv(m.target.parentElement)})}).observe(chat,{childList:true,subtree:true});
  [].slice.call(chat.children).forEach(conv);
 })();
+
+/* Na app Android: o botao "+" ganha o item "Estudo" (foto com OCR, exercicio do dia, historico offline) */
+(function(){
+ var N=window.LumeNativo;
+ if(!N||typeof N.abrirEstudo!=="function"||typeof window.lumeRegistarItem!=="function")return;
+ window.lumeRegistarItem({nome:"Estudo",desc:"Foto de exercício, exercício do dia e histórico",cmd:["estudo","ocr","foto","exercicio do dia","historico"],
+  ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h3l1.5-2h7L17 7h3v12H4z"/><circle cx="12" cy="13" r="3.2"/></svg>',
+  abrir:function(){N.abrirEstudo()}});
+})();

@@ -753,3 +753,6 @@ Lume - historico de versoes
 
 0.5.133
 - Painel da app Android: atalhos no icone (voz e nova conversa).
+
+0.5.134
+- Na app Android o botao + ganha o item Estudo (abre a EstudoActivity: foto com OCR, exercicio do dia com lembrete, historico offline). So aparece dentro da app.
