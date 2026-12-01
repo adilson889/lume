@@ -2269,13 +2269,21 @@ el.addEventListener("touchend",fim,{passive:true});
 el.addEventListener("touchcancel",fim,{passive:true});
 })()</script>
 <style>
-.anexo-card{position:relative;display:block;width:76px;height:76px;border-radius:16px;overflow:hidden;background:var(--bg2);border:1px solid var(--border);box-sizing:border-box;flex:none}
+.anexo-card{position:relative;display:block;width:96px;height:96px;border-radius:20px;overflow:hidden;background:var(--bg2);border:1px solid var(--border);box-sizing:border-box;flex:none}
 .anexo-card img{width:100%;height:100%;object-fit:cover;display:block}
 .anexo-card .ext{position:absolute;left:0;right:0;top:16px;text-align:center;font-weight:600;font-size:18px;letter-spacing:.5px;color:var(--text)}
-.anexo-card .nome{position:absolute;left:6px;right:6px;bottom:7px;text-align:center;font-size:10px;line-height:1.2;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#anexo-chip{display:none;position:relative;order:-1;align-self:flex-start;width:76px;height:76px;margin:2px 0 6px;flex:none}
-#anexo-chip.show{display:block}
-#anexo-chip .remover{position:absolute;top:-6px;right:-6px;width:22px;height:22px;padding:0;border:0;border-radius:50%;background:var(--text);color:var(--bg);font-size:15px;line-height:22px;text-align:center;cursor:pointer}
+.anexo-card .ic{position:absolute;left:12px;top:12px;width:26px;height:26px;color:var(--muted)}
+.anexo-card .ic svg{width:100%;height:100%;display:block}
+.anexo-card .nome{position:absolute;left:12px;right:10px;bottom:10px;text-align:left;font-size:13px;line-height:1.2;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#anexo-chip{display:none;order:-1;align-self:stretch;margin:2px 0 6px;flex:none;min-width:0}
+#anexo-chip.show{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#anexo-chip::-webkit-scrollbar{display:none}
+.anexo-item{position:relative;flex:none}
+#anexo-chip .remover{position:absolute;top:6px;right:6px;width:26px;height:26px;padding:0;border:0;border-radius:50%;background:var(--bg);color:var(--text);opacity:.9;font-size:17px;line-height:26px;text-align:center;cursor:pointer}
+.anexos-linha{display:flex;gap:8px;overflow-x:auto;max-width:100%;margin:0 0 8px;scrollbar-width:none}
+.anexos-linha::-webkit-scrollbar{display:none}
+.anexos-linha .anexo-card{margin:0}
+.anexos-linha .anexo-card:first-child{margin-left:auto}
 #input-area .pv-pill.com-anexo{flex-direction:column;align-items:stretch;gap:4px;padding:12px 12px 8px 16px;border-radius:26px}
 #input-area .pv-pill.com-anexo .pv-linha-botoes{display:flex;align-items:center;gap:6px}
 #input-area .pv-pill.com-anexo .pv-espaco{display:block;flex:1}
@@ -2405,28 +2413,52 @@ var pill=document.querySelector(".pv-pill"),chip=document.createElement("div");
 chip.id="anexo-chip";
 pill.insertBefore(chip,pill.firstChild);
 window.anexo=null;
+var MAXN=5,lista=[];
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function ext(n){var m=/\.([A-Za-z0-9]{1,5})$/.exec(n||"");return m?m[1].toUpperCase():"TXT"}
 /* O mesmo quadrado aparece no input e no balao do utilizador. */
 function cartao(a){
  var h='<div class="anexo-card"'+(a.id?' data-anexo-id="'+esc(a.id)+'"':'')+'>';
  if(a.miniatura)h+='<img src="'+a.miniatura+'">';
- else h+='<span class="ext">'+esc(ext(a.nome))+'</span><span class="nome">'+esc(a.nome)+'</span>';
+ else h+='<span class="ic">'+IC_FIC+'</span><span class="nome">'+esc(a.nome)+'</span>';
  return h+'</div>';
 }
 function atualizar(){window.atualizarBotaoEnviar&&window.atualizarBotaoEnviar();window.atualizarExpandido&&window.atualizarExpandido()}
-function limpar(){window.anexo=null;chip.className="";chip.innerHTML="";pill.classList.remove("com-anexo");atualizar()}
+/* window.anexo continua a ser um so objeto (o enviar() usa-o): junta os ficheiros de texto e leva a lista completa em .lista */
+function combinado(){
+ if(!lista.length)return null;
+ var tx=lista.filter(function(a){return a.tipo==="texto"});
+ if(tx.length){
+  var d=tx.map(function(a){return(lista.length>1?"// "+a.nome+"\n":"")+String(a.dados||"").replace(/\s+$/,"")}).join("\n\n");
+  return{id:lista[0].id,nome:lista.map(function(a){return a.nome}).join(", "),tipo:"texto",dados:d,lista:lista.slice()};
+ }
+ var o={};for(var k in lista[0])o[k]=lista[0][k];o.lista=lista.slice();return o;
+}
+function desenhar(){
+ chip.innerHTML="";
+ lista.forEach(function(a){
+  var w=document.createElement("div");w.className="anexo-item";w.innerHTML=cartao(a);
+  var x=document.createElement("button");x.type="button";x.className="remover";x.setAttribute("aria-label","Remover "+a.nome);x.textContent="×";
+  x.onclick=function(){lista=lista.filter(function(i){return i!==a});desenhar()};
+  w.appendChild(x);chip.appendChild(w);
+ });
+ chip.className=lista.length?"show":"";
+ pill.classList.toggle("com-anexo",lista.length>0);
+ window.anexo=combinado();atualizar();
+}
+function limpar(){lista=[];desenhar()}
 function mostrar(a){
- a.id=a.id||("ax"+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36));window.anexo=a;chip.innerHTML=cartao(a);
- var x=document.createElement("button");x.type="button";x.className="remover";x.setAttribute("aria-label","Remover");x.textContent="\u00d7";x.onclick=limpar;chip.appendChild(x);
- chip.className="show";pill.classList.add("com-anexo");atualizar();rolarParaFim();
+ if(lista.length>=MAXN){mostrarToast("Máximo de "+MAXN+" ficheiros");return}
+ a.id=a.id||("ax"+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36));
+ lista.push(a);desenhar();rolarParaFim();chip.scrollLeft=chip.scrollWidth;
 }
 window.limparAnexo=limpar;
 /* Balao do utilizador: so o quadrado do ficheiro (mais o texto escrito, se houver). */
 window.adicionarMensagemAnexo=function(texto,a){
- window.registarAnexo&&window.registarAnexo(a);
- var h=cartao(a)+(texto?'<div class="anexo-texto">'+esc(texto)+'</div>':'');
- return adicionarMensagem(texto||a.nome,"usuario",false,h);
+ var l=a.lista||[a];
+ l.forEach(function(i){window.registarAnexo&&window.registarAnexo(i)});
+ var h='<div class="anexos-linha">'+l.map(cartao).join("")+'</div>'+(texto?'<div class="anexo-texto">'+esc(texto)+'</div>':'');
+ return adicionarMensagem(texto||l.map(function(i){return i.nome}).join(", "),"usuario",false,h);
 };
 /* Miniatura quadrada pequena: e' o que fica guardado no historico (localStorage). */
 function miniatura(url,cb){
@@ -2440,30 +2472,36 @@ function miniatura(url,cb){
  im.onerror=function(){cb(null)};
  im.src=url;
 }
+function ler(a,tipo){
+ var r=new FileReader();
+ if(tipo==="imagem"){
+  r.onload=function(){miniatura(r.result,function(t){
+   if(!t){mostrarToast("Não foi possível abrir a imagem");return}
+   mostrar({nome:a.name,tipo:"imagem",dados:r.result,miniatura:t});
+  })};
+  r.readAsDataURL(a);
+ }else{
+  if(/\.docx$/i.test(a.name)&&window.lumeLerDocx){
+   window.lumeLerDocx(a).then(function(t){
+    if(!t){mostrarToast("Não encontrei texto neste ficheiro");return}
+    if(t.length>MAX){mostrarToast("Documento demasiado grande (máx. 100 KB de texto)");return}
+    mostrar({nome:a.name,tipo:"texto",dados:t})
+   }).catch(function(){mostrarToast("Não foi possível ler este .docx")});
+   return}
+  if(a.size>MAX){mostrarToast("Ficheiro demasiado grande (máx. 100 KB)");return}
+  /* O texto nao vai para o input: fica em window.anexo e o enviar() junta-o ao pedido do bot. */
+  r.onload=function(){mostrar({nome:a.name,tipo:"texto",dados:r.result})};
+  r.readAsText(a);
+ }
+}
 function escolher(accept,tipo){
- var f=document.createElement("input");f.type="file";f.accept=accept;
+ var f=document.createElement("input");f.type="file";f.accept=accept;f.multiple=true;
  f.onchange=function(){
-  var a=f.files&&f.files[0];if(!a)return;
-  var r=new FileReader();
-  if(tipo==="imagem"){
-   r.onload=function(){miniatura(r.result,function(t){
-    if(!t){mostrarToast("Não foi possível abrir a imagem");return}
-    mostrar({nome:a.name,tipo:"imagem",dados:r.result,miniatura:t});
-   })};
-   r.readAsDataURL(a);
-  }else{
-   if(/\.docx$/i.test(a.name)&&window.lumeLerDocx){
-    window.lumeLerDocx(a).then(function(t){
-     if(!t){mostrarToast("Não encontrei texto neste ficheiro");return}
-     if(t.length>MAX){mostrarToast("Documento demasiado grande (máx. 100 KB de texto)");return}
-     mostrar({nome:a.name,tipo:"texto",dados:t})
-    }).catch(function(){mostrarToast("Não foi possível ler este .docx")});
-    return}
-   if(a.size>MAX){mostrarToast("Ficheiro demasiado grande (máx. 100 KB)");return}
-   /* O texto nao vai para o input: fica em window.anexo e o enviar() junta-o ao pedido do bot. */
-   r.onload=function(){mostrar({nome:a.name,tipo:"texto",dados:r.result})};
-   r.readAsText(a);
-  }
+  var fs=[].slice.call(f.files||[]);if(!fs.length)return;
+  var livre=MAXN-lista.length;
+  if(livre<=0){mostrarToast("Máximo de "+MAXN+" ficheiros");return}
+  if(fs.length>livre){mostrarToast("Só cabem mais "+livre+" (máx. "+MAXN+" ficheiros)");fs=fs.slice(0,livre)}
+  fs.forEach(function(a){ler(a,tipo)});
  };
  f.click();
 }

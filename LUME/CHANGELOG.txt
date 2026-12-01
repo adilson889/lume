@@ -687,3 +687,6 @@ Lume - historico de versoes
 
 0.5.111
 - Anexar ficheiro: le tambem .docx (Word), .csv, .xml e .log, no proprio aparelho.
+
+0.5.112
+- Anexar: ate 5 ficheiros de uma vez (imagens ou texto), em fila com scroll, cada um com o seu X.
