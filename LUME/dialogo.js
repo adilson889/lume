@@ -99,7 +99,7 @@ function registar(texto){
   var fr=s.match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[],ult=fr.slice(-2).join(" ").trim(),qs="";
   fr.slice(-2).forEach(function(x){if(/\?\s*$/.test(x.trim()))qs=x.trim()});
   var n=nz(s),nq=nz(qs),tipo="";
-  if(/coisas que posso fazer|que tal fazermos algo/.test(n)){S.pend={tipo:"menu",sub:"",pergunta:"menu",n:S.n};S.ultimaPergunta="menu";gravar();return}
+  if(/coisas que (posso|sei) fazer|que tal fazermos algo|algo juntos|que tal experimentarmos|escolhe um numero ou diz o nome|escolher uma das opcoes ou/.test(n)){S.pend={tipo:"menu",sub:"",pergunta:"menu",n:S.n};S.ultimaPergunta="menu";gravar();return}
   if(/dois ou mais numeros|quantos numeros|que numeros/.test(n))tipo="numeros";
   else if(/como te chamas|qual e o teu nome/.test(nq))tipo="nome";
   else if(qs&&/como estas|como vais|como esta o teu dia|como esta a correr|tudo bem contigo|\be tu\b|e desse lado|e contigo|e voce/.test(nq))tipo="estado";

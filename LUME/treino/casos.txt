@@ -351,3 +351,5 @@ deriva x^2*sen(x) >> sim | (parecida|derivada|f')
 deriva x^2*sen(x) | queres tentar uma parecida
 integra x*e^x >> sim | (resultado|primitiva|integral)
 como estas? >> estou bem | (1\. .*2\. .*3\. )
+como estas? >> estou bem >> Cálculos e equações | (equac|derivar|integrar|conta|que tal|posso mostrar)
+como estas? >> estou bem >> Derivadas e integrais | (equac|derivar|integrar|que tal|posso mostrar|tenho uma ideia)
