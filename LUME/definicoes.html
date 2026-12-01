@@ -249,6 +249,12 @@ nVoz=el('div','dp-nota','Neste aparelho a voz e a velocidade são as do sistema.
 c=secao('Teclado');
 valor(c,'Tecla Enter',function(){return D.enter?'Envia a mensagem':'Muda de linha'},escD('enter','Tecla Enter',[[true,'Envia a mensagem'],[false,'Muda de linha']]));
 c=secao('Dados');
+(function(){var b=el('div','dp-row');b.setAttribute('role','switch');b.tabIndex=0;
+b.appendChild(el('span','dp-t','Poupança de dados'));var s=el('span','dp-sw');s.appendChild(el('i'));b.appendChild(s);
+function f(){if(window.alternarPoupanca)window.alternarPoupanca();marc.forEach(function(g){g()})}
+b.onclick=f;b.onkeydown=function(e){if(e.key===' '||e.key==='Enter'){e.preventDefault();f()}};
+marc.push(function(){var o=window.lumePoupancaLigada?window.lumePoupancaLigada():true;b.setAttribute('aria-checked',o?'true':'false');s.classList.toggle('on',o)});
+c.appendChild(b)})();
 icone(c,'ideia','O que o Lume aprendeu',subAprendido);
 icone(c,'memoria','Memória',subMemoria);
 icone(c,'sobe','Exportar conversas',exportarConversas);

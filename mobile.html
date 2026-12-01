@@ -25,6 +25,9 @@ window.__lumeVoz={atual:null,
  res:function(t,f){var r=this.atual;if(r&&r.onresult){try{r.onresult({results:[[{transcript:t}]],resultIndex:0})}catch(e){}}},
  err:function(c){var r=this.atual;if(r&&r.onerror){try{r.onerror({error:c})}catch(e){}}},
  fim:function(){var r=this.atual;this.atual=null;if(r&&r.onend){try{r.onend()}catch(e){}}},
+ rms:function(v){var o=document.getElementById("voz-onda");if(!o||!o.classList.contains("ativa"))return;
+  o.classList.add("reativa");o.style.setProperty("--nivel",Math.max(.08,Math.min(1,+v||0)));
+  clearTimeout(this._t);this._t=setTimeout(function(){o.classList.remove("reativa")},700)},
  tts:function(id,ev){var u=U[id];if(!u)return;delete U[id];
   if(ev==="end"){if(u.onend)u.onend({})}else if(u.onerror)u.onerror({error:ev==="stop"?"interrupted":"synthesis-failed"})}};
 function SR(){this.lang="pt-PT";this.interimResults=true;this.continuous=false;this.maxAlternatives=1;this.onresult=null;this.onerror=null;this.onend=null}
@@ -41,6 +44,14 @@ var S={speaking:false,pending:false,paused:false,onvoiceschanged:null,
 try{Object.defineProperty(window,"speechSynthesis",{value:S,configurable:true})}catch(e){try{window.speechSynthesis=S}catch(_){}}
 try{Object.defineProperty(navigator,"share",{value:function(d){N.partilhar(String((d&&(d.text||d.url))||""));return Promise.resolve()},configurable:true})}catch(e){}
 try{Object.defineProperty(navigator,"clipboard",{value:{writeText:function(t){N.copiar(String(t));return Promise.resolve()}},configurable:true})}catch(e){}
+/* Entrada de fora: "Partilhar para o Lume" (texto) e atalhos do icone (nova conversa / modo voz) */
+window.lumeNativoEntrada=function(d){d=d||{};
+ try{if(d.acao==="nova"&&window.novaConversa)novaConversa()}catch(e){}
+ try{if(d.texto){var i=document.getElementById("chat-input");if(i){i.value=(i.value?i.value+"\n":"")+d.texto;if(window.ajustarAltura)ajustarAltura();i.focus()}}}catch(e){}
+ try{if(d.acao==="voz"&&window.abrirModoVoz)abrirModoVoz()}catch(e){}};
+/* Avisa a app quando o chat ja arrancou (o bot esta pronto), para ela entregar o que ficou pendente */
+(function(){var n=0,t=setInterval(function(){n++;
+ if((typeof botInstancia!=="undefined"&&botInstancia)||n>200){clearInterval(t);try{if(N.pronto)N.pronto()}catch(e){}}},300)})();
 })();
 </script>
 <style>
@@ -2513,6 +2524,45 @@ document.body.appendChild(script);
 #folha-modelos .fm-tg:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .2s}
 #folha-modelos .fm-pensar[aria-checked="true"] .fm-tg{background:var(--r)}
 #folha-modelos .fm-pensar[aria-checked="true"] .fm-tg:after{transform:translateX(18px)}
+#voz-onda.reativa i{animation:none;height:calc(8px + var(--h,34px) * var(--nivel,0));opacity:1;transition:height .09s linear}
+#aviso-versao{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:9999;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;background:var(--r);color:var(--on);font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#aviso-versao span{flex:1}
+#aviso-versao button{font:inherit;font-weight:700;color:inherit;background:transparent;border:1px solid currentColor;border-radius:999px;padding:6px 12px;cursor:pointer}
+#aviso-versao .av-x{border:0;padding:6px 8px;font-size:18px;line-height:1;opacity:.7}
 </style>
+<script>
+/* Poupanca de dados: ligada por omissao. Em dados moveis o Lume nao descarrega o modelo de IA (cerca de 23 MB). */
+(function(){
+var K="lume_poupanca";
+function ligada(){try{return localStorage.getItem(K)!=="0"}catch(e){return true}}
+function redeMedida(){
+ try{var N=window.LumeNativo;if(N&&N.redeMedida)return!!N.redeMedida()}catch(e){}
+ try{var c=navigator.connection;if(c)return!!(c.saveData||c.type==="cellular")}catch(e){}
+ return false}
+window.lumePoupanca=function(){return ligada()&&redeMedida()};
+window.lumePoupancaLigada=ligada;
+window.alternarPoupanca=function(){
+ try{localStorage.setItem(K,ligada()?"0":"1")}catch(e){}
+ try{mostrarToast(ligada()?"Poupança ligada: o modelo de IA só descarrega no Wi-Fi":"Poupança desligada")}catch(e){}};
+})();
+</script>
+<script>
+/* Aviso de nova versao: compara LUME/VERSION do arranque com a do servidor quando a app volta ao primeiro plano */
+(function(){
+var v0=null,aviso=false;
+function ler(fresco){return fetch("LUME/VERSION",fresco?{cache:"no-store"}:{}).then(function(r){return r.ok?r.text():""}).then(function(t){return String(t).trim()}).catch(function(){return""})}
+ler(false).then(function(v){v0=v||null});
+function mostrar(v){
+ if(aviso||document.getElementById("aviso-versao"))return;aviso=true;v0=v;
+ var d=document.createElement("div");d.id="aviso-versao";d.setAttribute("role","status");
+ d.innerHTML='<span>Nova versão do Lume disponível</span><button type="button" class="av-ok">Atualizar</button><button type="button" class="av-x" aria-label="Fechar">\u00d7</button>';
+ d.querySelector(".av-ok").onclick=function(){location.reload()};
+ d.querySelector(".av-x").onclick=function(){d.remove();aviso=false};
+ document.body.appendChild(d)}
+function verificar(){if(!v0)return;ler(true).then(function(v){if(v&&v!==v0)mostrar(v)})}
+document.addEventListener("visibilitychange",function(){if(!document.hidden)verificar()});
+window.addEventListener("online",verificar);
+})();
+</script>
 </body>
 </html>

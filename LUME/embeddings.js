@@ -16,8 +16,16 @@
 
   function aoMudar() { try { window.dispatchEvent(new CustomEvent("lume-emb", { detail: estado })) } catch (e) {} }
 
+  var avisouPoupanca = false;
   function carregar() {
     if (promessa) return promessa;
+    /* Poupanca de dados (definida em mobile.html): em dados moveis nao descarrega o modelo. Nao fixa a promessa: tenta de novo no Wi-Fi. */
+    try {
+      if (window.lumePoupanca && window.lumePoupanca()) {
+        if (!avisouPoupanca && typeof window.mostrarToast === "function") { avisouPoupanca = true; window.mostrarToast("Poupança de dados: o modelo de IA só descarrega no Wi-Fi") }
+        return Promise.resolve(false);
+      }
+    } catch (x) {}
     estado = "a-carregar"; aoMudar();
     promessa = (async function () {
       var T = await import(BASE + "ia/transformers/transformers.min.js");

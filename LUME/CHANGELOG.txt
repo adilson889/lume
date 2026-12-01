@@ -670,3 +670,11 @@ Lume - historico de versoes
 
 0.5.107
 - Novo estilo do cartao de projeto no chat: icone de pasta, nome, numero de ficheiros e seta, com as cores do tema.
+
+0.5.108
+- App Android: Partilhar para o Lume (texto de outras apps cai no campo de escrita) e atalhos do icone (Nova conversa, Modo voz). Novas funcoes em mobile.html: lumeNativoEntrada() e aviso LumeNativo.pronto().
+- Ecra de boas-vindas nativo na primeira abertura (o microfone e pedido ai).
+- Modo de voz: a onda reage ao volume real da voz (LumeNativo -> __lumeVoz.rms).
+- Aviso "Nova versao do Lume disponivel" com botao Atualizar (compara LUME/VERSION quando a app volta ao primeiro plano).
+- Poupanca de dados (Definicoes > Dados, ligada por omissao): em dados moveis o modelo de IA do Lume X nao e descarregado; no Wi-Fi carrega como antes.
+- mobile.html. sw.js: VERSAO 0.5.108.
