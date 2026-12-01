@@ -711,3 +711,6 @@ Lume - historico de versoes
 
 0.5.119
 - Modelo padrao passa a ser o Lume (livre); Flash opcional. Lume X continua bloqueado: o desbloqueio valida deviceId+codigo do painel no servidor (/api/lume/aprendido/gerir) e o hash deixou de estar no codigo.
+
+0.5.120
+- Conversa: apos as respostas o Lume mostra 4 funcionalidades (desenhos, calculos, graficos, tabelas, exercicios de matematica, programacao; rodam) e, ao escolheres uma, sugere algo concreto dessa area. Novos temas graficos e tabelas. 332/332.

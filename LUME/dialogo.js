@@ -99,6 +99,7 @@ function registar(texto){
   var fr=s.match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[],ult=fr.slice(-2).join(" ").trim(),qs="";
   fr.slice(-2).forEach(function(x){if(/\?\s*$/.test(x.trim()))qs=x.trim()});
   var n=nz(s),nq=nz(qs),tipo="";
+  if(/(desenhos|calculos|graficos|tabelas|exercicios de matematica|programacao) ou (desenhos|calculos|graficos|tabelas|exercicios de matematica|programacao)/.test(n)){S.pend={tipo:"menu",sub:"",pergunta:"menu",n:S.n};S.ultimaPergunta="menu";gravar();return}
   if(/dois ou mais numeros|quantos numeros|que numeros/.test(n))tipo="numeros";
   else if(/como te chamas|qual e o teu nome/.test(nq))tipo="nome";
   else if(qs&&/como estas|como vais|como esta o teu dia|como esta a correr|tudo bem contigo|\be tu\b|e desse lado|e contigo|e voce/.test(nq))tipo="estado";
@@ -213,7 +214,14 @@ function iniciativa(f){
   return proposta(tema?tema.nome:"",false);
  }catch(e){return ""}
 }
-function ideia(){try{return " "+proposta("",false,true)}catch(e){return ""}}
+function ideia(){try{
+ var it=["desenhos","cálculos","gráficos","tabelas","exercícios de matemática","programação"];
+ if(typeof S.menuI!=="number")S.menuI=0;
+ var l=[];for(var i=0;i<4;i++)l.push(it[(S.menuI+i)%it.length]);S.menuI=(S.menuI+2)%it.length;
+ S.pend={tipo:"menu",sub:"",pergunta:"menu",n:S.n};gravar();
+ rac("Tomei a iniciativa: mostrei-te quatro coisas avançadas que sei fazer, para escolheres uma e eu sugerir a partir dela.");
+ var u=l.pop();return " "+dizer("menu_proativo",["Posso ajudar-te com {lista}. O que preferes?"],{lista:l.join(", ")+" ou "+u})
+}catch(e){return ""}}
 /* resposta a uma pergunta que o Lume fez */
 function resolver(q){
  try{
@@ -222,6 +230,10 @@ function resolver(q){
   if(p.tipo==="proposta"){
    if(f.sim||/^(boa ideia|bora|pode ser|combinado|quero|vamos|ok|esta bem|ta bem)\b/.test(f.c)){S.pend={tipo:"ajuda",sub:"",pergunta:"",n:S.n};r=dizer("sim_ajuda",["Diz-me o que precisas."])+ideia()}
    else if(f.nao||/\b(outra|outro|diferente|nao gosto|nao quero)\b/.test(f.c)){ini=proposta(p.tema,true);r=ini}
+  }else if(p.tipo==="menu"){
+   var g0=sugestoes(),t0=null;g0.temas.forEach(function(x){if(!t0&&x.re.test(f.c))t0=x});
+   if(t0){rac("Escolheste «"+t0.nome+"»; propus algo concreto a partir dessa escolha.");r=proposta(t0.nome,false,true)}
+   else if(f.sim){r=proposta("",false,true)}
   }else if(p.tipo==="confirmar"||p.tipo==="ajuda"){
    if(f.sim){
     S.pend=p.tipo==="confirmar"&&p.sub==="ouvir"?null:{tipo:"ajuda",sub:"",pergunta:"",n:S.n};

@@ -156,3 +156,7 @@ ideia_proativa | Posso sugerir uma coisa: {sugestao}.
 ideia_pergunta | Queres experimentar?
 ideia_pergunta | Avanço com isso?
 ideia_pergunta | Posso mostrar?
+menu_proativo | Posso ajudar-te com {lista}. O que preferes?
+menu_proativo | Sei fazer {lista}. Por onde queres começar?
+menu_proativo | Se quiseres, escolhe: {lista}. Eu sugiro a partir daí.
+menu_proativo | Tenho {lista}. Qual te apetece?
