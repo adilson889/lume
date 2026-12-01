@@ -99,7 +99,7 @@ function registar(texto){
   var fr=s.match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[],ult=fr.slice(-2).join(" ").trim(),qs="";
   fr.slice(-2).forEach(function(x){if(/\?\s*$/.test(x.trim()))qs=x.trim()});
   var n=nz(s),nq=nz(qs),tipo="";
-  if(/(desenhos|calculos|graficos|tabelas|exercicios de matematica|programacao) ou (desenhos|calculos|graficos|tabelas|exercicios de matematica|programacao)/.test(n)){S.pend={tipo:"menu",sub:"",pergunta:"menu",n:S.n};S.ultimaPergunta="menu";gravar();return}
+  if(/(desenhos|calculos|graficos|tabelas|exercicios de matematica|frases|programacao) ou (desenhos|calculos|graficos|tabelas|exercicios de matematica|frases|programacao)/.test(n)){S.pend={tipo:"menu",sub:"",pergunta:"menu",n:S.n};S.ultimaPergunta="menu";gravar();return}
   if(/dois ou mais numeros|quantos numeros|que numeros/.test(n))tipo="numeros";
   else if(/como te chamas|qual e o teu nome/.test(nq))tipo="nome";
   else if(qs&&/como estas|como vais|como esta o teu dia|como esta a correr|tudo bem contigo|\be tu\b|e desse lado|e contigo|e voce/.test(nq))tipo="estado";
@@ -215,7 +215,7 @@ function iniciativa(f){
  }catch(e){return ""}
 }
 function ideia(){try{
- var it=["desenhos","cálculos","gráficos","tabelas","exercícios de matemática","programação"];
+ var it=["desenhos","cálculos","gráficos","tabelas","exercícios de matemática","frases","programação"];
  if(typeof S.menuI!=="number")S.menuI=0;
  var l=[];for(var i=0;i<4;i++)l.push(it[(S.menuI+i)%it.length]);S.menuI=(S.menuI+2)%it.length;
  S.pend={tipo:"menu",sub:"",pergunta:"menu",n:S.n};gravar();

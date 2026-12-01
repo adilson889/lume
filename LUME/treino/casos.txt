@@ -353,3 +353,4 @@ integra x*e^x >> sim | (resultado|primitiva|integral)
 estou bem >> sim >> graficos | (grafico|parabola|reta)
 estou bem >> sim >> tabelas | (tabela|tabuada|media)
 estou bem >> sim >> calculos | (equacao|derivar|integrar|conta|calcul|multiplica|que tal|posso mostrar)
+estou bem >> sim >> frases | [a-z]{12}

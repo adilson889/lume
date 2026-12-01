@@ -714,3 +714,6 @@ Lume - historico de versoes
 
 0.5.120
 - Conversa: apos as respostas o Lume mostra 4 funcionalidades (desenhos, calculos, graficos, tabelas, exercicios de matematica, programacao; rodam) e, ao escolheres uma, sugere algo concreto dessa area. Novos temas graficos e tabelas. 332/332.
+
+0.5.121
+- Menu de funcionalidades inclui "frases"; novo tema frases nas sugestoes.
