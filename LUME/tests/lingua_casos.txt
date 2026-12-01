@@ -1,0 +1,81 @@
+# Casos da camada de lingua. Formato: frase | verificacoes separadas por ";"
+# Campos da 1.a clausula: r, neg, tipo, delegar, bot, social, irresolvido, sens, o.tipo, q ; resp~texto = a resposta contem o texto ; resp=nenhuma = sem resposta
+# Uma linha "--- nome" comeca uma conversa nova; as frases seguintes partilham o estado (memoria da conversa).
+--- isoladas
+Eu tenho muitos amigos | r=tem; resp~muitos amigos
+Tenho amigas | r=tem; resp~tens amigas
+O meu amigo chama-se Paulo | r=chama_se; resp~Paulo
+Hoje estou cansado | r=estado; resp~cansado hoje
+Estou com fome | r=estado; resp~com fome
+Gosto de música | r=gosta_de; resp~gostas de música
+Não gosto de matemática | r=gosta_de; neg=1; resp~Não gostas de matemática
+Quem és tu? | delegar=identidade_bot; resp=nenhuma
+Como te chamas? | delegar=identidade_bot; resp=nenhuma
+Eu moro no Namibe | r=mora_em; resp~no Namibe
+Tenho 25 anos | r=idade; resp~25 anos
+A minha mãe está doente | r=estado; sens=1; resp~a tua mãe está doente
+Fiquei triste hoje | r=estado; resp~Ficaste triste hoje
+Que bom | tipo=social; resp~Ainda bem
+Lume, | social=vocativo; resp~Em que posso ajudar
+O que fizeste hoje? | bot=acao; resp~programa
+Tu tens amigos? | bot=posse; resp~não tenho amigos
+Eu sou professor | r=profissao; resp~És professor
+Preciso de ajuda | delegar=capacidades; resp=nenhuma
+Hoje perdi o meu telemóvel | r=perdeu; resp~Perdeste o teu telemóvel hoje
+Quero aprender a programar | r=quer; resp~aprender a programar
+Obrigado pela ajuda | delegar=curta; resp=nenhuma
+Achas que vou passar no exame? | bot=previsao; resp~Não consigo prever
+Tenho dois irmãos e uma irmã | r=tem; resp~dois irmãos e uma irmã
+Ela é minha amiga | irresolvido=ela; resp~Quem é «ela»
+Esse livro é do João | r=pertence_a; resp~do João
+Qual é a capital de Angola? | delegar=conhecimento; resp=nenhuma
+Estás bem? | bot=estado; resp~a funcionar
+Tudo bem contigo | social=bot_estado; resp~a funcionar
+Não tenho amigos | r=tem; neg=1; resp~Não tens amigos
+--- comandos (nao sao factos do utilizador)
+Cria um site | delegar=comando; resp=nenhuma
+Desenha uma casa | delegar=comando; resp=nenhuma
+--- pedidos ao Lume (devem passar para o resto do Lume)
+Que horas são? | resp=nenhuma
+Como se faz um bolo? | resp=nenhuma
+Quanto custa um telemóvel? | resp=nenhuma
+Lume, cria uma loja | delegar=comando; resp=nenhuma
+Faz uma tabela de horários | delegar=comando; resp=nenhuma
+Resolve 2x + 3 = 7 | delegar=comando; resp=nenhuma
+Quanto é 2 mais 2? | resp=nenhuma
+Quanto é 15 por cento de 200? | resp=nenhuma
+Quero um site para a minha cantina | delegar=pedido; resp=nenhuma
+Quero ajuda com matemática | delegar=pedido; resp=nenhuma
+Preciso de um computador | delegar=pedido; resp=nenhuma
+Sabes programar? | resp=nenhuma
+Chamo-me Adilson | resp=nenhuma
+Eu sou o Adilson | resp=nenhuma
+Olá, tudo bem? | resp=nenhuma
+Qual é a derivada de x ao quadrado? | delegar=conhecimento; resp=nenhuma
+--- novas frases (escritas depois de afinar; so algumas foram corrigidas a seguir)
+A Ana é minha vizinha | r=relacao; resp~A Ana é a tua vizinha
+O João é meu amigo | r=relacao; resp~O João é o teu amigo
+Tenho dois filhos | r=tem; resp~dois filhos
+Não tenho irmãos | r=tem; neg=1; resp~Não tens irmãos
+Perdi o meu livro | r=perdeu; resp~Perdeste o teu livro
+Hoje estou feliz | r=estado; resp~feliz hoje
+A minha irmã está triste | r=estado; resp~A tua irmã está triste
+O meu pai trabalha na cantina | r=trabalha_em; resp~O teu pai trabalha na cantina
+Tenho fome | r=estado; resp~com fome
+Moro em Luanda e gosto de futebol | r=mora_em; resp~Gostas de futebol
+Quantos anos tens? | bot=idade; resp~programa
+Estou em casa | r=esta_em; resp~Estás em casa
+--- conversa 1: irmao e amigos
+Tenho um irmão | r=tem; resp~Tens um irmão
+Ele é mais velho que eu | r=comparativo; resp~mais velho do que tu
+Como se chama o meu irmão? | resp~Ainda não me disseste como se chama o teu irmão
+O meu irmão chama-se Paulo | resp~Paulo
+Como se chama o meu irmão? | resp~Paulo
+Quantos amigos eu tenho? | resp~Ainda não me disseste quantos amigos tens
+Tenho muitos amigos | resp~muitos amigos
+Quantos amigos eu tenho? | resp~Disseste-me que tens muitos amigos
+Eu tenho amigas e tu? | resp~não tenho amigas
+--- conversa 2: ela
+Tenho uma amiga | resp~uma amiga
+Ela chama-se Ana | resp~A tua amiga chama-se Ana
+Como se chama a minha amiga? | resp~Ana
