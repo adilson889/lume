@@ -27,13 +27,33 @@
     if (t[0] === "z") b = await pipe(b, DecompressionStream);
     return JSON.parse(new TextDecoder().decode(b));
   }
+  /* respostas do bot vem guardadas como HTML: guarda-se so o texto (com quebras de linha) */
+  function htmlParaTexto(h) {
+    try {
+      var d = new DOMParser().parseFromString(String(h), "text/html");
+      d.querySelectorAll("script,style,.cabecalho-codigo").forEach(function (e) { e.remove() });
+      d.querySelectorAll("pre").forEach(function (e) { e.replaceWith("\n```\n" + e.textContent.replace(/\n+$/, "") + "\n```\n") });
+      d.querySelectorAll("strong,b").forEach(function (e) { e.prepend("**"); e.append("**") });
+      d.querySelectorAll("em,i").forEach(function (e) { e.prepend("*"); e.append("*") });
+      d.querySelectorAll("code").forEach(function (e) { e.prepend("`"); e.append("`") });
+      d.querySelectorAll("li").forEach(function (e) { e.prepend("- ") });
+      d.querySelectorAll("h1,h2,h3,h4").forEach(function (e) { e.prepend("### ") });
+      d.querySelectorAll("br").forEach(function (e) { e.replaceWith("\n") });
+      d.querySelectorAll("p,div,li,h1,h2,h3,h4,pre,tr").forEach(function (e) { e.append("\n") });
+      return (d.body.textContent || "").replace(/\n{3,}/g, "\n\n");
+    } catch (e) { return "" }
+  }
   function toast(m) { try { mostrarToast(m) } catch (e) {} }
 
   window.lumeLinkConversa = async function () {
     var c = lerConversas().find(function (x) { return x.id === conversaAtualId });
-    var ms = c ? c.mensagens.filter(function (m) {
-      return (m.tipo === "usuario" || m.tipo === "bot") && m.texto;
-    }).map(function (m) { return { t: m.tipo === "usuario" ? "u" : "b", x: String(m.texto).slice(0, 8000) } }) : [];
+    var ms = [];
+    (c ? c.mensagens : []).forEach(function (m) {
+      if (m.tipo === "erro") return;
+      var u = m.tipo === "usuario", t = String(m.texto || "");
+      if (!t && m.html) t = htmlParaTexto(m.html);
+      t = t.trim(); if (t) ms.push({ t: u ? "u" : "b", x: t.slice(0, 8000) });
+    });
     if (!ms.length) return null;
     var cod = await codificar({ v: 1, n: c.titulo || "Conversa", m: ms }), cortou = 0;
     while (cod.length > MAX && ms.length > 1) { ms.shift(); cortou++; cod = await codificar({ v: 1, n: c.titulo || "Conversa", m: ms }) }
@@ -62,7 +82,7 @@
       if (!lista.some(function (x) { return x.id === id })) {
         lista.unshift({ id: id, titulo: String(d.n || "Conversa partilhada").slice(0, 40), criada: new Date().toISOString(),
           mensagens: d.m.slice(0, 200).map(function (x) {
-            var tx = String(x.x || "").slice(0, 8000), o = { tipo: x.t === "u" ? "usuario" : "bot", texto: tx, md: x.t !== "u" };
+            var tx = String(x.x || "").slice(0, 8000), o = { tipo: x.t === "u" ? "usuario" : "sistema", texto: tx, md: x.t !== "u" };
             if (x.t !== "u" && window.marked && window.DOMPurify) { try { o.html = DOMPurify.sanitize(marked.parse(tx)) } catch (e) {} }
             return o;
           }) });
