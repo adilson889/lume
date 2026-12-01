@@ -102,4 +102,4 @@ As alterações de cada versão estão em <a href="LUME/CHANGELOG.txt">LUME/CHAN
 
 ## Licença
 
-Distribuído sob a licença Apache 2.0. Consulta <a href="LICENSE">LICENSE</a>. O NLP.js, incluído em `LUME/vendor`, é distribuído sob a licença MIT.
+Código visível, distribuído sob a licença PolyForm Noncommercial 1.0.0: podes ver, estudar, usar e modificar para fins não comerciais. Uso comercial só com autorização do autor. Consulta <a href="LICENSE">LICENSE</a>. O NLP.js, incluído em `LUME/vendor`, é distribuído sob a licença MIT.

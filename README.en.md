@@ -97,4 +97,4 @@ Changes for each version are listed in <a href="LUME/CHANGELOG.txt">LUME/CHANGEL
 
 ## License
 
-Released under the Apache 2.0 license. See <a href="LICENSE">LICENSE</a>. NLP.js, included in `LUME/vendor`, is released under the MIT license.
+Source-available under the PolyForm Noncommercial 1.0.0 license: you may view, study, use and modify it for noncommercial purposes. Commercial use requires the author's permission. See <a href="LICENSE">LICENSE</a>. NLP.js, included in `LUME/vendor`, is released under the MIT license.

@@ -729,3 +729,6 @@ Lume - historico de versoes
 
 0.5.125
 - Corrigido: o menu so era reconhecido com uma das frases de abertura; agora todas as variantes guardam o estado e escolher uma opcao sugere algo da area (antes caia numa resposta sobre o Lume).
+
+0.5.126
+- Licenca alterada de Apache 2.0 para PolyForm Noncommercial 1.0.0 (codigo visivel; uso comercial so com autorizacao). READMEs atualizados.

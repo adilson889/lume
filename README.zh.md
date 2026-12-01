@@ -97,4 +97,4 @@ python3 -m http.server 8000
 
 ## 许可证
 
-本项目基于 Apache 2.0 许可证发布，详见 <a href="LICENSE">LICENSE</a>。包含在 `LUME/vendor` 中的 NLP.js 基于 MIT 许可证发布。
+本项目代码公开，基于 PolyForm Noncommercial 1.0.0 许可证发布：可查看、学习、非商业使用和修改；商业使用需经作者许可。详见 <a href="LICENSE">LICENSE</a>。包含在 `LUME/vendor` 中的 NLP.js 基于 MIT 许可证发布。
