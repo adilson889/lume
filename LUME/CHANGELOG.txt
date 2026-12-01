@@ -678,3 +678,6 @@ Lume - historico de versoes
 - Aviso "Nova versao do Lume disponivel" com botao Atualizar (compara LUME/VERSION quando a app volta ao primeiro plano).
 - Poupanca de dados (Definicoes > Dados, ligada por omissao): em dados moveis o modelo de IA do Lume X nao e descarregado; no Wi-Fi carrega como antes.
 - mobile.html. sw.js: VERSAO 0.5.108.
+
+0.5.109
+- Partilhar (menu dos tres pontos): cria um link da conversa aberta; quem o abre recebe a conversa.

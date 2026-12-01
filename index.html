@@ -2137,7 +2137,7 @@ var ITENS=[
  ["Ensinar correção",IC_LAPIS,ensinar],
  ["Executar código",SVG_PLAY,executar],
  ["Repetir resposta",SVG_REPETIR,function(){repetir(A)}],
- ["Partilhar",SVG_PARTILHAR,function(){partilhar(T)}],
+ ["Partilhar",SVG_PARTILHAR,function(){partilharConversa()}],
  ["Guardar como PNG",IC_IMG,function(){guardarImagem("png")},temDesenho],
  ["Guardar como JPEG",IC_IMG,function(){guardarImagem("jpeg")},temDesenho],
  ["Traduzir",SVG_TRADUZIR,function(){seletorIdioma("Traduzir para","Escolhe o idioma.","",function(l){traduzirPara(l)},["pt","Português","Original"])}],
@@ -2448,7 +2448,7 @@ window.anexarFicheiro=function(){
 <script src="LUME/formatador.js"></script><script src="LUME/dialogo.js"></script>
 <script src="LUME/fisica.js"></script><script src="LUME/vendor/xlang-codigo.js"></script><script src="LUME/codigo.js"></script><script src="LUME/projeto.js"></script><script src="LUME/despachante.js"></script><script src="LUME/pesquisa_palavras.js"></script><script src="LUME/embeddings.js"></script><script src="LUME/pesquisa_flash.js"></script>
 <script src="LUME/editor/lume-editor.js"></script>
-<script src="LUME/editor/lume-projeto.js"></script><script src="LUME/ensinar.js"></script>
+<script src="LUME/editor/lume-projeto.js"></script><script src="LUME/ensinar.js"></script><script src="LUME/partilha.js"></script>
 <!-- Definições carregadas de LUME/definicoes.html -->
 <script id="lume-defs-loader">
 (function(){
