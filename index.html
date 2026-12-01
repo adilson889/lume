@@ -2415,6 +2415,13 @@ function escolher(accept,tipo){
    })};
    r.readAsDataURL(a);
   }else{
+   if(/\.docx$/i.test(a.name)&&window.lumeLerDocx){
+    window.lumeLerDocx(a).then(function(t){
+     if(!t){mostrarToast("Não encontrei texto neste ficheiro");return}
+     if(t.length>MAX){mostrarToast("Documento demasiado grande (máx. 100 KB de texto)");return}
+     mostrar({nome:a.name,tipo:"texto",dados:t})
+    }).catch(function(){mostrarToast("Não foi possível ler este .docx")});
+    return}
    if(a.size>MAX){mostrarToast("Ficheiro demasiado grande (máx. 100 KB)");return}
    /* O texto nao vai para o input: fica em window.anexo e o enviar() junta-o ao pedido do bot. */
    r.onload=function(){mostrar({nome:a.name,tipo:"texto",dados:r.result})};
@@ -2425,7 +2432,7 @@ function escolher(accept,tipo){
 }
 var ITENS=[
  ["Imagem",IC_IMG,function(){escolher("image/*","imagem")}],
- ["Ficheiro",IC_FIC,function(){escolher(".txt,.js,.html,.css,.json,.java,.kt,.py,.sql,.md,text/*","texto")}]
+ ["Ficheiro",IC_FIC,function(){escolher(".txt,.js,.html,.css,.json,.java,.kt,.py,.sql,.md,.csv,.xml,.log,.docx,text/*","texto")}]
 ];
 if(typeof MODO_REPO!=="undefined"&&MODO_REPO)ITENS.push(["Ensinar ao Lume",IC_LAPIS,function(){window.iniciarEnsinar&&window.iniciarEnsinar()}]);
 window.anexarFicheiro=function(){
@@ -2448,7 +2455,7 @@ window.anexarFicheiro=function(){
 <script src="LUME/formatador.js"></script><script src="LUME/dialogo.js"></script>
 <script src="LUME/fisica.js"></script><script src="LUME/vendor/xlang-codigo.js"></script><script src="LUME/codigo.js"></script><script src="LUME/projeto.js"></script><script src="LUME/despachante.js"></script><script src="LUME/pesquisa_palavras.js"></script><script src="LUME/embeddings.js"></script><script src="LUME/pesquisa_flash.js"></script>
 <script src="LUME/editor/lume-editor.js"></script>
-<script src="LUME/editor/lume-projeto.js"></script><script src="LUME/ensinar.js"></script><script src="LUME/partilha.js"></script>
+<script src="LUME/editor/lume-projeto.js"></script><script src="LUME/ensinar.js"></script><script src="LUME/partilha.js"></script><script src="LUME/leitor.js"></script>
 <!-- Definições carregadas de LUME/definicoes.html -->
 <script id="lume-defs-loader">
 (function(){

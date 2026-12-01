@@ -684,3 +684,6 @@ Lume - historico de versoes
 
 0.5.110
 - App Android: notificacao quando o Lume responde com a app em segundo plano (Definicoes > Respostas).
+
+0.5.111
+- Anexar ficheiro: le tambem .docx (Word), .csv, .xml e .log, no proprio aparelho.
