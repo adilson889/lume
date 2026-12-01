@@ -693,3 +693,6 @@ Lume - historico de versoes
 
 0.5.113
 - Ficheiros enviados: grelha que se ajusta a largura do ecra, fora do balao; so o texto fica no balao.
+
+0.5.114
+- Menu dos 3 pontinhos das respostas: removidos "Executar codigo" e "Informacoes".

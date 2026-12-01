@@ -2143,13 +2143,11 @@ function guardarImagem(fmt){
 }
 var ITENS=[
  ["Ensinar correção",IC_LAPIS,ensinar],
- ["Executar código",SVG_PLAY,executar],
  ["Repetir resposta",SVG_REPETIR,function(){repetir(A)}],
  ["Partilhar",SVG_PARTILHAR,function(){partilharConversa()}],
  ["Guardar como PNG",IC_IMG,function(){guardarImagem("png")},temDesenho],
  ["Guardar como JPEG",IC_IMG,function(){guardarImagem("jpeg")},temDesenho],
  ["Traduzir",SVG_TRADUZIR,function(){seletorIdioma("Traduzir para","Escolhe o idioma.","",function(l){traduzirPara(l)},["pt","Português","Original"])}],
- ["Informações",SVG_INFO,infoMsg],
  ["Denunciar",SVG_BANDEIRA,function(){abrirModal("Denunciar resposta","Marcar esta resposta como errada ou imprópria?",'<button class="destrutivo" onclick="confirmarDenuncia()"><span class="modal-icone">'+SVG_BANDEIRA+'</span>Denunciar</button><button onclick="fecharModal()"><span class="modal-icone">'+SVG_X+'</span>Cancelar</button>')}]];
 
 function menuMais(btn){
