@@ -735,3 +735,6 @@ Lume - historico de versoes
 
 0.5.127
 - index.html: botao "App Android" no topo ao centro; abre um painel com as melhorias e o botao Baixar (liga a github.com/adilson889/lume/releases/latest). Nao aplicado no mobile.html.
+
+0.5.128
+- Corrigido: o botao App Android nao recebia toques (faltava pointer-events:auto).
