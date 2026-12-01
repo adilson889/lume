@@ -699,3 +699,6 @@ Lume - historico de versoes
 
 0.5.115
 - Conversa: "Escolhe", "tu escolhes", "decide", "diz tu" passam a entregar a iniciativa ao Lume; nova situacao "problema" (erro/bug) com resposta empatica. Casos de treino 317/317.
+
+0.5.116
+- Sugestoes do Lume (quando delegas a escolha) passam a ser de nivel alto: equacoes de grau 3-4, derivadas, integrais por partes, correcao de resolucoes. Casos de treino 324/324.
