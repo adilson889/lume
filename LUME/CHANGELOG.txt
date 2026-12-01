@@ -750,3 +750,6 @@ Lume - historico de versoes
 
 0.5.132
 - Painel da app Android: melhorias reais (OCR por foto, widget, partilhar, offline, voz, notificacoes).
+
+0.5.133
+- Painel da app Android: atalhos no icone (voz e nova conversa).
