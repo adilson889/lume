@@ -747,3 +747,6 @@ Lume - historico de versoes
 
 0.5.131
 - Folha do botao +: registo de itens (window.lumeRegistarItem({nome,desc,ic,cmd,abrir})) e comando "abre <item>" / "abre o menu mais" no Lume. Novas funcionalidades entram so com um registo.
+
+0.5.132
+- Painel da app Android: melhorias reais (OCR por foto, widget, partilhar, offline, voz, notificacoes).
