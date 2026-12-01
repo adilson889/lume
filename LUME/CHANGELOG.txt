@@ -705,3 +705,6 @@ Lume - historico de versoes
 
 0.5.117
 - Conversa: o Lume toma a iniciativa e termina respostas de conversa com uma ideia concreta (equacoes, derivadas, integrais, correcao) em vez de pedir ao utilizador que proponha. 326/326.
+
+0.5.118
+- Depois de derivadas, integrais e equacoes, o Lume propoe um exercicio parecido; "sim" resolve-o logo. 329/329.

@@ -347,3 +347,6 @@ x⁴-5x²+4=0 | (1|2)
 Onde errei? x²-9=0 => x²=9 => x=3 | (±|falta|erro|-3)
 estou bem >> sim | (que tal|tenho uma ideia|se quiseres|posso sugerir)
 obrigado >> bom trabalho | (que tal|tenho uma ideia|se quiseres|posso sugerir|obrigado)
+deriva x^2*sen(x) >> sim | (parecida|derivada|f')
+deriva x^2*sen(x) | queres tentar uma parecida
+integra x*e^x >> sim | (resultado|primitiva|integral)

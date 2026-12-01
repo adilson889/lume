@@ -849,7 +849,24 @@ function afirmacaoErrada(q){
  for(var i=0;i<L.length;i++)if(L[i][0].test(t))return L[i][1];
  return null;
 }
+var _SEG={d:["deriva x^3*e^x","deriva sen(x)*cos(x)","deriva ln(x^2+1)","deriva (2x+1)^5","deriva x^2*sen(x)"],i:["integra x*e^x","integra x*cos(x)","integra 3x^2+cos(x)","integra 2x*e^(x^2)","integra ln(x)"],e:["x^3-6x^2+11x-6=0","x^4-5x^2+4=0","2x^2-5x+3=0","x^3-1=0","x^2-7x+12=0"]};
 async function tentar(q){
+ var FL0=false;try{FL0=nivelModelo()==="flash"}catch(_){}
+ try{
+  var sg=window._lumeSeg;window._lumeSeg=null;
+  if(sg&&!FL0&&/^\s*(sim|quero|bora|ok|claro|pode ser|vamos|manda|outra|uma parecida|parecida)\s*[!.?]*\s*$/i.test(q)){q=sg;}
+ }catch(_){}
+ var e0=window._lumeExpl,r=await tentar1(q);
+ try{
+  if(r&&!FL0&&window._lumeExpl&&window._lumeExpl!==e0&&typeof window.lumeOnReply==="function"&&q.length<=160){
+   var k=/^\s*deriv/i.test(q)?"d":/^\s*integr/i.test(q)?"i":/=/.test(q)&&!/=>/.test(q)?"e":"";
+   if(k){var pl=_SEG[k].filter(function(x){return x!==q});var x=pl[Math.floor(Math.random()*pl.length)];window._lumeSeg=x;
+    window.lumeOnReply({text:"Queres tentar uma parecida? Por exemplo: `"+x+"`. Diz \"sim\" e eu resolvo."})}
+  }
+ }catch(_){}
+ return r;
+}
+async function tentar1(q){
  var _q0=q,NV=nivelModelo(),FL=NV==="flash",raciocinio=FL?function(){}:_racOrig;
  try{var _sr=comandoSemResposta(q);if(_sr&&typeof window.lumeOnReply==="function"){window.lumeOnReply({text:_sr});return true}}catch(_){}
  try{if(window._lumeEqCorr&&/^\s*(como (seria|ficaria|fica|se faz|faco|fa[cç]o)( a| o)?( resolu[cç][aã]o| certo)?|mostra( me)?( a)?( resolu[cç][aã]o| passo a passo)|(a )?resolu[cç][aã]o( certa| correta)?|passo a passo)\s*[?!.]*\s*$/i.test(q)){q=window._lumeEqCorr;window._lumeEqCorr=null}else if(!/\n|=/.test(q)&&q.length<60&&window._lumeEqCorr)window._lumeEqCorr=null}catch(_){}
