@@ -741,3 +741,6 @@ Lume - historico de versoes
 
 0.5.129
 - index.html: o botao + abre uma folha (como a dos modelos) com Imagem, Ficheiro e Ensinar; puxar para cima expande e mostra mais itens (App Android); puxar para baixo fecha. Proximas funcionalidades entram aqui.
+
+0.5.130
+- mobile.html: o botao + abre a mesma folha expansivel (Imagem, Ficheiro, Ensinar), sem o item de instalar a app.
