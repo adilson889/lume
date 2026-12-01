@@ -717,3 +717,6 @@ Lume - historico de versoes
 
 0.5.121
 - Menu de funcionalidades inclui "frases"; novo tema frases nas sugestoes.
+
+0.5.122
+- Menu: frase "Posso mostrar-te ..." em vez de "Tenho ...".
