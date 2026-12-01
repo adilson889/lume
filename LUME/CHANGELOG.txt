@@ -702,3 +702,6 @@ Lume - historico de versoes
 
 0.5.116
 - Sugestoes do Lume (quando delegas a escolha) passam a ser de nivel alto: equacoes de grau 3-4, derivadas, integrais por partes, correcao de resolucoes. Casos de treino 324/324.
+
+0.5.117
+- Conversa: o Lume toma a iniciativa e termina respostas de conversa com uma ideia concreta (equacoes, derivadas, integrais, correcao) em vez de pedir ao utilizador que proponha. 326/326.

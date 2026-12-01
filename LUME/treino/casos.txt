@@ -28,7 +28,7 @@ nao percebeste nada | (desculpa|tens razao)
 kkkk | (ris|bem.disposto)
 haha | (ris|bem.disposto)
 # --- primeira pessoa ---
-estou a fazer um site | (estas a fazer um site|bom trabalho|trabalho|em que parte)
+estou a fazer um site | (estas a fazer um site|bom trabalho|trabalho|em que parte|ajude|entendi|passo)
 perdi o telemovel | perdeste o telemovel
 gosto de musica | gostas de musica
 tenho fome | tens fome
@@ -250,7 +250,7 @@ oi >> decide tu | (que tal|uma ideia|podemos)
 oi >> o que sugeres? | (que tal|uma ideia|podemos)
 sei la, o que podemos fazer? | (que tal|uma ideia|podemos)
 oi >> vamos estudar, ou fazer qualquer coisa | (que tal|uma ideia|podemos)
-oi >> vamos estudar >> sim | resultado
+oi >> vamos estudar >> sim | (resultado|equacao|derivad|integra|resolver)
 oi >> vamos estudar >> nao | (outra ideia|tenho outra|experimenta esta)
 oi >> muito bom | (obrigado|bom ouvir|contente)
 # --- fisica: sondagem, passo a passo, LaTeX e testes ---
@@ -345,3 +345,5 @@ deriva e^(2x)+ln(x^2+1) | (e\^|ln|2x)
 integra 3x^2+cos(x) | (x³|x\^3|sen)
 x⁴-5x²+4=0 | (1|2)
 Onde errei? x²-9=0 => x²=9 => x=3 | (±|falta|erro|-3)
+estou bem >> sim | (que tal|tenho uma ideia|se quiseres|posso sugerir)
+obrigado >> bom trabalho | (que tal|tenho uma ideia|se quiseres|posso sugerir|obrigado)

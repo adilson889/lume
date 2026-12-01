@@ -149,3 +149,10 @@ reage_problema | Sinto muito, acontece a todos
 segue_problema | Queres mostrar-me o erro ou o código?
 segue_problema | Diz-me o que aparece e vemos juntos.
 segue_problema | Em que parte falha?
+ideia_proativa | Se quiseres, posso mostrar-te algo: {sugestao}.
+ideia_proativa | Tenho uma ideia: {sugestao}.
+ideia_proativa | Que tal {sugestao}?
+ideia_proativa | Posso sugerir uma coisa: {sugestao}.
+ideia_pergunta | Queres experimentar?
+ideia_pergunta | Avanço com isso?
+ideia_pergunta | Posso mostrar?

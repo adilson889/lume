@@ -188,7 +188,7 @@ function sugestoes(){
  _sg=r;_sf=f;return r;
 }
 /* escolhe uma proposta que ainda nao foi feita (do tema, ou de todos) e deixa-a pendente para a resposta */
-function proposta(nome,outra){
+function proposta(nome,outra,proativa){
  var g=sugestoes(),pool=[];
  g.temas.forEach(function(x){if(!nome||x.nome===nome)x.ops.forEach(function(o){pool.push({t:o.t,pedido:o.pedido})})});
  if(!pool.length)g.temas.forEach(function(x){x.ops.forEach(function(o){pool.push({t:o.t,pedido:o.pedido})})});
@@ -198,6 +198,7 @@ function proposta(nome,outra){
  if(!novos.length){S.sug=[];novos=pool}
  var op=pick(novos,"d_proposta");S.sug.push(op.t);if(S.sug.length>12)S.sug.shift();
  S.pend={tipo:"proposta",sub:"",pergunta:op.t,pedido:op.pedido,tema:nome||"",n:S.n};gravar();
+ if(proativa){rac("Tomei a iniciativa: propus «"+cur(op.t,70)+"» em vez de te pedir que escolhesses.");return dizer("ideia_proativa",["Se quiseres, posso mostrar-te algo: {sugestao}."],{sugestao:op.t})+" "+dizer("ideia_pergunta",["Queres experimentar?"])}
  var ab=outra?dizer("delega_outra",["Certo, outra ideia"]):nome?dizer("delega_tema",["Vamos {tema} então"],{tema:nome}):dizer("delega_aceita",["Deixa comigo"]);
  rac((outra?"Não gostaste da proposta; escolhi outra":"Escolhi uma proposta")+" que ainda não te tinha feito"+(nome?" sobre «"+nome+"»":"")+": «"+cur(op.t,70)+"».");
  return juntar([ab,dizer("delega_proposta",["Que tal {sugestao}?"],{sugestao:op.t}),dizer("delega_pergunta",["Queres experimentar?"])]);
@@ -212,26 +213,27 @@ function iniciativa(f){
   return proposta(tema?tema.nome:"",false);
  }catch(e){return ""}
 }
+function ideia(){try{return " "+proposta("",false,true)}catch(e){return ""}}
 /* resposta a uma pergunta que o Lume fez */
 function resolver(q){
  try{
   var p=S.pend;if(!p||S.n-p.n>3)return null;
   var f=analisar(q),r=null,ini="";
   if(p.tipo==="proposta"){
-   if(f.sim||/^(boa ideia|bora|pode ser|combinado|quero|vamos|ok|esta bem|ta bem)\b/.test(f.c)){S.pend={tipo:"ajuda",sub:"",pergunta:"",n:S.n};r=dizer("sim_ajuda",["Diz-me o que precisas."])}
+   if(f.sim||/^(boa ideia|bora|pode ser|combinado|quero|vamos|ok|esta bem|ta bem)\b/.test(f.c)){S.pend={tipo:"ajuda",sub:"",pergunta:"",n:S.n};r=dizer("sim_ajuda",["Diz-me o que precisas."])+ideia()}
    else if(f.nao||/\b(outra|outro|diferente|nao gosto|nao quero)\b/.test(f.c)){ini=proposta(p.tema,true);r=ini}
   }else if(p.tipo==="confirmar"||p.tipo==="ajuda"){
    if(f.sim){
     S.pend=p.tipo==="confirmar"&&p.sub==="ouvir"?null:{tipo:"ajuda",sub:"",pergunta:"",n:S.n};
-    r=p.sub==="ouvir"?dizer("sim_ouvir",["Estou a ouvir."]):dizer("sim_ajuda",["Diz-me o que precisas."]);
-   }else if(f.nao){S.pend=null;r=dizer("nao_geral",["Tudo bem. Estou por aqui se precisares."])}
+    r=p.sub==="ouvir"?dizer("sim_ouvir",["Estou a ouvir."]):dizer("sim_ajuda",["Diz-me o que precisas."])+(p.sub==="ouvir"?"":ideia());
+   }else if(f.nao){S.pend=null;r=dizer("nao_geral",["Tudo bem. Estou por aqui se precisares."])+ideia()}
   }else if(p.tipo==="estado"&&f.n<=8&&!/\d/.test(f.c)&&(f.val.hits||f.devolve)&&!f.identidade){
    sentir(f);S.ultimoEstado={pol:f.val.pol,n:S.n};
    var pol=f.val.pol;
    var rx=pol==="pos"?dizer("reage_bem",["Ainda bem"]):pol==="neg"?dizer("reage_mal",["Lamento ouvir isso"]):pol==="neutro"?dizer("reage_neutro",["Percebo"]):"";
    var dv=f.devolve?dizer("devolucao_resposta",["Eu também estou bem, obrigado"]):"";
    var sg=pol==="neg"?dizer("segue_neg",["Queres falar sobre isso?"]):pol==="pos"?dizer("segue_pos",["O que queres fazer agora?"]):dizer("segue",["Em que posso ajudar?"]);
-   S.pend=null;r=juntar([rx,dv])+" "+sg;
+   S.pend=null;r=juntar([rx,dv])+" "+sg;if(pol!=="neg"){var id=ideia();if(id)r=juntar([rx,dv])+id}
   }
   if(!r){ini=iniciativa(f);if(ini)r=ini}
   if(r){if(!ini)rac("A tua mensagem responde "+(p.pergunta?"à pergunta que te fiz («"+cur(p.pergunta,50)+"»)":"à minha pergunta anterior")+"; respondi em conformidade.");gravar();return {resposta:r.trim()}}
@@ -324,7 +326,7 @@ function conversar(q){
    var u=nm.pop();
    rac("Perguntaste quem sou; respondi com o meu nome e com o que sei fazer.");return dizer("identidade",["Sou o Lume."],{})+(u?" Sei trabalhar com "+(nm.length?nm.join(", ")+" e ":"")+u+".":"");
   }
-  if(f.elogio&&!f.pergunta){rac("Percebi um elogio; agradeci e perguntei como posso ajudar.");sentir(f);return juntar([dizer("elogio_resp",["Obrigado"]),dizer("segue",["Em que posso ajudar?"])])}
+  if(f.elogio&&!f.pergunta){rac("Percebi um elogio; agradeci e perguntei como posso ajudar.");sentir(f);return juntar([dizer("elogio_resp",["Obrigado"])+ideia()])}
   if(f.critica&&!f.pergunta){rac("Percebi uma crítica; pedi mais detalhe para tentar outra vez.");S.pend={tipo:"ajuda",sub:"",pergunta:"",n:S.n};return dizer("critica_resp",["Desculpa, ainda estou a aprender. Diz-me com mais detalhe o que esperavas e eu tento outra vez."])}
   if(f.riso)rac("Percebi que te riste; respondi no mesmo tom.");if(f.riso)return dizer("riso_resp",["Ainda bem que te ri."]);
   /* situacao descrita pelo utilizador ("nada", "tô descansando", "estudo fisica"): so depois de uma pergunta minha, ou em 1.a pessoa */
