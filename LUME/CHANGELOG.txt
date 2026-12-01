@@ -744,3 +744,6 @@ Lume - historico de versoes
 
 0.5.130
 - mobile.html: o botao + abre a mesma folha expansivel (Imagem, Ficheiro, Ensinar), sem o item de instalar a app.
+
+0.5.131
+- Folha do botao +: registo de itens (window.lumeRegistarItem({nome,desc,ic,cmd,abrir})) e comando "abre <item>" / "abre o menu mais" no Lume. Novas funcionalidades entram so com um registo.

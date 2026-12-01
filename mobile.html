@@ -2511,6 +2511,17 @@ var ITENS=[
  ["Ficheiro",IC_FIC,function(){escolher(".txt,.js,.html,.css,.json,.java,.kt,.py,.sql,.md,.csv,.xml,.log,.docx,text/*","texto")}]
 ];
 if(typeof MODO_REPO!=="undefined"&&MODO_REPO)ITENS.push(["Ensinar ao Lume",IC_LAPIS,function(){window.iniciarEnsinar&&window.iniciarEnsinar()}]);
+window.lumeItensMais=window.lumeItensMais||[];
+window.lumeRegistarItem=function(it){if(it&&it.nome&&typeof it.abrir==="function"&&!window.lumeItensMais.some(function(x){return x.nome===it.nome}))window.lumeItensMais.push(it)};
+window._lumeTiles=ITENS;
+window.lumeAbrirItem=function(nome){
+ function n(t){return String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim()}
+ var q=n(nome);if(!q)return null;
+ if(/^(menu mais|mais|adicionar|folha|folha mais|opcoes de adicionar|menu adicionar)$/.test(q)){window.anexarFicheiro();return "Adicionar"}
+ var todos=ITENS.map(function(i){return {nome:i[0],abrir:i[2]}}).concat(window.lumeItensMais);
+ for(var i=0;i<todos.length;i++){var a=n(todos[i].nome),c=(todos[i].cmd||[]).map(n);if(q===a||q.indexOf(a)>=0||c.indexOf(q)>=0){todos[i].abrir();return todos[i].nome}}
+ return null;
+};
 window.anexarFicheiro=function(){
  if(document.getElementById("folha-mais"))return;
  fecharMenuConversa();
@@ -2526,6 +2537,17 @@ window.anexarFicheiro=function(){
   b.addEventListener("click",function(){fechar();setTimeout(it[2],120)});t.appendChild(b);
  });
  f.appendChild(t);
+ if(window.lumeItensMais.length){
+  var d=document.createElement("div");d.className="fmx-dica";d.textContent="Puxa para cima para ver mais";f.appendChild(d);
+  var x=document.createElement("div");x.className="fmx-extra";
+  window.lumeItensMais.forEach(function(it){
+   var b=document.createElement("button");b.type="button";b.className="fm-item";
+   b.innerHTML='<span class="fm-ic">'+(it.ic||"")+'</span><span><span class="fm-nome"></span><span class="fm-desc"></span></span>';
+   b.querySelector(".fm-nome").textContent=it.nome;b.querySelector(".fm-desc").textContent=it.desc||"";
+   b.addEventListener("click",function(){fechar();setTimeout(it.abrir,120)});x.appendChild(b);
+  });
+  f.appendChild(x);
+ }
  var y0=null;
  f.addEventListener("touchstart",function(e){y0=e.touches[0].clientY},{passive:true});
  f.addEventListener("touchend",function(e){
