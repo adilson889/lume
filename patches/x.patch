@@ -1,0 +1,178 @@
+From 5778c6af6300020f45e52894ca923e43d2d235c2 Mon Sep 17 00:00:00 2001
+From: adilson889 <adilson889@users.noreply.github.com>
+Date: Tue, 1 Dec 2026 09:18:42 +0100
+Subject: [PATCH] Anexar ficheiro: ler .docx, .csv, .xml e .log (0.5.111)
+
+Leitor de .docx no proprio aparelho (LUME/leitor.js). O texto segue
+como os outros ficheiros de texto (limite de 100 KB de texto).
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_013mpj8CHR2KQ5eHquWJURHh
+---
+ LUME/CHANGELOG.txt |  3 +++
+ LUME/VERSION       |  2 +-
+ LUME/leitor.js     | 38 ++++++++++++++++++++++++++++++++++++++
+ index.html         | 11 +++++++++--
+ mobile.html        | 11 +++++++++--
+ sw.js              |  3 ++-
+ 6 files changed, 62 insertions(+), 6 deletions(-)
+ create mode 100644 LUME/leitor.js
+
+diff --git a/LUME/CHANGELOG.txt b/LUME/CHANGELOG.txt
+index c42b030..6ecd9cf 100644
+--- a/LUME/CHANGELOG.txt
++++ b/LUME/CHANGELOG.txt
+@@ -684,3 +684,6 @@ Lume - historico de versoes
+ 
+ 0.5.110
+ - App Android: notificacao quando o Lume responde com a app em segundo plano (Definicoes > Respostas).
++
++0.5.111
++- Anexar ficheiro: le tambem .docx (Word), .csv, .xml e .log, no proprio aparelho.
+diff --git a/LUME/VERSION b/LUME/VERSION
+index 917f1bf..aadb619 100644
+--- a/LUME/VERSION
++++ b/LUME/VERSION
+@@ -1 +1 @@
+-0.5.110
++0.5.111
+diff --git a/LUME/leitor.js b/LUME/leitor.js
+new file mode 100644
+index 0000000..f1a1425
+--- /dev/null
++++ b/LUME/leitor.js
+@@ -0,0 +1,38 @@
++/* Leitor de .docx (Word): le o texto do ficheiro no proprio aparelho, sem enviar nada para fora.
++   Um .docx e um zip; o texto esta em word/document.xml. */
++(function () {
++  "use strict";
++  function u16(b, i) { return b[i] | (b[i + 1] << 8) }
++  function u32(b, i) { return (b[i] | (b[i + 1] << 8) | (b[i + 2] << 16) | (b[i + 3] << 24)) >>> 0 }
++  async function inflar(bytes) {
++    var s = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
++    return new Uint8Array(await new Response(s).arrayBuffer());
++  }
++  async function entrada(b, nome) {
++    var fim = -1;
++    for (var i = b.length - 22; i >= Math.max(0, b.length - 66000); i--) { if (u32(b, i) === 0x06054b50) { fim = i; break } }
++    if (fim < 0) throw new Error("zip");
++    var n = u16(b, fim + 10), p = u32(b, fim + 16);
++    for (var k = 0; k < n; k++) {
++      if (u32(b, p) !== 0x02014b50) break;
++      var met = u16(b, p + 10), tc = u32(b, p + 20), nl = u16(b, p + 28), el = u16(b, p + 30), cl = u16(b, p + 32), lo = u32(b, p + 42);
++      var nm = new TextDecoder().decode(b.subarray(p + 46, p + 46 + nl));
++      if (nm === nome) {
++        var ini = lo + 30 + u16(b, lo + 26) + u16(b, lo + 28), dados = b.subarray(ini, ini + tc);
++        return met === 0 ? dados : inflar(dados);
++      }
++      p += 46 + nl + el + cl;
++    }
++    throw new Error("sem " + nome);
++  }
++  function xmlParaTexto(x) {
++    return x.replace(/<w:tab\/>/g, "\t").replace(/<w:(br|cr)\/>/g, "\n").replace(/<\/w:p>/g, "\n")
++      .replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"')
++      .replace(/&apos;/g, "'").replace(/&amp;/g, "&").replace(/\n{3,}/g, "\n\n").trim();
++  }
++  window.lumeLerDocx = async function (ficheiro) {
++    var b = new Uint8Array(await ficheiro.arrayBuffer());
++    var xml = new TextDecoder().decode(await entrada(b, "word/document.xml"));
++    return xmlParaTexto(xml);
++  };
++})();
+diff --git a/index.html b/index.html
+index 486f338..b43a9cd 100644
+--- a/index.html
++++ b/index.html
+@@ -2415,6 +2415,13 @@ function escolher(accept,tipo){
+    })};
+    r.readAsDataURL(a);
+   }else{
++   if(/\.docx$/i.test(a.name)&&window.lumeLerDocx){
++    window.lumeLerDocx(a).then(function(t){
++     if(!t){mostrarToast("Não encontrei texto neste ficheiro");return}
++     if(t.length>MAX){mostrarToast("Documento demasiado grande (máx. 100 KB de texto)");return}
++     mostrar({nome:a.name,tipo:"texto",dados:t})
++    }).catch(function(){mostrarToast("Não foi possível ler este .docx")});
++    return}
+    if(a.size>MAX){mostrarToast("Ficheiro demasiado grande (máx. 100 KB)");return}
+    /* O texto nao vai para o input: fica em window.anexo e o enviar() junta-o ao pedido do bot. */
+    r.onload=function(){mostrar({nome:a.name,tipo:"texto",dados:r.result})};
+@@ -2425,7 +2432,7 @@ function escolher(accept,tipo){
+ }
+ var ITENS=[
+  ["Imagem",IC_IMG,function(){escolher("image/*","imagem")}],
+- ["Ficheiro",IC_FIC,function(){escolher(".txt,.js,.html,.css,.json,.java,.kt,.py,.sql,.md,text/*","texto")}]
++ ["Ficheiro",IC_FIC,function(){escolher(".txt,.js,.html,.css,.json,.java,.kt,.py,.sql,.md,.csv,.xml,.log,.docx,text/*","texto")}]
+ ];
+ if(typeof MODO_REPO!=="undefined"&&MODO_REPO)ITENS.push(["Ensinar ao Lume",IC_LAPIS,function(){window.iniciarEnsinar&&window.iniciarEnsinar()}]);
+ window.anexarFicheiro=function(){
+@@ -2448,7 +2455,7 @@ window.anexarFicheiro=function(){
+ <script src="LUME/formatador.js"></script><script src="LUME/dialogo.js"></script>
+ <script src="LUME/fisica.js"></script><script src="LUME/vendor/xlang-codigo.js"></script><script src="LUME/codigo.js"></script><script src="LUME/projeto.js"></script><script src="LUME/despachante.js"></script><script src="LUME/pesquisa_palavras.js"></script><script src="LUME/embeddings.js"></script><script src="LUME/pesquisa_flash.js"></script>
+ <script src="LUME/editor/lume-editor.js"></script>
+-<script src="LUME/editor/lume-projeto.js"></script><script src="LUME/ensinar.js"></script><script src="LUME/partilha.js"></script>
++<script src="LUME/editor/lume-projeto.js"></script><script src="LUME/ensinar.js"></script><script src="LUME/partilha.js"></script><script src="LUME/leitor.js"></script>
+ <!-- Definições carregadas de LUME/definicoes.html -->
+ <script id="lume-defs-loader">
+ (function(){
+diff --git a/mobile.html b/mobile.html
+index 4034a12..639dc46 100644
+--- a/mobile.html
++++ b/mobile.html
+@@ -2452,6 +2452,13 @@ function escolher(accept,tipo){
+    })};
+    r.readAsDataURL(a);
+   }else{
++   if(/\.docx$/i.test(a.name)&&window.lumeLerDocx){
++    window.lumeLerDocx(a).then(function(t){
++     if(!t){mostrarToast("Não encontrei texto neste ficheiro");return}
++     if(t.length>MAX){mostrarToast("Documento demasiado grande (máx. 100 KB de texto)");return}
++     mostrar({nome:a.name,tipo:"texto",dados:t})
++    }).catch(function(){mostrarToast("Não foi possível ler este .docx")});
++    return}
+    if(a.size>MAX){mostrarToast("Ficheiro demasiado grande (máx. 100 KB)");return}
+    /* O texto nao vai para o input: fica em window.anexo e o enviar() junta-o ao pedido do bot. */
+    r.onload=function(){mostrar({nome:a.name,tipo:"texto",dados:r.result})};
+@@ -2462,7 +2469,7 @@ function escolher(accept,tipo){
+ }
+ var ITENS=[
+  ["Imagem",IC_IMG,function(){escolher("image/*","imagem")}],
+- ["Ficheiro",IC_FIC,function(){escolher(".txt,.js,.html,.css,.json,.java,.kt,.py,.sql,.md,text/*","texto")}]
++ ["Ficheiro",IC_FIC,function(){escolher(".txt,.js,.html,.css,.json,.java,.kt,.py,.sql,.md,.csv,.xml,.log,.docx,text/*","texto")}]
+ ];
+ if(typeof MODO_REPO!=="undefined"&&MODO_REPO)ITENS.push(["Ensinar ao Lume",IC_LAPIS,function(){window.iniciarEnsinar&&window.iniciarEnsinar()}]);
+ window.anexarFicheiro=function(){
+@@ -2485,7 +2492,7 @@ window.anexarFicheiro=function(){
+ <script src="LUME/formatador.js"></script><script src="LUME/dialogo.js"></script>
+ <script src="LUME/fisica.js"></script><script src="LUME/vendor/xlang-codigo.js"></script><script src="LUME/codigo.js"></script><script src="LUME/projeto.js"></script><script src="LUME/despachante.js"></script><script src="LUME/pesquisa_palavras.js"></script><script src="LUME/embeddings.js"></script><script src="LUME/pesquisa_flash.js"></script>
+ <script src="LUME/editor/lume-editor.js"></script>
+-<script src="LUME/editor/lume-projeto.js"></script><script src="LUME/voltar.js"></script><script src="LUME/versao.js"></script><script src="LUME/ensinar.js"></script><script src="LUME/partilha.js"></script><script src="LUME/avisos.js"></script>
++<script src="LUME/editor/lume-projeto.js"></script><script src="LUME/voltar.js"></script><script src="LUME/versao.js"></script><script src="LUME/ensinar.js"></script><script src="LUME/partilha.js"></script><script src="LUME/leitor.js"></script><script src="LUME/avisos.js"></script>
+ <!-- Definições carregadas de LUME/definicoes.html -->
+ <script id="lume-defs-loader">
+ (function(){
+diff --git a/sw.js b/sw.js
+index f0d464d..33a399a 100644
+--- a/sw.js
++++ b/sw.js
+@@ -11,7 +11,7 @@
+    antigas de uma vez, mudar VERSAO. Os ficheiros do bot sao descobertos sozinhos em LUME/bot/arquivos.json. */
+ "use strict";
+ 
+-var VERSAO = "0.5.110";
++var VERSAO = "0.5.111";
+ var P = "lume-";
+ var C_SHELL = P + "shell-" + VERSAO;
+ var C_DADOS = P + "dados-" + VERSAO;
+@@ -49,6 +49,7 @@ var NUCLEO = [
+   "LUME/ensinar.js",
+   "LUME/partilha.js",
+   "LUME/avisos.js",
++  "LUME/leitor.js",
+   "LUME/vendor/xlang-projeto.js",
+   "LUME/vendor/xlang-editar.js",
+   "LUME/vendor/nlp.min.js",
+-- 
+2.43.0
+
