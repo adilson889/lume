@@ -1,0 +1,86 @@
+From bb8c78685854f343492a1c474bdb97f7c6565b9f Mon Sep 17 00:00:00 2001
+From: adilson889 <adilson889@users.noreply.github.com>
+Date: Tue, 1 Dec 2026 09:53:47 +0100
+Subject: [PATCH] Menu das respostas: remover Executar codigo e Informacoes
+ (0.5.114)
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_013mpj8CHR2KQ5eHquWJURHh
+---
+ LUME/CHANGELOG.txt | 3 +++
+ LUME/VERSION       | 2 +-
+ index.html         | 2 --
+ mobile.html        | 2 --
+ sw.js              | 2 +-
+ 5 files changed, 5 insertions(+), 6 deletions(-)
+
+diff --git a/LUME/CHANGELOG.txt b/LUME/CHANGELOG.txt
+index 4a2be7a..c52ddb6 100644
+--- a/LUME/CHANGELOG.txt
++++ b/LUME/CHANGELOG.txt
+@@ -693,3 +693,6 @@ Lume - historico de versoes
+ 
+ 0.5.113
+ - Ficheiros enviados: grelha que se ajusta a largura do ecra, fora do balao; so o texto fica no balao.
++
++0.5.114
++- Menu dos 3 pontinhos das respostas: removidos "Executar codigo" e "Informacoes".
+diff --git a/LUME/VERSION b/LUME/VERSION
+index 13cd94d..b7e7193 100644
+--- a/LUME/VERSION
++++ b/LUME/VERSION
+@@ -1 +1 @@
+-0.5.113
++0.5.114
+diff --git a/index.html b/index.html
+index 24e3a64..08b2eb5 100644
+--- a/index.html
++++ b/index.html
+@@ -2135,13 +2135,11 @@ function guardarImagem(fmt){
+ }
+ var ITENS=[
+  ["Ensinar correção",IC_LAPIS,ensinar],
+- ["Executar código",SVG_PLAY,executar],
+  ["Repetir resposta",SVG_REPETIR,function(){repetir(A)}],
+  ["Partilhar",SVG_PARTILHAR,function(){partilharConversa()}],
+  ["Guardar como PNG",IC_IMG,function(){guardarImagem("png")},temDesenho],
+  ["Guardar como JPEG",IC_IMG,function(){guardarImagem("jpeg")},temDesenho],
+  ["Traduzir",SVG_TRADUZIR,function(){seletorIdioma("Traduzir para","Escolhe o idioma.","",function(l){traduzirPara(l)},["pt","Português","Original"])}],
+- ["Informações",SVG_INFO,infoMsg],
+  ["Denunciar",SVG_BANDEIRA,function(){abrirModal("Denunciar resposta","Marcar esta resposta como errada ou imprópria?",'<button class="destrutivo" onclick="confirmarDenuncia()"><span class="modal-icone">'+SVG_BANDEIRA+'</span>Denunciar</button><button onclick="fecharModal()"><span class="modal-icone">'+SVG_X+'</span>Cancelar</button>')}]];
+ 
+ function menuMais(btn){
+diff --git a/mobile.html b/mobile.html
+index 75fde43..558a46a 100644
+--- a/mobile.html
++++ b/mobile.html
+@@ -2143,13 +2143,11 @@ function guardarImagem(fmt){
+ }
+ var ITENS=[
+  ["Ensinar correção",IC_LAPIS,ensinar],
+- ["Executar código",SVG_PLAY,executar],
+  ["Repetir resposta",SVG_REPETIR,function(){repetir(A)}],
+  ["Partilhar",SVG_PARTILHAR,function(){partilharConversa()}],
+  ["Guardar como PNG",IC_IMG,function(){guardarImagem("png")},temDesenho],
+  ["Guardar como JPEG",IC_IMG,function(){guardarImagem("jpeg")},temDesenho],
+  ["Traduzir",SVG_TRADUZIR,function(){seletorIdioma("Traduzir para","Escolhe o idioma.","",function(l){traduzirPara(l)},["pt","Português","Original"])}],
+- ["Informações",SVG_INFO,infoMsg],
+  ["Denunciar",SVG_BANDEIRA,function(){abrirModal("Denunciar resposta","Marcar esta resposta como errada ou imprópria?",'<button class="destrutivo" onclick="confirmarDenuncia()"><span class="modal-icone">'+SVG_BANDEIRA+'</span>Denunciar</button><button onclick="fecharModal()"><span class="modal-icone">'+SVG_X+'</span>Cancelar</button>')}]];
+ 
+ function menuMais(btn){
+diff --git a/sw.js b/sw.js
+index a40ffde..feb4e8b 100644
+--- a/sw.js
++++ b/sw.js
+@@ -11,7 +11,7 @@
+    antigas de uma vez, mudar VERSAO. Os ficheiros do bot sao descobertos sozinhos em LUME/bot/arquivos.json. */
+ "use strict";
+ 
+-var VERSAO = "0.5.113";
++var VERSAO = "0.5.114";
+ var P = "lume-";
+ var C_SHELL = P + "shell-" + VERSAO;
+ var C_DADOS = P + "dados-" + VERSAO;
+-- 
+2.43.0
+
