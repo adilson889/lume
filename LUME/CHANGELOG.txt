@@ -708,3 +708,6 @@ Lume - historico de versoes
 
 0.5.118
 - Depois de derivadas, integrais e equacoes, o Lume propoe um exercicio parecido; "sim" resolve-o logo. 329/329.
+
+0.5.119
+- Modelo padrao passa a ser o Lume (livre); Flash opcional. Lume X continua bloqueado: o desbloqueio valida deviceId+codigo do painel no servidor (/api/lume/aprendido/gerir) e o hash deixou de estar no codigo.
