@@ -37,3 +37,12 @@
   ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2z"/><path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/></svg>',
   abrir:function(){N.abrirEstudo()}});
 })();
+
+/* Na app Android: o botao "+" ganha o item "Projetos" (pastas de conversas e personalidades) */
+(function(){
+ var N=window.LumeNativo;
+ if(!N||typeof N.abrirProjetos!=="function"||typeof window.lumeRegistarItem!=="function")return;
+ window.lumeRegistarItem({nome:"Projetos",desc:"Pastas de conversas e personalidades",cmd:["projetos","pastas","organizar","faculdade","trabalho"],
+  ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-8l-2-2H5a2 2 0 0 0-2 2z"/></svg>',
+  abrir:function(){N.abrirProjetos()}});
+})();
