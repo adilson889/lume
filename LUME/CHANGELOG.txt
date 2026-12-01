@@ -720,3 +720,6 @@ Lume - historico de versoes
 
 0.5.122
 - Menu: frase "Posso mostrar-te ..." em vez de "Tenho ...".
+
+0.5.123
+- Menu de sondagem numerado (5 opcoes rotativas) depois das respostas; escolher por numero ou nome; outra coisa segue o fluxo normal.

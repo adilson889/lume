@@ -160,3 +160,8 @@ menu_proativo | Posso ajudar-te com {lista}. O que preferes?
 menu_proativo | Sei fazer {lista}. Por onde queres começar?
 menu_proativo | Se quiseres, escolhe: {lista}. Eu sugiro a partir daí.
 menu_proativo | Posso mostrar-te {lista}. Qual te apetece?
+menu_intro | Que tal fazermos algo? Olha algumas das coisas que posso fazer:
+menu_intro | Podemos fazer algo juntos. Estas são algumas das coisas que sei fazer:
+menu_intro | Que tal experimentarmos algo? Aqui ficam algumas coisas que posso fazer:
+menu_fecho | Escolhe um número ou diz o nome. Se preferires outra coisa, diz-me e vejo se tenho capacidade para isso.
+menu_fecho | Podes escolher uma das opções ou, se preferires outra coisa, diz-me e vejo se é possível.

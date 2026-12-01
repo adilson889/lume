@@ -99,7 +99,7 @@ function registar(texto){
   var fr=s.match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[],ult=fr.slice(-2).join(" ").trim(),qs="";
   fr.slice(-2).forEach(function(x){if(/\?\s*$/.test(x.trim()))qs=x.trim()});
   var n=nz(s),nq=nz(qs),tipo="";
-  if(/(desenhos|calculos|graficos|tabelas|exercicios de matematica|frases|programacao) ou (desenhos|calculos|graficos|tabelas|exercicios de matematica|frases|programacao)/.test(n)){S.pend={tipo:"menu",sub:"",pergunta:"menu",n:S.n};S.ultimaPergunta="menu";gravar();return}
+  if(/coisas que posso fazer|que tal fazermos algo/.test(n)){S.pend={tipo:"menu",sub:"",pergunta:"menu",n:S.n};S.ultimaPergunta="menu";gravar();return}
   if(/dois ou mais numeros|quantos numeros|que numeros/.test(n))tipo="numeros";
   else if(/como te chamas|qual e o teu nome/.test(nq))tipo="nome";
   else if(qs&&/como estas|como vais|como esta o teu dia|como esta a correr|tudo bem contigo|\be tu\b|e desse lado|e contigo|e voce/.test(nq))tipo="estado";
@@ -215,12 +215,13 @@ function iniciativa(f){
  }catch(e){return ""}
 }
 function ideia(){try{
- var it=["desenhos","cálculos","gráficos","tabelas","exercícios de matemática","frases","programação"];
+ var IT=[["Desenhos","desenhar","uma casa com sol"],["Cálculos e equações","calcular","x³-6x²+11x-6=0"],["Gráficos","graficos","y = x²-4x+3"],["Tabelas","tabelas","a média de 4 4 5 7 9"],["Derivadas e integrais","estudar","x·eˣ"],["Frases","frases","uma frase original"],["Programação","programar","uma loja online"]];
  if(typeof S.menuI!=="number")S.menuI=0;
- var l=[];for(var i=0;i<4;i++)l.push(it[(S.menuI+i)%it.length]);S.menuI=(S.menuI+2)%it.length;
+ var l=[],nm=[];for(var i=0;i<5;i++){var o=IT[(S.menuI+i)%IT.length];nm.push(o[1]);l.push((i+1)+". **"+o[0]+"** (por exemplo, "+o[2]+")")}
+ S.menuI=(S.menuI+3)%IT.length;S.menuNomes=nm;
  S.pend={tipo:"menu",sub:"",pergunta:"menu",n:S.n};gravar();
- rac("Tomei a iniciativa: mostrei-te quatro coisas avançadas que sei fazer, para escolheres uma e eu sugerir a partir dela.");
- var u=l.pop();return " "+dizer("menu_proativo",["Posso ajudar-te com {lista}. O que preferes?"],{lista:l.join(", ")+" ou "+u})
+ rac("Tomei a iniciativa: mostrei um menu numerado com coisas avançadas que sei fazer, para escolheres uma e eu sugerir a partir dela.");
+ return "\n\n"+dizer("menu_intro",["Que tal fazermos algo? Olha algumas das coisas que posso fazer:"])+"\n\n"+l.join("\n")+"\n\n"+dizer("menu_fecho",["Escolhe um número ou diz o nome. Se preferires outra coisa, diz-me e vejo se tenho capacidade para isso."])
 }catch(e){return ""}}
 /* resposta a uma pergunta que o Lume fez */
 function resolver(q){
@@ -231,7 +232,9 @@ function resolver(q){
    if(f.sim||/^(boa ideia|bora|pode ser|combinado|quero|vamos|ok|esta bem|ta bem)\b/.test(f.c)){S.pend={tipo:"ajuda",sub:"",pergunta:"",n:S.n};r=dizer("sim_ajuda",["Diz-me o que precisas."])+ideia()}
    else if(f.nao||/\b(outra|outro|diferente|nao gosto|nao quero)\b/.test(f.c)){ini=proposta(p.tema,true);r=ini}
   }else if(p.tipo==="menu"){
-   var g0=sugestoes(),t0=null;g0.temas.forEach(function(x){if(!t0&&x.re.test(f.c))t0=x});
+   var g0=sugestoes(),t0=null,nmn=null,ord=/^(?:o |a |opcao |numero )?(?:([1-9])|(primeir|segund|terceir|quart|quint))/.exec(f.c);
+   if(ord&&S.menuNomes){var ix=ord[1]?+ord[1]-1:["primeir","segund","terceir","quart","quint"].indexOf(ord[2]);nmn=S.menuNomes[ix]||null}
+   g0.temas.forEach(function(x){if(!t0&&((nmn&&x.nome===nmn)||(!nmn&&x.re.test(f.c))))t0=x});
    if(t0){rac("Escolheste «"+t0.nome+"»; propus algo concreto a partir dessa escolha.");r=proposta(t0.nome,false,true)}
    else if(f.sim){r=proposta("",false,true)}
   }else if(p.tipo==="confirmar"||p.tipo==="ajuda"){
