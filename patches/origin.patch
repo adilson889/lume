@@ -1,0 +1,192 @@
+From 7db82d56eee30b38505554053e84030266d76307 Mon Sep 17 00:00:00 2001
+From: adilson889 <adilson889@users.noreply.github.com>
+Date: Tue, 1 Dec 2026 08:41:32 +0100
+Subject: [PATCH] Partilhar conversa por link (0.5.109)
+
+O item Partilhar do menu das mensagens cria um link com a conversa
+aberta (#conversa=, comprimida, sem servidor). Quem abre recebe-a
+como conversa nova. Conversas longas levam so as ultimas mensagens.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_013mpj8CHR2KQ5eHquWJURHh
+---
+ LUME/CHANGELOG.txt |  3 ++
+ LUME/VERSION       |  2 +-
+ LUME/partilha.js   | 79 ++++++++++++++++++++++++++++++++++++++++++++++
+ index.html         |  4 +--
+ mobile.html        |  4 +--
+ sw.js              |  3 +-
+ 6 files changed, 89 insertions(+), 6 deletions(-)
+ create mode 100644 LUME/partilha.js
+
+diff --git a/LUME/CHANGELOG.txt b/LUME/CHANGELOG.txt
+index f4739eb..2319704 100644
+--- a/LUME/CHANGELOG.txt
++++ b/LUME/CHANGELOG.txt
+@@ -678,3 +678,6 @@ Lume - historico de versoes
+ - Aviso "Nova versao do Lume disponivel" com botao Atualizar (compara LUME/VERSION quando a app volta ao primeiro plano).
+ - Poupanca de dados (Definicoes > Dados, ligada por omissao): em dados moveis o modelo de IA do Lume X nao e descarregado; no Wi-Fi carrega como antes.
+ - mobile.html. sw.js: VERSAO 0.5.108.
++
++0.5.109
++- Partilhar (menu dos tres pontos): cria um link da conversa aberta; quem o abre recebe a conversa.
+diff --git a/LUME/VERSION b/LUME/VERSION
+index e269910..0799517 100644
+--- a/LUME/VERSION
++++ b/LUME/VERSION
+@@ -1 +1 @@
+-0.5.108
++0.5.109
+diff --git a/LUME/partilha.js b/LUME/partilha.js
+new file mode 100644
+index 0000000..223a23d
+--- /dev/null
++++ b/LUME/partilha.js
+@@ -0,0 +1,79 @@
++/* Partilhar conversa: o link leva a conversa dentro dele (#conversa=...), sem servidor.
++   Quem abre o link recebe a conversa como uma conversa nova. Texto simples, comprimido. */
++(function () {
++  "use strict";
++  var MAX = 7000; /* tamanho maximo do codigo no link */
++  function b64(bytes) {
++    var s = ""; for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
++    return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
++  }
++  function deB64(t) {
++    t = t.replace(/-/g, "+").replace(/_/g, "/"); while (t.length % 4) t += "=";
++    var s = atob(t), b = new Uint8Array(s.length);
++    for (var i = 0; i < s.length; i++) b[i] = s.charCodeAt(i);
++    return b;
++  }
++  async function pipe(bytes, F) {
++    var s = new Blob([bytes]).stream().pipeThrough(new F("deflate-raw"));
++    return new Uint8Array(await new Response(s).arrayBuffer());
++  }
++  async function codificar(obj) {
++    var u8 = new TextEncoder().encode(JSON.stringify(obj));
++    if (window.CompressionStream) return "z" + b64(await pipe(u8, CompressionStream));
++    return "r" + b64(u8);
++  }
++  async function descodificar(t) {
++    var b = deB64(t.slice(1));
++    if (t[0] === "z") b = await pipe(b, DecompressionStream);
++    return JSON.parse(new TextDecoder().decode(b));
++  }
++  function toast(m) { try { mostrarToast(m) } catch (e) {} }
++
++  window.lumeLinkConversa = async function () {
++    var c = lerConversas().find(function (x) { return x.id === conversaAtualId });
++    var ms = c ? c.mensagens.filter(function (m) {
++      return (m.tipo === "usuario" || m.tipo === "bot") && m.texto;
++    }).map(function (m) { return { t: m.tipo === "usuario" ? "u" : "b", x: String(m.texto).slice(0, 8000) } }) : [];
++    if (!ms.length) return null;
++    var cod = await codificar({ v: 1, n: c.titulo || "Conversa", m: ms }), cortou = 0;
++    while (cod.length > MAX && ms.length > 1) { ms.shift(); cortou++; cod = await codificar({ v: 1, n: c.titulo || "Conversa", m: ms }) }
++    var base = location.href.split("#")[0].split("?")[0];
++    return { url: base + "#conversa=" + cod, cortou: cortou };
++  };
++
++  window.partilharConversa = async function () {
++    var r = null;
++    try { r = await window.lumeLinkConversa() } catch (e) {}
++    if (!r) { toast("Ainda não há conversa para partilhar"); return }
++    if (r.cortou) toast("Conversa longa: o link leva só as últimas mensagens");
++    var txt = "Conversa no Lume\n" + r.url;
++    if (navigator.share) { try { await navigator.share({ title: "Conversa no Lume", text: txt }) } catch (e) {} return }
++    try { await navigator.clipboard.writeText(txt); toast("Link copiado — cola para partilhar") }
++    catch (e) { try { prompt("Copia o link da conversa:", r.url) } catch (_) {} }
++  };
++
++  async function abrirDoLink() {
++    var m = /^#conversa=([zr][A-Za-z0-9_-]+)$/.exec(location.hash || "");
++    if (!m) return;
++    try {
++      var d = await descodificar(m[1]);
++      if (!d || !Array.isArray(d.m) || !d.m.length) throw 0;
++      var id = "p" + m[1].length + m[1].slice(-8), lista = lerConversas();
++      if (!lista.some(function (x) { return x.id === id })) {
++        lista.unshift({ id: id, titulo: String(d.n || "Conversa partilhada").slice(0, 40), criada: new Date().toISOString(),
++          mensagens: d.m.slice(0, 200).map(function (x) {
++            var tx = String(x.x || "").slice(0, 8000), o = { tipo: x.t === "u" ? "usuario" : "bot", texto: tx, md: x.t !== "u" };
++            if (x.t !== "u" && window.marked && window.DOMPurify) { try { o.html = DOMPurify.sanitize(marked.parse(tx)) } catch (e) {} }
++            return o;
++          }) });
++        escreverConversas(lista);
++      }
++      abrirConversa(id);
++      if (typeof renderizarListaConversas === "function") renderizarListaConversas();
++      toast("Conversa partilhada aberta");
++    } catch (e) { toast("Este link de conversa não é válido") }
++    try { history.replaceState(null, "", location.href.split("#")[0]) } catch (e) {}
++  }
++  window.addEventListener("load", function () { setTimeout(abrirDoLink, 1500) });
++  window.addEventListener("hashchange", abrirDoLink);
++})();
+diff --git a/index.html b/index.html
+index b5c89f0..486f338 100644
+--- a/index.html
++++ b/index.html
+@@ -2137,7 +2137,7 @@ var ITENS=[
+  ["Ensinar correção",IC_LAPIS,ensinar],
+  ["Executar código",SVG_PLAY,executar],
+  ["Repetir resposta",SVG_REPETIR,function(){repetir(A)}],
+- ["Partilhar",SVG_PARTILHAR,function(){partilhar(T)}],
++ ["Partilhar",SVG_PARTILHAR,function(){partilharConversa()}],
+  ["Guardar como PNG",IC_IMG,function(){guardarImagem("png")},temDesenho],
+  ["Guardar como JPEG",IC_IMG,function(){guardarImagem("jpeg")},temDesenho],
+  ["Traduzir",SVG_TRADUZIR,function(){seletorIdioma("Traduzir para","Escolhe o idioma.","",function(l){traduzirPara(l)},["pt","Português","Original"])}],
+@@ -2448,7 +2448,7 @@ window.anexarFicheiro=function(){
+ <script src="LUME/formatador.js"></script><script src="LUME/dialogo.js"></script>
+ <script src="LUME/fisica.js"></script><script src="LUME/vendor/xlang-codigo.js"></script><script src="LUME/codigo.js"></script><script src="LUME/projeto.js"></script><script src="LUME/despachante.js"></script><script src="LUME/pesquisa_palavras.js"></script><script src="LUME/embeddings.js"></script><script src="LUME/pesquisa_flash.js"></script>
+ <script src="LUME/editor/lume-editor.js"></script>
+-<script src="LUME/editor/lume-projeto.js"></script><script src="LUME/ensinar.js"></script>
++<script src="LUME/editor/lume-projeto.js"></script><script src="LUME/ensinar.js"></script><script src="LUME/partilha.js"></script>
+ <!-- Definições carregadas de LUME/definicoes.html -->
+ <script id="lume-defs-loader">
+ (function(){
+diff --git a/mobile.html b/mobile.html
+index 5f8e38b..55d9161 100644
+--- a/mobile.html
++++ b/mobile.html
+@@ -2145,7 +2145,7 @@ var ITENS=[
+  ["Ensinar correção",IC_LAPIS,ensinar],
+  ["Executar código",SVG_PLAY,executar],
+  ["Repetir resposta",SVG_REPETIR,function(){repetir(A)}],
+- ["Partilhar",SVG_PARTILHAR,function(){partilhar(T)}],
++ ["Partilhar",SVG_PARTILHAR,function(){partilharConversa()}],
+  ["Guardar como PNG",IC_IMG,function(){guardarImagem("png")},temDesenho],
+  ["Guardar como JPEG",IC_IMG,function(){guardarImagem("jpeg")},temDesenho],
+  ["Traduzir",SVG_TRADUZIR,function(){seletorIdioma("Traduzir para","Escolhe o idioma.","",function(l){traduzirPara(l)},["pt","Português","Original"])}],
+@@ -2485,7 +2485,7 @@ window.anexarFicheiro=function(){
+ <script src="LUME/formatador.js"></script><script src="LUME/dialogo.js"></script>
+ <script src="LUME/fisica.js"></script><script src="LUME/vendor/xlang-codigo.js"></script><script src="LUME/codigo.js"></script><script src="LUME/projeto.js"></script><script src="LUME/despachante.js"></script><script src="LUME/pesquisa_palavras.js"></script><script src="LUME/embeddings.js"></script><script src="LUME/pesquisa_flash.js"></script>
+ <script src="LUME/editor/lume-editor.js"></script>
+-<script src="LUME/editor/lume-projeto.js"></script><script src="LUME/voltar.js"></script><script src="LUME/versao.js"></script><script src="LUME/ensinar.js"></script>
++<script src="LUME/editor/lume-projeto.js"></script><script src="LUME/voltar.js"></script><script src="LUME/versao.js"></script><script src="LUME/ensinar.js"></script><script src="LUME/partilha.js"></script>
+ <!-- Definições carregadas de LUME/definicoes.html -->
+ <script id="lume-defs-loader">
+ (function(){
+diff --git a/sw.js b/sw.js
+index 2c4ddf8..ee37b32 100644
+--- a/sw.js
++++ b/sw.js
+@@ -11,7 +11,7 @@
+    antigas de uma vez, mudar VERSAO. Os ficheiros do bot sao descobertos sozinhos em LUME/bot/arquivos.json. */
+ "use strict";
+ 
+-var VERSAO = "0.5.108";
++var VERSAO = "0.5.109";
+ var P = "lume-";
+ var C_SHELL = P + "shell-" + VERSAO;
+ var C_DADOS = P + "dados-" + VERSAO;
+@@ -47,6 +47,7 @@ var NUCLEO = [
+   "LUME/projeto.js",
+   "LUME/voltar.js",
+   "LUME/ensinar.js",
++  "LUME/partilha.js",
+   "LUME/vendor/xlang-projeto.js",
+   "LUME/vendor/xlang-editar.js",
+   "LUME/vendor/nlp.min.js",
+-- 
+2.43.0
+
