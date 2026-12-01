@@ -29,11 +29,11 @@
  [].slice.call(chat.children).forEach(conv);
 })();
 
-/* Na app Android: o botao "+" ganha o item "Estudo" (foto com OCR, exercicio do dia, historico offline) */
+/* Na app Android: o botao "+" ganha o item "Estudo" (exercicio do dia, lembrete diario, historico offline) */
 (function(){
  var N=window.LumeNativo;
  if(!N||typeof N.abrirEstudo!=="function"||typeof window.lumeRegistarItem!=="function")return;
- window.lumeRegistarItem({nome:"Estudo",desc:"Foto de exercício, exercício do dia e histórico",cmd:["estudo","ocr","foto","exercicio do dia","historico"],
-  ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h3l1.5-2h7L17 7h3v12H4z"/><circle cx="12" cy="13" r="3.2"/></svg>',
+ window.lumeRegistarItem({nome:"Estudo",desc:"Exercício do dia, lembrete e histórico",cmd:["estudo","exercicio do dia","treino","lembrete","historico"],
+  ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2z"/><path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/></svg>',
   abrir:function(){N.abrirEstudo()}});
 })();
