@@ -723,3 +723,6 @@ Lume - historico de versoes
 
 0.5.123
 - Menu de sondagem numerado (5 opcoes rotativas) depois das respostas; escolher por numero ou nome; outra coisa segue o fluxo normal.
+
+0.5.124
+- Menu do Lume com botoes clicaveis (LUME/opcoes.js, no index e no mobile): a lista numerada vira botoes; ao tocar envia o nome da opcao.

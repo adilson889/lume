@@ -1,0 +1,30 @@
+/* Opcoes clicaveis: transforma a lista numerada do menu do Lume em botoes. Ao tocar, envia o nome da opcao. */
+(function(){
+ var chat=document.getElementById("chat"),inp=document.getElementById("chat-input");
+ if(!chat||!inp)return;
+ var css=document.createElement("style");
+ css.textContent=".opcoes-lume{display:flex;flex-direction:column;gap:8px;margin:10px 0}.opcao-lume{display:flex;gap:10px;align-items:center;text-align:left;border:1px solid var(--border,#444);background:transparent;color:inherit;border-radius:14px;padding:10px 14px;font:inherit;cursor:pointer}.opcao-lume:active{background:var(--bg3,rgba(127,127,127,.2))}.opcao-lume b{font-weight:600}.opcao-lume small{opacity:.7;display:block;font-size:.85em}.opcao-n{flex:none;width:24px;height:24px;border-radius:50%;border:1px solid var(--border,#666);display:flex;align-items:center;justify-content:center;font-size:.85em}.opcoes-lume.usado .opcao-lume{opacity:.5;pointer-events:none}";
+ document.head.appendChild(css);
+ function conv(no){
+  if(!no||no.nodeType!==1)return;
+  var ols=no.matches&&no.matches("ol")?[no]:[].slice.call(no.querySelectorAll?no.querySelectorAll("ol"):[]);
+  ols.forEach(function(ol){
+   if(ol.dataset.opc)return;
+   var msg=ol.closest(".sistema,.msg,.mensagem")||ol.parentElement,t=(msg&&msg.textContent)||"";
+   if(!/coisas que posso fazer|que tal fazermos|algo juntos/i.test(t))return;
+   ol.dataset.opc="1";
+   var box=document.createElement("div");box.className="opcoes-lume";
+   [].slice.call(ol.children).forEach(function(li,i){
+    var st=li.querySelector("strong,b"),nome=(st?st.textContent:li.textContent).trim(),resto=li.textContent.replace(nome,"").replace(/^[\s(]+|[\s)]+$/g,"");
+    var b=document.createElement("button");b.type="button";b.className="opcao-lume";
+    b.innerHTML='<span class="opcao-n">'+(i+1)+'</span><span><b></b><small></small></span>';
+    b.querySelector("b").textContent=nome;b.querySelector("small").textContent=resto;
+    b.onclick=function(){box.classList.add("usado");inp.value=nome;try{inp.dispatchEvent(new Event("input",{bubbles:true}))}catch(e){}if(typeof enviar==="function")enviar()};
+    box.appendChild(b);
+   });
+   ol.replaceWith(box);
+  });
+ }
+ new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(conv);if(m.target&&m.type==="characterData")conv(m.target.parentElement)})}).observe(chat,{childList:true,subtree:true});
+ [].slice.call(chat.children).forEach(conv);
+})();
