@@ -62,7 +62,7 @@ html.sem-anim *,html.sem-anim *::before,html.sem-anim *::after{animation:none!im
 <script id=lume-defs-js>
 (function(){try{
 var K='lume_defs',R=document.documentElement;
-var D={acento:'verde',tam:16,letra:'serif',fundo:'rabiscos',acoes:true,convite:true,anim:true,auto:false,taxa:1,voz:'',enter:false,nome:''};
+var D={acento:'verde',tam:16,letra:'serif',fundo:'rabiscos',acoes:true,convite:true,anim:true,auto:false,taxa:1,voz:'',enter:false,nome:'',avisar:true};
 try{var sv=JSON.parse(localStorage.getItem(K)||'{}');if(sv&&typeof sv==='object')Object.keys(D).forEach(function(k){if(k in sv)D[k]=sv[k]})}catch(e){}
 function salvar(){try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}}
 function $(i){return document.getElementById(i)}
@@ -240,6 +240,7 @@ c=secao('Respostas');
 interruptor(c,'Ícones debaixo das respostas','acoes');
 interruptor(c,'Convite para ensinar o Lume','convite');
 interruptor(c,'Animações','anim');
+if(window.LumeNativo&&window.LumeNativo.notificar)interruptor(c,'Avisar quando o Lume responder','avisar');
 c=secao('Voz');
 interruptor(c,'Ler respostas em voz alta','auto');
 var TX=[[0.8,'Lenta'],[1,'Normal'],[1.25,'Rápida']];

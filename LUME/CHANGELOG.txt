@@ -681,3 +681,6 @@ Lume - historico de versoes
 
 0.5.109
 - Partilhar (menu dos tres pontos): cria um link da conversa aberta; quem o abre recebe a conversa.
+
+0.5.110
+- App Android: notificacao quando o Lume responde com a app em segundo plano (Definicoes > Respostas).
