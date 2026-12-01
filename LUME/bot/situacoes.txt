@@ -6,4 +6,5 @@ nada :: \b(nada|nenhum|nenhuma|ninguem)\b || \bnao (trabalho|estudo|faco|estou a
 descanso :: \b(descans\w*|relax\w*|repous\w*|sossego\w*|folg\w*|ferias|livre|desocupad\w*|deit\w*|dorm\w*|sesta|preguic\w*|de boa|de boas|a toa|ocios\w*)\b
 lazer :: \b(a ver (tv|televisao|serie\w*|filme\w*|video\w*|novela\w*|futebol)|a jogar|a ouvir musica|a passear|a sair|na praia|com (os |as )?(amigos|amigas|a familia|a minha familia)|a conversar|a cozinhar|a comer|de passeio|a treinar|no ginasio)\b
 estudo :: \b(estud\w*|exame\w*|prova\w*|tpc|licao|licoes|faculdade|escola|curso|a ler|a aprender|trabalho de (casa|escola))\b
+problema :: \b(erro|erros|bug|bugs|falha\w*|problema\w*|nao funciona|nao consigo|travou|trava|crash\w*)\b
 trabalho :: \b(trabalh\w*|projeto|projecto|app|aplicativo|site|codigo|programa\w*|servico|reuniao|relatorio|escritorio|emprego|negocio|loja|tarefa\w*|a desenvolver|a criar|a construir)\b

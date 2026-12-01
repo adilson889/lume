@@ -696,3 +696,6 @@ Lume - historico de versoes
 
 0.5.114
 - Menu dos 3 pontinhos das respostas: removidos "Executar codigo" e "Informacoes".
+
+0.5.115
+- Conversa: "Escolhe", "tu escolhes", "decide", "diz tu" passam a entregar a iniciativa ao Lume; nova situacao "problema" (erro/bug) com resposta empatica. Casos de treino 317/317.

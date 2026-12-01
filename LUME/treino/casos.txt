@@ -28,7 +28,7 @@ nao percebeste nada | (desculpa|tens razao)
 kkkk | (ris|bem.disposto)
 haha | (ris|bem.disposto)
 # --- primeira pessoa ---
-estou a fazer um site | estas a fazer um site
+estou a fazer um site | (estas a fazer um site|bom trabalho|trabalho|em que parte)
 perdi o telemovel | perdeste o telemovel
 gosto de musica | gostas de musica
 tenho fome | tens fome
@@ -335,3 +335,6 @@ deriva 2x+1 | begin\{aligned\}
 integra 3x^2+2x | begin\{aligned\}
 deriva x^2 sen x >> como assim? | explicacao passo a passo
 x²-9=0 >> O Lume resolve sozinho >> explica | explicacao passo a passo
+bem e tu? >> sim >> escolhe | (proponho|que tal|escolhi|deixa comigo|decido eu|sugiro)
+estou bem >> tanto faz | (que tal|proponho|sugiro|deixa comigo|decido eu)
+bem, e tu? >> sim >> tu escolhes | (que tal|proponho|sugiro|deixa comigo|decido eu)

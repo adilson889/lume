@@ -143,3 +143,9 @@ reage_geral | Está bem
 segue_geral | Queres contar-me mais?
 segue_geral | Diz-me melhor o que queres fazer e eu ajudo
 segue_geral | Se quiseres, posso sugerir algo para fazermos
+reage_problema | Lamento, isso é frustrante
+reage_problema | Que pena, isso chateia
+reage_problema | Sinto muito, acontece a todos
+segue_problema | Queres mostrar-me o erro ou o código?
+segue_problema | Diz-me o que aparece e vemos juntos.
+segue_problema | Em que parte falha?
