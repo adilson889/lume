@@ -1,0 +1,581 @@
+/* Camada de lingua do Lume: analisa uma frase em portugues (quem faz o que, a quem pertence, quanto),
+   guarda factos e responde a partir deles. JS puro, sem rede, sem localStorage: quem a usa (dialogo.js)
+   guarda o estado. Dados em dados.js. Nao inventa: se nao percebe, devolve "delegar" e o Lume segue o caminho normal. */
+(function(root){
+"use strict";
+var D=root.LumeLinguaDados||(typeof require==="function"?require("./dados.js"):null);
+if(!D)return;
+var PONT=/^[?!.,;]$/;
+function nz(s){return String(s==null?"":s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
+function cap(s){return s?s.charAt(0).toUpperCase()+s.slice(1):s;}
+function add(m,k,v){(m[k]||(m[k]=[])).push(v);}
+function has(o,k){return Object.prototype.hasOwnProperty.call(o,k);}
+
+/* ---------- indices (construidos uma vez) ---------- */
+var I=null;
+function conjReg(l){
+ var f=l.slice(-2),r=l.slice(0,-2),pres,pret,imp;
+ if(f==="ar"){
+  var p1=/c$/.test(r)?r.slice(0,-1)+"quei":/g$/.test(r)?r+"uei":/ç$/.test(r)?r.slice(0,-1)+"cei":r+"ei";
+  pres=["o","as","a","amos","am"].map(function(x){return r+x});
+  pret=[p1,r+"aste",r+"ou",r+"amos",r+"aram"];
+  imp=[r+"ava",r+"avas",r+"ava",r+"ávamos",r+"avam"];
+ }else{
+  pres=[r+"o",r+"es",r+"e",r+(f==="er"?"emos":"imos"),r+"em"];
+  pret=f==="er"?[r+"i",r+"este",r+"eu",r+"emos",r+"eram"]:[r+"i",r+"iste",r+"iu",r+"imos",r+"iram"];
+  imp=[r+"ia",r+"ias",r+"ia",r+"íamos",r+"iam"];
+ }
+ return {pres:pres,pret:pret,imp:imp};
+}
+function plural(w,pl){
+ if(pl)return pl;
+ if(/ão$/.test(w))return w.slice(0,-2)+"ões";
+ if(/[aeiouãõáéíóúâêô]$/.test(w))return w+"s";
+ if(/[rz]$/.test(w))return w+"es";
+ if(/m$/.test(w))return w.slice(0,-1)+"ns";
+ if(/l$/.test(w))return w.slice(0,-1)+"is";
+ if(/s$/.test(w))return w;
+ return w+"s";
+}
+function construir(){
+ var X={forma:{},exato:{},subst:{},porTipo:{},adj:{},fechada:{}};
+ var conj={};
+ Object.keys(D.irregulares).forEach(function(l){conj[l]=D.irregulares[l]});
+ ["ar","er","ir"].forEach(function(c){D.regulares[c].forEach(function(l){
+  var t=conjReg(l),o=D.overrides[l];
+  if(o)Object.keys(o).forEach(function(k){if(k.indexOf(".")>0){var p=k.split(".");t[p[0]][+p[1]]=o[k]}else t[k]=o[k]});
+  conj[l]=t;});});
+ X.conj=conj;
+ Object.keys(conj).forEach(function(l){
+  add(X.forma,nz(l),{l:l,tempo:"inf",idx:-1});
+  ["pres","pret","imp"].forEach(function(tp){conj[l][tp].forEach(function(f,ix){
+   var a={l:l,tempo:tp,idx:ix,forma:f};add(X.forma,nz(f),a);add(X.exato,f.toLowerCase(),a);});});
+ });
+ D.substantivos.forEach(function(s){
+  var tipo=nz(s.m||s.f);X.porTipo[tipo]=s;
+  function reg(w,gen,num){add(X.subst,nz(w),{tipo:tipo,gen:gen,num:num,disp:w,cls:s.c});}
+  var mf=s.m&&s.f&&s.m===s.f;
+  if(s.m){reg(s.m,mf?"mf":"m","s");reg(plural(s.m,s.pl),mf?"mf":"m","p");}
+  if(s.f&&!mf){reg(s.f,"f","s");reg(plural(s.f,s.fpl),"f","p");}
+ });
+ D.adjetivos.forEach(function(a){
+  var tipo=nz(a.m);var base={tipo:tipo,pol:a.pol,cat:a.cat,sens:a.sens};
+  function reg(w,gen,num){add(X.adj,nz(w),{tipo:tipo,gen:gen,num:num,disp:w,pol:a.pol,cat:a.cat,sens:a.sens});}
+  reg(a.m,"m","s");if(!a.inv){reg(plural(a.m),"m","p");var f=a.f||(/o$/.test(a.m)?a.m.slice(0,-1)+"a":a.m);reg(f,"f","s");reg(plural(f),"f","p");}
+ });
+ [D.det,D.dem,D.poss,D.quant,D.pronomes,D.interrog].forEach(function(o){Object.keys(o).forEach(function(k){X.fechada[k]=1})});
+ [D.preps,D.conj,D.neg,D.clitico,D.advTempo].forEach(function(a){a.forEach(function(k){X.fechada[k]=1})});
+ X.fechada.nos=1;
+ return X;
+}
+function idx(){return I||(I=construir());}
+
+/* ---------- tokens ---------- */
+function tokens(frase){
+ var out=[],re=/[A-Za-zÀ-ÿ0-9]+(?:-[A-Za-zÀ-ÿ0-9]+)*|[?!.,;]/g,m;
+ while((m=re.exec(frase))){var w=m[0];
+  if(w.indexOf("-")>0&&!/^\d/.test(w))w.split("-").forEach(function(p){out.push(p)});else out.push(w);}
+ return out.map(function(t,i){return {t:t,n:nz(t),i:i,maiusc:/^[A-ZÀ-Ý]/.test(t)};});
+}
+function ehFechada(n){return !!idx().fechada[n];}
+function ehDetA(ts,j){
+ var x=ts[j+1];if(!x)return false;
+ return !!(D.poss[x.n]||idx().subst[x.n]||x.maiusc||D.quant[x.n]!==undefined);
+}
+
+/* ---------- grupo nominal ---------- */
+function parseNP(ts,i,ctx){
+ ctx=ctx||{};var X=idx();
+ var np={def:false,indef:false,q:null,dono:null,nome:null,tipo:null,gen:null,num:null,cls:null,disp:null},j=i,t,g=0;
+ while(j<ts.length&&g++<5){
+  t=ts[j];
+  if(D.det[t.n]&&(t.n!=="a"||ehDetA(ts,j))){var d=D.det[t.n];np.gen=d[0];np.num=d[1];if(d[2]){np.indef=true;if(t.n==="um"||t.n==="uma")np.q=1;}else np.def=true;j++;continue;}
+  if(D.dem[t.n]){np.dem=t.t.toLowerCase();np.def=true;j++;continue;}
+  if(has(D.poss,t.n)){np.dono=D.poss[t.n];np.possExpl=true;j++;continue;}
+  if(has(D.quant,t.n)){np.q=D.quant[t.n];j++;continue;}
+  if(has(D.numeros,t.n)){np.q=D.numeros[t.n];j++;continue;}
+  if(/^\d+$/.test(t.n)){np.q=+t.n;j++;continue;}
+  break;
+ }
+ t=ts[j];
+ var temMod=np.def||np.indef||np.q!==null||np.dono;
+ if(t&&!PONT.test(t.t)){
+  if(X.subst[t.n]&&!(X.fechada[t.n])){
+   var e=X.subst[t.n][0];np.tipo=e.tipo;np.gen=e.gen==="mf"?(np.gen||"mf"):e.gen;np.num=e.num;np.cls=e.cls;np.disp=e.disp;j++;
+  }else if(t.maiusc&&!X.fechada[t.n]&&!X.forma[t.n]&&!X.adj[t.n]&&!np.tipo){
+   var nome=[t.t];j++;
+   while(j<ts.length&&ts[j].maiusc&&!X.fechada[ts[j].n]){nome.push(ts[j].t);j++;}
+   np.nome=nome.join(" ");np.tipo="pessoa";np.cls="nome";
+  }else if(!X.fechada[t.n]&&!X.adj[t.n]&&(temMod||ctx.aceitaDesconhecido)&&(temMod||!X.forma[t.n])){
+   np.tipo=t.n;np.disp=t.t.toLowerCase();np.cls="coisa";np.desconhecido=true;j++;
+  }
+ }
+ if(!np.tipo&&!np.nome)return null;
+ /* "do Joao", "da Ana": quem possui */
+ if(j<ts.length&&/^(de|do|da|dos|das)$/.test(ts[j].n)&&ts[j+1]){
+  var r=parseNP(ts,j+1,{});
+  if(r&&r.np.nome){np.dono={nome:r.np.nome};np.donoTxt=ts[j].t.toLowerCase()+" "+r.np.nome;j=r.next;}
+ }
+ return {np:np,next:j};
+}
+function parseNPs(ts,i,ctx){
+ var r=parseNP(ts,i,ctx);if(!r)return null;
+ var lista=[r.np],j=r.next;
+ while(j<ts.length&&(ts[j].n==="e"||ts[j].t===",")){
+  var s=parseNP(ts,j+1,ctx);if(!s)break;lista.push(s.np);j=s.next;
+ }
+ return {nps:lista,next:j};
+}
+
+/* ---------- verbo ---------- */
+function acharVerbo(ts,ini,amb){
+ var X=idx();
+ for(var i=ini;i<ts.length;i++){
+  var t=ts[i];if(PONT.test(t.t))continue;
+  var c=X.forma[t.n];if(!c)continue;
+  var ex=X.exato[t.t.toLowerCase()];
+  var acento=t.t.toLowerCase()!==t.n;
+  if(!(ex&&acento)&&X.fechada[t.n]&&!amb)continue;
+  var p=ts[i-1];
+  if(p&&(D.det[p.n]||D.dem[p.n]||has(D.poss,p.n)||has(D.quant,p.n)||/^(de|do|da|dos|das|em|no|na|nos|nas|para|pra|com|por|sem|ao|aos)$/.test(p.n)))continue;
+  var cand=c.filter(function(x){return x.tempo!=="inf"});
+  if(!cand.length)continue;
+  var esc=(ex&&ex[0])||cand[0];
+  if(!ex){
+   var ser=cand.filter(function(x){return x.l==="ser"})[0],ir=cand.filter(function(x){return x.l==="ir"})[0];
+   if(ser&&ir){var nx=ts[i+1];esc=(nx&&/^(a|ao|aos|para|pra|ate)$/.test(nx.n))?ir:ser;}
+  }
+  var neg=false;for(var k=Math.max(ini,i-3);k<i;k++)if(D.neg.indexOf(ts[k].n)>=0)neg=true;
+  var cl=null;
+  if(ts[i+1]&&D.clitico.indexOf(ts[i+1].n)>=0)cl=ts[i+1].n;
+  else if(p&&D.clitico.indexOf(p.n)>=0)cl=p.n;
+  return {i:i,l:esc.l,tempo:esc.tempo,idx:esc.idx,pess:["1s","2s","3s","1p","3p"][esc.idx],forma:t.t.toLowerCase(),neg:neg,refl:cl};
+ }
+ return null;
+}
+function ehInfinitivo(t){var c=idx().forma[t.n];return !!(c&&c.some(function(x){return x.tempo==="inf"}))&&!idx().fechada[t.n];}
+function parseInf(ts,i){
+ var j=i,partes=[];
+ if(ts[j]&&/^(a|de|para|pra)$/.test(ts[j].n))j++;
+ if(!ts[j]||!ehInfinitivo(ts[j]))return null;
+ while(j<ts.length&&!PONT.test(ts[j].t)){partes.push(ts[j].t.toLowerCase());j++;}
+ return {txt:partes.join(" "),next:j};
+}
+function conjugar(l,tempo,idx){var c=idx_conj(l);return c&&c[tempo]?c[tempo][idx]:null;}
+function idx_conj(l){return idx().conj[l];}
+
+/* ---------- analise de uma clausula ---------- */
+function resolverPron(p,estado){
+ var u=(estado&&estado.ultima)||{};
+ if(p==="ele"||p==="eles")return u.m||u.qualquer||null;
+ if(p==="ela"||p==="elas")return u.f||u.qualquer||null;
+ return null;
+}
+function analisarClausula(ts,pergunta,estado){
+ var X=idx(),cl={tipo:"afirmacao",texto:ts.map(function(t){return t.t}).join(" ")};
+ if(!ts.length){cl.tipo="vazio";return cl;}
+ var norm=ts.map(function(t){return t.n}).join(" ");
+ /* expressoes feitas */
+ if(/^lume$/.test(norm)){cl.tipo="social";cl.social="vocativo";return cl;}
+ if(/^e tu$/.test(norm)){cl.tipo="social";cl.social="ecoada";return cl;}
+ if(/^(que|ah que|ainda) (bom|otimo|fixe|giro|bem)$/.test(norm)||norm==="ainda bem"){cl.tipo="social";cl.social="reacao_pos";return cl;}
+ if(/^(que|ah que) (pena|chato|triste|mau|horrivel)$/.test(norm)){cl.tipo="social";cl.social="reacao_neg";return cl;}
+ if(/^tudo (bem|bom|ok)( contigo| com voce| consigo)?$/.test(norm)){cl.tipo="social";cl.social="bot_estado";return cl;}
+ if((/^(ola|oi|boas|bom dia|boa tarde|boa noite|obrigad[oa]|valeu)\b/.test(norm)&&ts.length<=4)||(/^(sim|nao|ok|claro|talvez|pois)$/.test(norm))){cl.delegar="curta";return cl;}
+ if(/^(eu )?(tenho|tinha) (uma|duas|algumas|umas) (pergunta|perguntas|duvida|duvidas)\b/.test(norm)){cl.tipo="social";cl.social="convite";return cl;}
+ var vb=acharVerbo(ts,0,false)||acharVerbo(ts,0,true);
+ if(!vb){cl.delegar="sem_verbo";return cl;}
+ cl.v={l:vb.l,tempo:vb.tempo,pess:vb.pess,idx:vb.idx,forma:vb.forma,sem:D.sem[vb.l]||"acao"};
+ cl.neg=vb.neg;
+ /* antes do verbo: sujeito, adverbios, interrogativos */
+ var pre=ts.slice(0,vb.i),k=0,sujeito=null,pk=null,antes=null;
+ while(k<pre.length){
+  var t=pre[k];
+  if(PONT.test(t.t)||D.neg.indexOf(t.n)>=0||D.clitico.indexOf(t.n)>=0){k++;continue;}
+  if(D.advTempo.indexOf(t.n)>=0){cl.quando=cl.quando||t.n;k++;continue;}
+  if(has(D.interrog,t.n)&&!(t.n==="que"&&pre[k-1]&&pre[k-1].n==="o")){pk=D.interrog[t.n];k++;continue;}
+  if(t.n==="o"&&pre[k+1]&&pre[k+1].n==="que"){pk="o_que";k+=2;continue;}
+  if(has(D.pronomes,t.n)||t.t==="nós"){sujeito={pron:D.pronomes[t.n]?D.pronomes[t.n].p:"nos"};k++;continue;}
+  var r=parseNP(pre,k,{aceitaDesconhecido:true});
+  if(r){if(sujeito&&sujeito.np)antes=sujeito.np;sujeito={np:r.np};k=r.next;continue;}
+  k++;
+ }
+ if(sujeito&&sujeito.np&&/^(quantidade|qual|o_que)$/.test(pk||"")&&(vb.pess==="1s"||vb.pess==="2s")){antes=sujeito.np;sujeito=null;}
+ var posv=ts.slice(vb.i+1);
+ /* objeto antecipado: "Quantos amigos eu tenho?" */
+ if(sujeito&&sujeito.pron&&sujeito.np===undefined&&pre.length){var rr=null;for(var z=0;z<pre.length&&!rr;z++){if(has(D.interrog,pre[z].n))continue;if(PONT.test(pre[z].t)||D.clitico.indexOf(pre[z].n)>=0||D.neg.indexOf(pre[z].n)>=0||has(D.pronomes,pre[z].n))continue;var q0=parseNP(pre,z,{aceitaDesconhecido:true});if(q0){rr=q0.np;}}if(rr)antes=rr;}
+ /* sujeito depois do verbo: "Como se chama o meu irmao?" */
+ if(!sujeito&&D.sem[vb.l]==="nome"&&pk){var rs=parseNP(posv,0,{});if(rs){sujeito={np:rs.np};posv=posv.slice(rs.next);}}
+ /* sujeito implicito pela pessoa do verbo */
+ if(!sujeito){
+  if(vb.pess==="1s")sujeito={pron:"eu"};else if(vb.pess==="2s")sujeito={pron:"tu"};
+  else if(vb.pess==="3s"||vb.pess==="3p"){
+   if(!pergunta&&!pk){cl.delegar="comando";return cl;}
+   cl.delegar=(vb.l==="ser"&&/^(qual|quem|quando|onde)$/.test(pk||""))?"conhecimento":"pergunta_geral";return cl;
+  }else sujeito={pron:"nos"};
+ }
+ if(sujeito.pron==="eu")cl.s="eu";else if(sujeito.pron==="tu")cl.s="lume";
+ else if(sujeito.pron==="nos")cl.s="nos";
+ else if(sujeito.pron){var id=resolverPron(sujeito.pron,estado);if(id)cl.s={id:id};else{cl.irresolvido=sujeito.pron;cl.s=null;}}
+ else cl.s={np:sujeito.np};
+ /* pergunta */
+ if(pergunta||pk)cl.tipo="pergunta";
+ cl.pk=pk||(pergunta?"sim_nao":null);
+ /* adverbios depois do verbo */
+ posv=posv.filter(function(t){if(D.advTempo.indexOf(t.n)>=0){cl.quando=cl.quando||t.n;return false}return !(PONT.test(t.t)||(D.clitico.indexOf(t.n)>=0&&posv[0]===t));});
+ var sem=cl.v.sem,np1,r2;
+ /* perguntas dirigidas ao Lume */
+ if(cl.tipo==="pergunta"&&cl.s==="lume"){
+  if(/^(ser|chamar)$/.test(vb.l)&&(pk==="quem"||pk==="como")){cl.delegar="identidade_bot";return cl;}
+  if(sem==="opiniao"){if(/\bvou\b/.test(norm)){cl.bot="previsao";return cl;}cl.delegar="opiniao";return cl;}
+  if(vb.l==="ter"){r2=parseNPs(posv,0,{aceitaDesconhecido:true});cl.os=r2?r2.nps:(antes?[antes]:[]);cl.bot=(cl.os[0]&&cl.os[0].tipo==="ano")?"idade":"posse";return cl;}
+  if(vb.l==="estar"){cl.bot="estado";return cl;}
+  if(vb.l==="fazer"&&pk==="o_que"){cl.bot="acao";return cl;}
+  if(sem==="gosto"){cl.bot="gosto";return cl;}
+  cl.delegar="pergunta_bot";return cl;
+ }
+ if(cl.tipo==="pergunta"&&sem==="opiniao"){if(/\bvou\b/.test(norm)){cl.bot="previsao";return cl;}cl.delegar="opiniao";return cl;}
+ /* perguntas de conhecimento (nao falam de quem fala) */
+ if(cl.tipo==="pergunta"&&/^(qual|quem|quando|onde)$/.test(pk||"")&&vb.l==="ser"){cl.delegar="conhecimento";return cl;}
+ /* complemento por significado */
+ function nps(aceita){var r=parseNPs(posv,0,{aceitaDesconhecido:aceita});return r?r.nps:null;}
+ function aposPrep(re){var f=posv[0];if(f&&re.test(f.n)){var r=parseNP(posv,1,{aceitaDesconhecido:true});if(r)return {np:r.np,prep:f.t.toLowerCase()};}return null;}
+ if(sem==="posse"){
+  var L=nps(true);
+  if(L&&L[0].tipo==="ano"&&typeof L[0].q==="number"){cl.r="idade";cl.o=L[0].q;return cl;}
+  if(L&&L.length===1&&has(D.comEstados,L[0].tipo)&&cl.tipo!=="pergunta"){cl.r="estado";cl.fisico=L[0].tipo;return cl;}
+  cl.r="tem";cl.os=L||(antes?[antes]:[]);
+  if(!L&&!antes&&cl.tipo!=="pergunta")cl.delegar="sem_objeto";
+ }else if(sem==="identidade"){
+  if(posv[0]&&/^(de|do|da)$/.test(posv[0].n)){
+   var pp=aposPrep(/^(de|do|da)$/);
+   if(pp&&pp.np.nome){cl.r=(posv[0].n==="de"&&cl.s&&cl.s.np===undefined)?"origem":"pertence_a";cl.o={nome:pp.np.nome,prep:pp.prep};return cl;}
+  }
+  if(posv[0]&&posv[0].n==="mais"&&posv[1]&&X.adj[posv[1].n]){
+   var ad=X.adj[posv[1].n][0],q=posv[2]&&posv[2].n==="que"?posv.slice(3):null,ob=null;
+   if(q&&q.length){if(has(D.pronomes,q[0].n))ob={pron:D.pronomes[q[0].n].p};else{var rq=parseNP(q,0,{aceitaDesconhecido:true});if(rq)ob={np:rq.np};}}
+   if(ob){cl.r="comparativo";cl.adj=ad;cl.o=ob;return cl;}
+  }
+  var rn=parseNP(posv,0,{aceitaDesconhecido:false});
+  if(rn){cl.r=rn.np.cls==="profissao"?"profissao":(rn.np.dono?"relacao":"e");cl.o=rn.np;return cl;}
+  if(posv[0]&&X.adj[posv[0].n]){cl.r="atributo";cl.adj=X.adj[posv[0].n][0];return cl;}
+  cl.delegar="sem_complemento";
+ }else if(sem==="estado"){
+  if(posv[0]&&X.adj[posv[0].n]){cl.adj=X.adj[posv[0].n][0];cl.r="estado";if(cl.adj.sens)cl.sens=true;return cl;}
+  if(posv[0]&&posv[0].n==="com"&&posv[1]){cl.r="estado";cl.fisico=posv[1].n;return cl;}
+  var pe=aposPrep(/^(em|no|na)$/);
+  if(pe){cl.r="esta_em";cl.o=pe.np;cl.prep=pe.prep;return cl;}
+  cl.delegar="sem_complemento";
+ }else if(sem==="local"){
+  var pl=aposPrep(/^(em|no|na|nos|nas)$/);
+  if(pl){cl.r="mora_em";cl.o=pl.np;cl.prep=pl.prep;return cl;}
+  cl.delegar="sem_complemento";
+ }else if(sem==="gosto"||sem==="desejo"||sem==="necessidade"){
+  var rel=sem==="gosto"?"gosta_de":sem==="desejo"?"quer":"precisa_de";
+  if(sem==="necessidade"&&posv[0]&&posv[0].n==="de"&&posv[1]&&posv[1].n==="ajuda"){cl.delegar="capacidades";return cl;}
+  var inf=sem==="desejo"?parseInf(posv,0):(posv[0]&&/^(de|a)$/.test(posv[0].n)?parseInf(posv,1):null);
+  if(inf){cl.r=rel;cl.o={inf:inf.txt};return cl;}
+  var po=sem==="desejo"?parseNP(posv,0,{aceitaDesconhecido:true}):aposPrep(/^de$/)&&{np:aposPrep(/^de$/).np};
+  if(po&&sem!=="gosto"){cl.delegar="pedido";return cl;}
+  if(po){cl.r=rel;cl.o=po.np;return cl;}
+  cl.delegar="sem_complemento";
+ }else if(sem==="trabalho"){
+  var pt=aposPrep(/^(em|no|na|nos|nas)$/);
+  if(pt){cl.r="trabalha_em";cl.o=pt.np;cl.prep=pt.prep;return cl;}
+  cl.delegar="sem_complemento";
+ }else if(sem==="nome"){
+  var pn=parseNP(posv,0,{});
+  if(pn&&pn.np.nome){cl.r="chama_se";cl.o={nome:pn.np.nome};return cl;}
+  if(cl.tipo==="pergunta"){cl.r="chama_se";return cl;}
+  cl.delegar="sem_complemento";
+ }else if(sem==="perda"||sem==="ganho"||sem==="compra"){
+  var L2=nps(true);
+  if(L2){cl.r=sem==="perda"?"perdeu":sem==="ganho"?"ganhou":"comprou";cl.os=L2;return cl;}
+  cl.delegar="sem_complemento";
+ }else{
+  cl.delegar="verbo_"+sem;
+ }
+ return cl;
+}
+
+/* ---------- frases e clausulas ---------- */
+function analisar(texto,estado){
+ var ts=tokens(texto),frases=[],cur=[];
+ ts.forEach(function(t){
+  if(/^[?!.;]$/.test(t.t)){frases.push({ts:cur,perg:t.t==="?"});cur=[];}else cur.push(t);
+ });
+ if(cur.length)frases.push({ts:cur,perg:false});
+ var cls=[];
+ frases.forEach(function(f){
+  var a=f.ts;
+  if(a.length&&a[0].n==="lume"){a=a.slice(1);if(a.length&&a[0].t===",")a=a.slice(1);if(!a.length){var c0=analisarClausula(f.ts.slice(0,1),f.perg,estado);cls.push(c0);return;}}
+  /* separa "..., e/mas ..." quando a segunda parte tem verbo ou e "e tu" */
+  var partes=[],ini=0;
+  for(var i=1;i<a.length;i++){
+   if(a[i].n==="e"||a[i].t===","||a[i].n==="mas"){
+    var dir=a.slice(i+1);
+    var soTu=dir.length===1&&dir[0].n==="tu";
+    var ok=dir.length&&(soTu||acharVerbo(dir,0,false));
+    if(ok){partes.push(a.slice(ini,i));ini=soTu?i:i+1;if(soTu)break;}
+   }
+  }
+  partes.push(a.slice(ini));
+  partes.forEach(function(p,ix){
+   if(p.length&&p[0].n==="e"&&p.length>1&&ix>0&&!(p.length===2&&p[1].n==="tu"))p=p.slice(1);
+   var x=analisarClausula(p,f.perg&&ix===partes.length-1,estado);
+   x.herdaDe=ix>0?cls[cls.length-1]:null;
+   cls.push(x);
+  });
+ });
+ return cls;
+}
+
+/* ---------- estado e factos ---------- */
+function novoEstado(){return {seq:0,entidades:{},factos:[],ultima:{},fseq:0};}
+function chaveDono(d){return d===null||d===undefined?"-":(typeof d==="string"?d:"n:"+d.nome);}
+function acharEntidade(E,tipo,dono){
+ var r=null;Object.keys(E.entidades).forEach(function(id){var e=E.entidades[id];if(e.tipo===tipo&&chaveDono(e.dono)===chaveDono(dono))r=id;});
+ return r;
+}
+function acharPorNome(E,nome){var r=null;Object.keys(E.entidades).forEach(function(id){E.entidades[id].nomes.forEach(function(n){if(nz(n)===nz(nome))r=id;});});return r;}
+function entidade(E,np,tocar){
+ var id=np.nome?acharPorNome(E,np.nome):acharEntidade(E,np.tipo,np.dono);
+ if(!id&&np.nome){id="e"+(++E.seq);E.entidades[id]={tipo:"pessoa",cls:"nome",gen:null,dono:np.dono||null,nomes:[np.nome],q:null};}
+ if(!id){id="e"+(++E.seq);E.entidades[id]={tipo:np.tipo,cls:np.cls,gen:np.gen==="mf"?null:np.gen,dono:np.dono,nomes:np.nome?[np.nome]:[],q:null};}
+ var e=E.entidades[id];
+ if(np.gen&&np.gen!=="mf"&&e.gen&&e.gen!==np.gen)e.gen="mf";else if(np.gen&&np.gen!=="mf"&&!e.gen)e.gen=np.gen;
+ if(tocar!==false&&(e.cls==="relacao"||e.cls==="nome"||np.tipo==="pessoa")){
+  var g=e.gen||"m";E.ultima[g==="f"?"f":"m"]=id;E.ultima.qualquer=id;
+ }
+ return id;
+}
+function facto(E,f,agora){
+ f.id="f"+(++E.fseq);f.quando=agora;
+ var dup=-1;E.factos.forEach(function(x,i){if(x.r===f.r&&x.s===f.s&&x.o===f.o&&!x.neg===!f.neg&&f.r!=="estado"&&f.r!=="perdeu")dup=i;});
+ if(dup>=0){f.id=E.factos[dup].id;E.factos[dup]=f;}else E.factos.push(f);
+ return f;
+}
+function subjId(E,cl){
+ if(cl.s==="eu"||cl.s==="lume"||cl.s==="nos")return cl.s;
+ if(cl.s&&cl.s.id)return cl.s.id;
+ if(cl.s&&cl.s.np){var np=cl.s.np;if(np.nome&&!np.dono&&np.tipo==="pessoa")return entidade(E,np);if(np.tipo&&(np.dono||np.def))return entidade(E,np);}
+ return null;
+}
+function registar(E,cl,agora){
+ if(cl.tipo!=="afirmacao"||cl.delegar||cl.irresolvido||!cl.r)return [];
+ var s=subjId(E,cl);if(!s)return [];
+ var novos=[],base={s:s,r:cl.r,neg:!!cl.neg,frase:cl.texto};
+ if(cl.sens)base.sensivel=true;
+ if(cl.r==="tem"){
+  (cl.os||[]).forEach(function(np){
+   if(s==="eu"&&!np.dono)np.dono="eu";
+   var singular=np.num!=="p"&&typeof np.q!=="string"&&!(typeof np.q==="number"&&np.q>1);
+   var id=entidade(E,np,singular&&np.cls==="relacao"),e=E.entidades[id];
+   if(np.q!==null&&np.q!==undefined)e.q=np.q;
+   if(cl.neg)e.q=0;
+   novos.push(facto(E,{s:s,r:"tem",o:id,q:cl.neg?0:(np.q!==undefined?np.q:null),neg:!!cl.neg,frase:cl.texto},agora));
+  });
+ }else if(cl.r==="chama_se"){
+  if(cl.o&&cl.o.nome){
+   if(cl.s&&cl.s!=="eu"&&s!=="eu"&&E.entidades[s]){var ns=E.entidades[s].nomes;if(ns.indexOf(cl.o.nome)<0)ns.push(cl.o.nome);E.ultima.qualquer=s;}
+   novos.push(facto(E,{s:s,r:"chama_se",o:cl.o.nome,frase:cl.texto},agora));
+  }
+ }else if(cl.r==="idade"){novos.push(facto(E,{s:s,r:"idade",o:cl.o,frase:cl.texto},agora));
+ }else if(cl.r==="profissao"){novos.push(facto(E,{s:s,r:"profissao",o:cl.o.tipo,frase:cl.texto},agora));
+ }else if(cl.r==="relacao"){
+  var sid=(typeof s==="string"&&E.entidades[s])?s:null;
+  if(sid){ /* "ela e minha amiga", "A Ana e minha vizinha": a entidade passa a ter este papel */
+   var ex=E.entidades[sid];ex.tipo=cl.o.tipo;ex.dono=cl.o.dono;ex.cls=cl.o.cls;if(cl.o.gen&&cl.o.gen!=="mf")ex.gen=cl.o.gen;
+   if(cl.s&&cl.s.np&&cl.s.np.nome&&ex.nomes.indexOf(cl.s.np.nome)<0)ex.nomes.push(cl.s.np.nome);
+   E.ultima[ex.gen==="f"?"f":"m"]=sid;E.ultima.qualquer=sid;
+   novos.push(facto(E,{s:sid,r:"relacao",o:cl.o.tipo,frase:cl.texto},agora));
+  }else{var ide=entidade(E,cl.o);novos.push(facto(E,{s:s,r:"relacao",o:ide,frase:cl.texto},agora));}
+ }else if(cl.r==="comparativo"){
+  var o2=cl.o.pron==="eu"?"eu":cl.o.pron==="tu"?"lume":cl.o.np?entidade(E,cl.o.np):null;
+  if(o2)novos.push(facto(E,{s:s,r:"mais_"+cl.adj.tipo+"_que",o:o2,frase:cl.texto},agora));
+ }else if(cl.r==="estado"){
+  var ob=cl.adj?cl.adj.tipo:cl.fisico;
+  var f=facto(E,{s:s,r:"estado",o:ob,frase:cl.texto,exp:(agora||Date.now())+86400000},agora);if(cl.sens)f.sensivel=true;novos.push(f);
+ }else if(cl.r==="atributo"){novos.push(facto(E,{s:s,r:"atributo",o:cl.adj.tipo,frase:cl.texto},agora));
+ }else if(cl.r==="mora_em"||cl.r==="esta_em"){
+  var nm=cl.o&&(cl.o.nome||cl.o.disp||cl.o.tipo);
+  novos.push(facto(E,{s:s,r:cl.r,o:nm,prep:cl.prep,frase:cl.texto,exp:cl.r==="esta_em"?(agora||Date.now())+86400000:undefined},agora));
+ }else if(cl.r==="gosta_de"||cl.r==="quer"||cl.r==="precisa_de"){
+  var obj=cl.o.inf||cl.o.nome||cl.o.disp||cl.o.tipo;
+  novos.push(facto(E,{s:s,r:cl.r,o:obj,frase:cl.texto},agora));
+ }else if(cl.r==="perdeu"||cl.r==="ganhou"||cl.r==="comprou"){
+  (cl.os||[]).forEach(function(np){var id=entidade(E,np,false);novos.push(facto(E,{s:s,r:cl.r,o:id,frase:cl.texto},agora));});
+ }else if(cl.r==="trabalha_em"){
+  novos.push(facto(E,{s:s,r:"trabalha_em",o:cl.o.nome||cl.o.disp||cl.o.tipo,prep:cl.prep,frase:cl.texto},agora));
+ }else if(cl.r==="pertence_a"){
+  novos.push(facto(E,{s:s,r:"pertence_a",o:cl.o.nome,frase:cl.texto},agora));
+ }
+ return novos;
+}
+
+/* ---------- escrever respostas ---------- */
+function artDef(g,p){return g?(p?"as":"a"):(p?"os":"o");}
+function artInd(g,p){return g?(p?"umas":"uma"):(p?"uns":"um");}
+function possTu(g,p){return g?(p?"tuas":"tua"):(p?"teus":"teu");}
+function numTxt(n,g){if(n===1)return g?"uma":"um";if(n===2)return g?"duas":"dois";return String(n);}
+function formaNome(tipo,g,pl,disp){
+ var s=idx().porTipo[tipo];
+ if(!s)return disp?(pl&&!/s$/.test(disp)?disp+"s":disp):tipo;
+ if(g&&s.f)return pl?plural(s.f,s.fpl):s.f;
+ if(!g&&s.m)return pl?plural(s.m,s.pl):s.m;
+ var w=s.m||s.f;return pl?plural(w,s.pl):w;
+}
+function renderNP(np){
+ if(np.nome&&(np.tipo==="pessoa"||!np.tipo))return np.nome;
+ var g=np.gen==="f"?1:0,pl=np.num==="p"||(typeof np.q==="number"&&np.q>1)||(typeof np.q==="string");
+ var nome=formaNome(np.tipo,g,pl,np.disp),p=[];
+ if(np.cls==="profissao")return nome;
+ if(np.dem)p.push(np.dem);
+ else if((np.dono==="eu"||np.dono==="lume")&&(np.possExpl||np.def)){
+  if(np.def||np.q===null||np.q===undefined)p.push(artDef(g,pl),np.dono==="eu"?possTu(g,pl):"meu".replace("meu",g?(pl?"minhas":"minha"):(pl?"meus":"meu")));
+  else p.push(qTxt(np.q,g));
+ }else if(np.q!==null&&np.q!==undefined&&np.q!==0){
+  p.push(qTxt(np.q,g));
+ }else if(np.indef)p.push(artInd(g,pl));
+ else if(np.def)p.push(artDef(g,pl));
+ p.push(nome);
+ if(np.donoTxt)p.push(np.donoTxt);
+ return p.join(" ");
+}
+function qTxt(q,g){if(typeof q==="number")return numTxt(q,g);return D.qtxt[q]?D.qtxt[q][g]:String(q);}
+function escolher(chave,E){var a=D.resp[chave]||[""];E.ctr=(E.ctr||0)+1;return a[(E.ctr-1)%a.length];}
+function preencher(t,c){return t.replace(/\{(\w+)\}/g,function(m,k){return c[k]!==undefined?c[k]:""});}
+function dizer(E,chave,c){return preencher(escolher(chave,E),c||{});}
+function verbo2(cl,tu){ /* conjuga o verbo da frase para "tu" no mesmo tempo */
+ var f=conjugar(cl.v.l,cl.v.tempo,1);return f||cl.v.forma;
+}
+function quandoTxt(cl){return cl.quando&&/^(hoje|ontem|agora|amanha)$/.test(cl.quando)?" "+cl.quando:"";}
+
+function npDeEntidade(E,id){var e=E.entidades[id];return {tipo:e.tipo,gen:e.gen,num:"s",def:true,dono:e.dono,cls:e.cls};}
+function descrever(E,cl){
+ /* respostas a partir do significado; null = deixar para o resto do Lume */
+ if(cl.delegar)return null;
+ if(cl.irresolvido)return dizer(E,"irresolvido",{ele:cl.irresolvido});
+ if(cl.tipo==="social"){
+  if(cl.social==="vocativo")return dizer(E,"vocativo");
+  if(cl.social==="convite")return dizer(E,"convite");
+  if(cl.social==="reacao_pos")return dizer(E,"reacao_pos");
+  if(cl.social==="reacao_neg")return dizer(E,"reacao_neg");
+  if(cl.social==="bot_estado")return dizer(E,"bot_estado");
+  if(cl.social==="ecoada"){
+   var h=cl.herdaDe;
+   if(h&&h.r==="tem"&&h.os&&h.os.length&&!h.neg)return dizer(E,"ecoada_posse",{np:renderNP(h.os[0]).replace(/^(um|uma|uns|umas|muitos|muitas|dois|duas|vários|várias|alguns|algumas|\d+) /,"")});
+   return null;
+  }
+ }
+ if(cl.delegar)return null;
+ if(cl.bot==="posse"){var o=(cl.os&&cl.os[0])||null;return dizer(E,"bot_posse",{np:o?renderNP(o).replace(/^(um|uma|uns|umas|muitos|muitas|dois|duas) /,""):"isso"});}
+ if(cl.bot==="estado")return dizer(E,"bot_estado");
+ if(cl.bot==="idade")return dizer(E,"bot_idade");
+ if(cl.bot==="acao")return dizer(E,"bot_acao");
+ if(cl.bot==="gosto")return dizer(E,"bot_gosto");
+ if(cl.bot==="previsao")return dizer(E,"previsao");
+ /* perguntas sobre o que a pessoa ja disse */
+ if(cl.tipo==="pergunta"){
+  if(cl.pk==="quantidade"&&cl.r==="tem"&&cl.os&&cl.os[0]){
+   var np=cl.os[0],id=acharEntidade(E,np.tipo,"eu");
+   var fs=E.factos.filter(function(f){return f.r==="tem"&&f.s==="eu"&&f.o===id});
+   var txt=renderNP({tipo:np.tipo,gen:np.gen,num:"p",cls:np.cls,disp:np.disp,q:null,indef:false,def:false});
+   if(fs.length){
+    var f0=fs[fs.length-1],e=E.entidades[id];
+    if(f0.neg||e.q===0)return dizer(E,"pergunta_quantidade_zero",{np:txt});
+    if(e.q!==null&&e.q!==undefined)return dizer(E,"pergunta_quantidade_sim",{np:renderNP({tipo:np.tipo,gen:e.gen,num:"p",cls:np.cls,q:e.q,disp:np.disp})});
+    return dizer(E,"pergunta_quantidade_sim",{np:txt});
+   }
+   return dizer(E,"pergunta_quantidade_nao",{np:txt});
+  }
+  if(cl.r==="chama_se"&&cl.s&&cl.s.np){
+   var sn=cl.s.np,ide=acharEntidade(E,sn.tipo,sn.dono),dn=renderNP({tipo:sn.tipo,gen:sn.gen,num:"s",def:true,dono:sn.dono,cls:sn.cls,disp:sn.disp});
+   if(!ide)return dizer(E,"pergunta_nome_sement",{tipo:sn.disp||sn.tipo});
+   var nomes=E.entidades[ide].nomes;
+   if(nomes.length)return dizer(E,"pergunta_nome_sim",{Np:cap(dn),nome:nomes.join(" e ")});
+   return dizer(E,"pergunta_nome_nao",{np:dn});
+  }
+  return null;
+ }
+ /* afirmacoes */
+ var q=quandoTxt(cl);
+ if(cl.r==="tem"&&cl.os&&cl.os.length){
+  var lista=cl.os.map(function(n){return renderNP(n)}).join(" e ");
+  if(cl.neg)return dizer(E,"posse_neg",{np:cl.os.map(function(n){return renderNP({tipo:n.tipo,gen:n.gen,num:"p",cls:n.cls,disp:n.disp})}).join(" e ")});
+  var n0=cl.os[0],plur=n0.num==="p"||cl.os.length>1||(typeof n0.q==="number"&&n0.q>1)||typeof n0.q==="string";
+  if(n0.cls==="relacao")return dizer(E,plur?"posse_relacao_plur":"posse_relacao_sing",{np:lista});
+  return dizer(E,"posse_coisa",{np:lista});
+ }
+ if(cl.r==="idade")return dizer(E,"idade",{n:cl.o});
+ if(cl.r==="profissao")return dizer(E,"profissao",{np:renderNP(cl.o)});
+ if(cl.r==="chama_se"&&cl.s&&(cl.s.np||cl.s.id)&&cl.o){
+  var s2=cl.s.np||npDeEntidade(E,cl.s.id);return dizer(E,"nome_outro",{Np:cap(renderNP({tipo:s2.tipo,gen:s2.gen,num:"s",def:true,dono:s2.dono,cls:s2.cls,disp:s2.disp})),nome:cl.o.nome});
+ }
+ if(cl.r==="chama_se")return null;
+ if(cl.r==="esta_em"&&cl.o&&cl.s==="eu")return dizer(E,"esta_em",{prep:cl.prep,local:cl.o.nome||cl.o.disp||cl.o.tipo});
+ if(cl.r==="trabalha_em"&&cl.o){var loc=cl.o.nome||cl.o.disp||cl.o.tipo;if(cl.s==="eu")return dizer(E,"trabalho_eu",{prep:cl.prep,local:loc});if(cl.s&&(cl.s.np||cl.s.id))return dizer(E,"trabalho_outro",{Np:cap(renderNP(cl.s.np||npDeEntidade(E,cl.s.id))),prep:cl.prep,local:loc});}
+ if(cl.r==="mora_em"&&cl.o)return dizer(E,"local",{prep:cl.prep,nome:cl.o.nome||cl.o.disp||cl.o.tipo});
+ if(cl.r==="gosta_de"){var ob=cl.o.inf||cl.o.disp||cl.o.nome||cl.o.tipo;return dizer(E,cl.neg?"gosto_neg":"gosto",{obj:ob});}
+ if(cl.r==="quer")return dizer(E,"desejo",{obj:cl.o.inf||renderNP(cl.o)});
+ if(cl.r==="precisa_de")return dizer(E,"necessidade",{obj:cl.o.inf||renderNP(cl.o)});
+ if(cl.r==="estado"){
+  if(cl.fisico){var d=D.comEstados[cl.fisico];return dizer(E,"estado_fisico",{x:cl.fisico,dica:d||"Queres falar sobre isso?"});}
+  var propria=cl.s==="eu";
+  if(!propria){
+   if(cl.adj.sens&&cl.s&&(cl.s.np||cl.s.id)){
+    var npS=cl.s.np||{tipo:E.entidades[cl.s.id].tipo,gen:E.entidades[cl.s.id].gen,num:"s",def:true,dono:E.entidades[cl.s.id].dono,cls:E.entidades[cl.s.id].cls};
+    return dizer(E,"saude_outro",{np:renderNP(npS),verbo:cl.v.forma,adj:cl.adj.disp});
+   }
+   var npO=cl.s&&(cl.s.np||(cl.s.id&&npDeEntidade(E,cl.s.id)));
+   if(npO&&cl.adj)return dizer(E,cl.adj.pol==="neg"?"estado_outro_neg":cl.adj.pol==="pos"?"estado_outro_pos":"estado_outro_neu",{Np:cap(renderNP(npO)),verbo:cl.v.forma,adj:cl.adj.disp,quando:q});
+   return null;
+  }
+  var chave=cl.adj.cat==="fisico"?"estado_adj_fisico":cl.adj.pol==="neg"?"estado_neg":cl.adj.pol==="pos"?"estado_pos":"estado_neu";
+  var vf=cl.v.l==="ficar"&&cl.v.tempo==="pret"?conjugar("ficar","pret",1):(conjugar(cl.v.l,cl.v.tempo,1)||cl.v.forma);
+  return dizer(E,chave,{verbo:cap(vf),adj:cl.adj.disp,quando:q});
+ }
+ if(cl.r==="perdeu"||cl.r==="ganhou"){
+  var vv=conjugar(cl.v.l,cl.v.tempo,1)||cl.v.forma;
+  return dizer(E,cl.r==="perdeu"?"perda":"ganho",{verbo:cap(vv),np:cl.os.map(function(n){return renderNP(n)}).join(" e "),quando:q});
+ }
+ if(cl.r==="pertence_a"){
+  var sn2=cl.s&&cl.s.np;if(sn2)return dizer(E,"pertence",{np:cap(renderNP(sn2)),dono:cl.o.prep+" "+cl.o.nome});
+ }
+ if(cl.r==="relacao"){
+  var el=cl.s&&cl.s.id?E.entidades[cl.s.id]:null;
+  if(cl.s&&cl.s.np&&cl.s.np.nome){var gA=cl.o.gen;var art=gA==="f"?"A ":gA==="m"?"O ":"";
+   return dizer(E,"ident_relacao_nomeada",{sujeito:art+cl.s.np.nome,np:renderNP({tipo:cl.o.tipo,gen:cl.o.gen,num:"s",def:true,dono:cl.o.dono,cls:cl.o.cls,disp:cl.o.disp})});}
+  var ele=cl.s&&cl.s.id?(el&&el.gen==="f"?"Ela":"Ele"):"Isso";
+  var npR=renderNP({tipo:cl.o.tipo,gen:cl.o.gen,num:"s",def:true,dono:cl.o.dono,cls:cl.o.cls,disp:cl.o.disp});
+  var nm=el&&el.nomes.length?" "+el.nomes[0]:"";
+  return dizer(E,nm?"ident_relacao_nome":"ident_relacao",{ele:ele,np:npR,nome:nm});
+ }
+ if(cl.r==="comparativo"){
+  var a=cl.s&&cl.s.id?E.entidades[cl.s.id]:null,aTxt=a?renderNP({tipo:a.tipo,gen:a.gen,num:"s",def:true,dono:a.dono,cls:a.cls}):"isso";
+  var bTxt=cl.o.pron==="eu"?"tu":cl.o.pron==="tu"?"eu":renderNP(cl.o.np);
+  return dizer(E,"comparativo",{a:aTxt,adj:cl.adj.disp,b:bTxt});
+ }
+ return null;
+}
+
+/* ---------- API ---------- */
+function processar(texto,estado,opcoes){
+ var E=estado||novoEstado(),agora=(opcoes&&opcoes.agora)||Date.now();
+ var cls=analisar(texto,E),respostas=[],novos=[],delegar=null;
+ /* esquecer o que expirou */
+ E.factos=E.factos.filter(function(f){return !f.exp||f.exp>agora});
+ cls.forEach(function(cl){
+  var f=registar(E,cl,agora);novos=novos.concat(f);
+  var r=descrever(E,cl);
+  if(r)respostas.push(r);else if(cl.delegar&&!delegar)delegar=cl.delegar;
+ });
+ return {resposta:respostas.length?respostas.join(" "):null,delegar:respostas.length?null:(delegar||"sem_resposta"),clausulas:cls,factos:novos,estado:E};
+}
+function resumo(E){
+ return E.factos.filter(function(f){return !f.sensivel}).map(function(f){return f.frase});
+}
+var API={processar:processar,analisar:analisar,novoEstado:novoEstado,resumo:resumo,conjugar:conjugar,nz:nz,versao:"0.1"};
+root.LumeLingua=API;
+if(typeof module!=="undefined"&&module.exports)module.exports=API;
+})(typeof window!=="undefined"?window:globalThis);
