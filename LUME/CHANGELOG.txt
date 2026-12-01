@@ -738,3 +738,6 @@ Lume - historico de versoes
 
 0.5.128
 - Corrigido: o botao App Android nao recebia toques (faltava pointer-events:auto).
+
+0.5.129
+- index.html: o botao + abre uma folha (como a dos modelos) com Imagem, Ficheiro e Ensinar; puxar para cima expande e mostra mais itens (App Android); puxar para baixo fecha. Proximas funcionalidades entram aqui.
