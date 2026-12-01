@@ -690,3 +690,6 @@ Lume - historico de versoes
 
 0.5.112
 - Anexar: ate 5 ficheiros de uma vez (imagens ou texto), em fila com scroll, cada um com o seu X.
+
+0.5.113
+- Ficheiros enviados: grelha que se ajusta a largura do ecra, fora do balao; so o texto fica no balao.
