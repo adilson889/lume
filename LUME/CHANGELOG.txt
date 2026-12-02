@@ -768,3 +768,6 @@ Lume - historico de versoes
 
 0.5.137
 - Botao "+": a folha Adicionar abre ja com todos os itens (Imagem, Ficheiro, Estudo, Projetos, Jogos, ...) visiveis, sem puxar para cima. Deslizar para baixo fecha-a.
+
+0.5.138
+- Biblioteca (index e mobile): item no botao +; aba Galeria (desenhos, imagens, graficos, tabelas, formulas em cards; abrir grande com Copiar e Partilhar) e aba Historico (pedidos por data, pesquisa, Abrir conversa e Reenviar). Na app usa window.LumeNativo.abrirBiblioteca se existir (Activity propria, modo #biblioteca).

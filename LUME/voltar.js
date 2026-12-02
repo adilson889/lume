@@ -10,6 +10,8 @@ function el(i){return document.getElementById(i)}
 function aberta(i){var e=el(i);return!!(e&&e.classList.contains("aberta"))}
 
 var camadas=[
+ /* Biblioteca (item aberto e depois a propria Biblioteca) */
+ function(){return!!(window.lumeBibliotecaFechar&&window.lumeBibliotecaFechar())},
  /* editor de projetos e resultado de um ficheiro .xl */
  function(){var P=window.lumeProjeto;return!!(P&&P.voltar&&P.voltar())},
  /* editor de um so ficheiro (cores, codigo, sites) */

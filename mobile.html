@@ -46,6 +46,9 @@ try{Object.defineProperty(navigator,"share",{value:function(d){N.partilhar(Strin
 try{Object.defineProperty(navigator,"clipboard",{value:{writeText:function(t){N.copiar(String(t));return Promise.resolve()}},configurable:true})}catch(e){}
 /* Entrada de fora: "Partilhar para o Lume" (texto) e atalhos do icone (nova conversa / modo voz) */
 window.lumeNativoEntrada=function(d){d=d||{};
+ try{if(d.texto&&d.texto.charAt(0)==="\u0001"){var c0=d.texto.slice(1);
+  if(c0.indexOf("lume:conversa:")===0){if(window.abrirConversa)abrirConversa(c0.slice(14));return}
+  if(c0.indexOf("lume:enviar:")===0){var i0=document.getElementById("chat-input");if(i0){i0.value=c0.slice(12);if(window.ajustarAltura)ajustarAltura();if(window.enviar)enviar()}return}}}catch(e){}
  try{if(d.acao==="nova"&&window.novaConversa)novaConversa()}catch(e){}
  try{if(d.texto){var i=document.getElementById("chat-input");if(i){i.value=(i.value?i.value+"\n":"")+d.texto;if(window.ajustarAltura)ajustarAltura();i.focus()}}}catch(e){}
  try{if(d.acao==="voz"&&window.abrirModoVoz)abrirModoVoz()}catch(e){}};
@@ -2557,7 +2560,7 @@ window.anexarFicheiro=function(){
  requestAnimationFrame(function(){requestAnimationFrame(function(){g.classList.add("aberta");f.classList.add("aberta")})});
 };
 })()</script>
-<script src="LUME/formatador.js"></script><script src="LUME/dialogo.js"></script><script src="LUME/lingua/dados.js"></script><script src="LUME/lingua/lingua.js"></script><script src="LUME/opcoes.js"></script>
+<script src="LUME/formatador.js"></script><script src="LUME/dialogo.js"></script><script src="LUME/lingua/dados.js"></script><script src="LUME/lingua/lingua.js"></script><script src="LUME/opcoes.js"></script><script src="LUME/biblioteca.js"></script>
 <script src="LUME/fisica.js"></script><script src="LUME/vendor/xlang-codigo.js"></script><script src="LUME/codigo.js"></script><script src="LUME/projeto.js"></script><script src="LUME/despachante.js"></script><script src="LUME/pesquisa_palavras.js"></script><script src="LUME/embeddings.js"></script><script src="LUME/pesquisa_flash.js"></script>
 <script src="LUME/editor/lume-editor.js"></script>
 <script src="LUME/editor/lume-projeto.js"></script><script src="LUME/voltar.js"></script><script src="LUME/versao.js"></script><script src="LUME/ensinar.js"></script><script src="LUME/partilha.js"></script><script src="LUME/leitor.js"></script><script src="LUME/avisos.js"></script>
