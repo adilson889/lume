@@ -1067,13 +1067,6 @@ function prepararIntencao(arq){
   try{
    if(!window.LumeNLP){await new Promise(function(ok,no){const s=document.createElement("script");s.src="LUME/vendor/nlp.min.js";s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
    const ex=[];
-   String(arq["conhecimento_programacao.txt"]||"").split(/\n\s*\n/).forEach(function(b){
-    b=b.trim();const i=b.indexOf(":");if(i<2)return;
-    const tit=b.slice(0,i),nome=tit.split("(")[0].trim();if(!nome)return;
-    ex.push([nome,nome],[nome,"o que é "+nome],[nome,"como funciona "+nome],[nome,"explica "+nome]);
-    ((tit.match(/\(([^)]*)\)/)||[0,""])[1]).split(",").map(function(x){return x.trim()}).filter(Boolean).forEach(function(x){ex.push([nome,x],[nome,"o que é "+x])});
-    b.slice(i+1).split(/[.;]/).map(function(x){return x.trim()}).filter(function(x){return x.length>15}).slice(0,4).forEach(function(x){ex.push([nome,x])});
-   });
    String(arq["intencoes.txt"]).split("\n").forEach(function(l){
     if(!l.trim()||l.trim().startsWith("--"))return;
     const k=l.indexOf("|");if(k<1)return;

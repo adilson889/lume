@@ -1,7 +1,7 @@
 -- Exemplos para o Lume perceber a intencao da mensagem.
 -- Formato: intencao | frase de exemplo   (uma por linha)
--- Os temas da base (conhecimento_programacao.txt) entram sozinhos; aqui ficam as intencoes extra.
--- Intencoes: conversa, fora_do_tema, programacao_outra. Podes juntar mais exemplos a qualquer uma.
+-- Aqui ficam as intencoes.
+-- Intencoes: conversa, fora_do_tema. Podes juntar mais exemplos a qualquer uma.
 
 conversa | tudo bem
 conversa | tudo bem?
@@ -88,45 +88,3 @@ fora_do_tema | onde fica a cidade de luanda
 fora_do_tema | como chegar ao aeroporto
 fora_do_tema | mensagem de aniversário
 fora_do_tema | frase de motivação
-programacao_outra | o que é rust
-programacao_outra | o que é go
-programacao_outra | o que é golang
-programacao_outra | o que é php
-programacao_outra | o que é c++
-programacao_outra | o que é c#
-programacao_outra | o que é typescript
-programacao_outra | o que é react
-programacao_outra | o que é react native
-programacao_outra | o que é flutter
-programacao_outra | o que é node
-programacao_outra | o que é docker
-programacao_outra | o que é linux
-programacao_outra | o que é android studio
-programacao_outra | o que é um framework
-programacao_outra | o que é uma biblioteca
-programacao_outra | o que é um servidor
-programacao_outra | o que é um ponteiro
-programacao_outra | o que é um compilador
-programacao_outra | o que é um banco de dados
-programacao_outra | o que é git e github
-programacao_outra | o que é uma api rest
-programacao_outra | como instalar o node
-programacao_outra | como usar o npm
-programacao_outra | como programar
-programacao_outra | como aprender a programar
-programacao_outra | como criar um site
-programacao_outra | como criar um app
-programacao_outra | como corrigir um erro no código
-programacao_outra | erro ao compilar
-programacao_outra | o que significa este erro
-programacao_outra | explica este código
-programacao_outra | qual a melhor linguagem de programação
-programacao_outra | como funciona um servidor web
-programacao_outra | o que é a internet
-programacao_outra | o que é um algoritmo de ordenação
-programacao_outra | como usar o terminal
-programacao_outra | diferença entre java e javascript
-programacao_outra | o que é programação orientada a objetos
-programacao_outra | o que é inteligência artificial
-programacao_outra | o que é machine learning
-programacao_outra | como fazer um bot

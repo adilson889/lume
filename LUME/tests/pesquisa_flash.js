@@ -6,7 +6,7 @@ var P = require("../pesquisa_palavras.js");
 var raiz = path.join(__dirname, "..");
 var L = { responde: 10, sugere: 6 };
 var blocos = [];
-["bot/conhecimento_programacao.txt", "bot/conhecimento_calculo.txt", "bot/aprendido.txt"].forEach(function (f) {
+["bot/conhecimento_calculo.txt", "bot/aprendido.txt"].forEach(function (f) {
   fs.readFileSync(path.join(raiz, f), "utf8").split(/\n\s*\n/).forEach(function (t) { t = t.trim(); if (t.length > 30) blocos.push(t); });
 });
 var ix = P.indexar(blocos), D = JSON.parse(fs.readFileSync(path.join(__dirname, "perguntas_pesquisa.json"), "utf8"));

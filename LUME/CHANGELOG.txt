@@ -774,3 +774,6 @@ Lume - historico de versoes
 
 0.5.139
 - Biblioteca: seta de voltar em icone (como nas outras telas), botao Baixar no lugar de Copiar (guarda em Downloads na app). Removidos os itens nativos Estudo, Projetos e Jogos do botao +.
+
+0.5.140
+- Foco do Lume: Matematica, Fisica, graficos e tabelas. Removida a base de conhecimento de programacao e as intencoes de programacao; as sugestoes do Lume passam a ser so de estudar, calcular, graficos, tabelas e fisica. O gerador de codigo fica como estava.
