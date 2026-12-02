@@ -765,3 +765,6 @@ Lume - historico de versoes
 
 0.5.136
 - Na app Android o botao "+" ganha o item "Jogos" (tela nativa com as abas Prontos e Criados; primeiro jogo pronto: Damas). So aparece quando a app tem a ponte abrirJogos.
+
+0.5.137
+- Botao "+": a folha Adicionar abre ja com todos os itens (Imagem, Ficheiro, Estudo, Projetos, Jogos, ...) visiveis, sem puxar para cima. Deslizar para baixo fecha-a.
