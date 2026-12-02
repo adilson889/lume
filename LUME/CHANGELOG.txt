@@ -786,3 +786,6 @@ Lume - historico de versoes
 
 0.5.143
 - Integrais definidos: propriedade da simetria (f(x)+f(a+b-x) constante) resolvida de forma exata, com 2I = k(b-a), em vez de aproximacao numerica.
+
+0.5.144
+- Passos como codigo: cada linha tem um so "=" (A = B = C passa a A = B e A = C); a = 1, b = 0, c = -1 passa a uma linha por coeficiente; o resultado com duas raizes fica uma por linha.

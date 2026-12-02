@@ -851,7 +851,37 @@ function afirmacaoErrada(q){
  return null;
 }
 var _SEG={d:["deriva x^3*e^x","deriva sen(x)*cos(x)","deriva ln(x^2+1)","deriva (2x+1)^5","deriva x^2*sen(x)"],i:["integra x*e^x","integra x*cos(x)","integra 3x^2+cos(x)","integra 2x*e^(x^2)","integra ln(x)"],e:["x^3-6x^2+11x-6=0","x^4-5x^2+4=0","2x^2-5x+3=0","x^3-1=0","x^2-7x+12=0"]};
+/* Cada passo numa linha, com um so "=": separa "A = B = C" em "A = B" e "A = C" (so dentro de blocos aligned e na linha do resultado) */
+function umaPorLinha(t){
+ function cortar(l){
+  var ps=[],d=0,ini=0,i=0;
+  while(i<l.length){
+   if(l.substr(i,5)==="\\left"){d++;i+=5;continue}
+   if(l.substr(i,6)==="\\right"){d--;i+=6;continue}
+   var c=l.charAt(i);
+   if(c==="{")d++;else if(c==="}")d--;
+   else if(c==="="&&d===0){ps.push(l.slice(ini,i));ini=i+1}
+   i++;
+  }
+  ps.push(l.slice(ini));return ps;
+ }
+ function linha(l){
+  var pre=/^\s*&/.test(l)?"&":"",b=l.replace(/^\s*&/,""),ps=cortar(b);
+  if(/,\\ /.test(b)&&ps.length>2)return b.split(/,\\ /).map(function(z){return pre+z.trim()}).join("\\\\");
+  if(ps.length<=2||!ps[0].trim())return l;
+  var lhs=ps[0].trim(),out=[];
+  for(var k=1;k<ps.length;k++)out.push(pre+lhs+" = "+ps[k].trim());
+  return out.join("\\\\");
+ }
+ t=String(t).replace(/\\begin\{aligned\}([\s\S]*?)\\end\{aligned\}/g,function(m,corpo){
+  return "\\begin{aligned}"+corpo.split("\\\\").map(linha).join("\\\\")+"\\end{aligned}";
+ });
+ t=t.replace(/\*\*Resultado:\*\*\s*\$([^$]+=[^$]*)\$\s+e\s+\$([^$]+=[^$]*)\$/g,function(m,a,b){return "**Resultado:**\n\n$"+a+"$\n\n$"+b+"$"});
+ return t;
+}
+window.lumeUmaPorLinha=umaPorLinha;
 async function tentar(q){
+ if(typeof window.lumeOnReply==="function"&&!window.lumeOnReply.__u){var _o=window.lumeOnReply;window.lumeOnReply=function(x){try{if(x&&x.text)x.text=umaPorLinha(x.text)}catch(e){}return _o.apply(this,arguments)};window.lumeOnReply.__u=1}
  var FL0=false;try{FL0=nivelModelo()==="flash"}catch(_){}
  try{
   var sg=window._lumeSeg;window._lumeSeg=null;
