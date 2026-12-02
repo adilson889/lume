@@ -1,0 +1,37 @@
+FOCO DO LUME
+
+Porque existe
+O Lume nasceu para provar que o bot.ql é uma boa linguagem para criar bots com regras.
+O Lume é a prova: um bot de regras, feito em bot.ql, que faz bem uma coisa.
+
+O que o Lume é
+Um resolvedor de exercícios de Matemática e Física, com gráficos e tabelas,
+em português, com a resolução passo a passo no estilo de quem estuda a sério.
+Pensado para os desafios que circulam nas redes sociais.
+
+O que o Lume não é
+Não compete com os modelos de IA. Não sabe tudo e não tenta saber.
+Fora da sua área, diz que não é o assunto dele.
+Não tem conhecimento de programação nem conversa geral.
+(O gerador de código e os desenhos ficam como estão, mas não são o foco.)
+
+Como responde
+1. A resposta é a resolução e mais nada: cada passo numa linha, com um só "=",
+   como se escreve código. Primeiro o argumento, por baixo os passos.
+2. Resultado final claro e fácil de guardar como imagem (Biblioteca > Baixar).
+3. O que é explicação, texto, testes de verificação e rascunho vai para o
+   painel de pensamento, não para a resposta.
+4. Resposta errada é falha grave: tudo o que o Lume resolve é verificado
+   (substituição, soma e produto, derivação, prova real) e testado em
+   LUME/treino/casos.txt antes de cada versão.
+
+Regras para não nos desviarmos
+- Só entra o que resolve ou explica Matemática ou Física.
+- Sem ecrãs ou funções novas sem ligação a este foco.
+- Cada capacidade nova traz os seus casos de teste.
+
+Prioridades
+1. Matemática do secundário em falta: limites, inequações, sistemas,
+   somatórios, raízes complexas, trigonometria, logaritmos.
+2. Desafios das redes sociais (integrais por simetria, somas telescópicas, etc.).
+3. Física: cinemática, forças, energia, circuitos, hidrostática.
