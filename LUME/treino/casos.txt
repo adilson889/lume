@@ -267,7 +267,7 @@ Uma pedra de 2 kg cai de uma altura de 20 m. Calcule a energia cinética ao cheg
 Um bloco de 5 kg é puxado com 20 N e o coeficiente de atrito é 0,2. Qual a aceleração? >> sozinho | resultado:\*\* a = 2\{,\}04
 Quanto calor é preciso para aquecer 2 kg de água de 20 °C a 80 °C? >> sozinho | resultado:\*\* q = 502320
 Resolve: Um fio de 10 ohm é percorrido por 2 A. Qual a tensão? | resultado:\*\* u = 20
-Um corpo de 2 kg tem aceleração de 3 m/s². Calcule a força resultante. >> sozinho | teste 2.*prova real
+Um corpo de 2 kg tem aceleração de 3 m/s². Calcule a força resultante. >> sozinho | Resultado.*6
 Comprei 2 kg de arroz e 3 kg de feijão, quanto pesa tudo? | BOT
 gere o grafico da funcao y = x^2 - 4x + 3 | plotParabola\(1, -4, 3\)
 quero ver a curva de f(x)=x^2-9 | plotParabola\(1, 0, -9\)

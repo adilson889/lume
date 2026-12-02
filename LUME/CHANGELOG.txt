@@ -780,3 +780,6 @@ Lume - historico de versoes
 
 0.5.141
 - Resolucoes diretas: o texto de conversa ("Esta bem, resolvo eu...", "Para outra equacao...") sai da resposta e fica no painel de pensamento; a resposta fica so com a resolucao. Biblioteca: Baixar guarda o cartao limpo como imagem PNG (app: LumeNativo.guardarImagem; desenhos em SVG).
+
+0.5.142
+- Testes de verificacao tambem na Fisica saem da resposta e ficam no painel de pensamento. Painel melhorado: os testes aparecem como rascunho com formulas desenhadas (KaTeX), em cartoes com barra lateral, tanto no painel ao vivo como na folha "Pensamentos" (index e mobile).

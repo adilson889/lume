@@ -573,7 +573,8 @@ function revisaoX(p){
 function solucao(p){
  var t=testes(p),c=corpo(p),x="";
  try{if(window.lumeModeloAtual&&window.lumeModeloAtual()==="x")x="\n\n"+revisaoX(p)}catch(e){}
- return {texto:(t?t.antes+c+"\n\n"+t.depois:c)+x,etapas:t?t.etapas:[]};
+ if(t&&window.lumeParaPainel)t=window.lumeParaPainel(t);
+ return {texto:c+x,etapas:t?t.etapas:[]};
 }
 
 /* ===== sondagem e passo a passo ===== */
@@ -632,7 +633,7 @@ function responder(T,txt,ctx){
   if(got.erroUn)return {texto:"A unidade não parece certa: $"+symTex(f,K)+"$ mede-se em $"+(Q[chave(K)].u?"\\mathrm{"+Q[chave(K)].u+"}":"1")+"$. Tenta outra vez."};
   if(Math.abs(got.v-al.v)<=Math.max(0.01*Math.abs(al.v),1e-9)){
    var tt=testes(p);ctx.fim();
-   return {texto:"**Exatamente!** $"+linhaRes(st)+"$.\n\n**Resultado:** $"+linhaRes(st)+"$"+(tt?"\n\n"+tt.depois:""),rac:"Passo final: o valor certo.",etapas:tt?tt.etapas:null};
+   return {texto:"**Exatamente!** $"+linhaRes(st)+"$.\n\n**Resultado:** $"+linhaRes(st)+"$"+"",rac:"Passo final: o valor certo.",etapas:tt?(window.lumeParaPainel?window.lumeParaPainel(tt).etapas:tt.etapas):null};
   }
   if(T.erros<1){
    T.erros++;

@@ -813,7 +813,7 @@ input,textarea,[contenteditable="true"],
 #folha-pens .fp-linha{display:flex;align-items:flex-start;gap:14px;padding:10px 0;color:var(--muted);font-size:16px;line-height:1.4}
 #folha-pens .fp-linha svg{width:22px;height:22px;flex:none;margin-top:1px}
 #folha-pens .fp-linha span{flex:1;min-width:0}
-#folha-pens .fp-t{flex:none!important;font-size:13px;opacity:.6;margin-top:2px}
+#folha-pens .fp-linha.fp-rasc{margin:2px 0 2px 36px;padding:8px 12px;border-left:2px solid var(--r);background:var(--bg3);border-radius:0 10px 10px 0;color:var(--text);font-size:15px}#folha-pens .fp-linha.fp-rasc svg{display:none}#folha-pens .fp-t{flex:none!important;font-size:13px;opacity:.6;margin-top:2px}
 </style>
 <style id="lume-pedir-nome-css">
 .pedir-nome{display:flex;gap:8px;margin:10px 0 2px;max-width:340px}
@@ -1629,11 +1629,18 @@ function tipoEtapaEspera(t){const s=String(t||"").toLowerCase();if(/pesquis|web|
 const FILA_ETAPAS=[],_filaEsperas=[],_DUR_ETAPAS={};let _filaOcupada=false,_durAtual=0;
 (function(){const s=document.createElement("style");s.id="lume-atividade-css";s.textContent=".espera-etapas{min-width:min(260px,80vw)}.espera-etapas .espera-conteudo{flex:1}.espera-tempo{margin-left:auto;padding-left:14px;font-size:12px;opacity:.6;font-variant-numeric:tabular-nums}.msg-acoes{flex-wrap:wrap}.msg-acoes:has(.msg-atividade){width:calc(100% + 8px)}.msg-atividade{flex:1;min-width:0;border:0;background:transparent;color:var(--muted);font:inherit;font-size:13px;text-align:right;padding:8px 6px 8px 0;cursor:pointer}.msg-atividade-lista{flex:0 0 100%;box-sizing:border-box;padding:2px 8px 6px 8px;font-size:13px;color:var(--muted)}.msg-atividade-lista[hidden]{display:none}.msg-atividade-linha{display:flex;justify-content:space-between;gap:12px;padding:2px 0}";document.head.appendChild(s)})();
 function fmtDur(s){return (Number(s)||0).toFixed(1).replace(".",",")+" s"}
+function escreverEtapa(el,texto){
+ texto=String(texto||"");el.dataset.raw=texto;
+ if(texto.indexOf("$")<0||typeof window.lumeMath!=="function"){el.textContent=texto.replace(/\$/g,"");return false}
+ const esc=function(x){return x.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")};
+ el.innerHTML=texto.split(/\$([^$]+)\$/).map(function(p,i){return i%2?'<span class="lume-math" data-tex="'+esc(p)+'"></span>':esc(p)}).join("");
+ try{window.lumeMath(el)}catch(e){}return true;
+}
 function criarLinhaEtapa(texto,ativa,dur){
  const linha=document.createElement("div");linha.className="espera-topo"+(ativa?" espera-atual":" espera-feita");
  const ic=document.createElement("span");ic.className="espera-icone";ic.innerHTML=iconeEtapaEspera(tipoEtapaEspera(texto));
  const conteudo=document.createElement("span");conteudo.className="espera-conteudo";
- const titulo=document.createElement("span");titulo.className="espera-titulo";titulo.textContent=texto;
+ const titulo=document.createElement("span");titulo.className="espera-titulo";escreverEtapa(titulo,texto);
  conteudo.appendChild(titulo);
  if(ativa){const pontos=document.createElement("span");pontos.className="espera-pontos";pontos.innerHTML="<i></i><i></i><i></i>";conteudo.appendChild(pontos)}
  else{const t=document.createElement("span");t.className="espera-tempo";t.textContent=fmtDur(dur);conteudo.appendChild(t);linha.dataset.dur=String(Number(dur)||0)}
@@ -1786,7 +1793,7 @@ function esconderDigitando(){
  const ls=Array.from(e.querySelectorAll(".espera-etapas .espera-topo"));
  let tot=0;ls.forEach(l=>{tot+=Number(l.dataset.dur)||0});
  const resumo=e.querySelector(".espera-resumo");if(resumo)definirResumo(resumo,ls.length,tot);
- window.atividadeParaMsg=ls.map(l=>({t:l.querySelector(".espera-titulo").textContent,d:Math.round((Number(l.dataset.dur)||0)*10)/10}));
+ window.atividadeParaMsg=ls.map(l=>({t:l.querySelector(".espera-titulo").dataset.raw||l.querySelector(".espera-titulo").textContent,d:Math.round((Number(l.dataset.dur)||0)*10)/10}));
  e.remove();
 }
 function fecharPensamentos(){const f=document.getElementById("folha-pens"),g=document.getElementById("folha-pens-fundo");if(f)f.classList.remove("aberta");if(g)g.classList.remove("aberta");setTimeout(function(){if(f)f.remove();if(g)g.remove()},300)}
@@ -1795,7 +1802,7 @@ function abrirPensamentos(atv){
  const g=document.createElement("div");g.id="folha-pens-fundo";g.addEventListener("click",fecharPensamentos);
  const f=document.createElement("div");f.id="folha-pens";f.setAttribute("role","dialog");f.setAttribute("aria-label","Pensamentos");
  f.innerHTML='<div class="fp-pega"></div><div class="fp-titulo">Pensamentos</div>';
- atv.forEach(function(x){const l=document.createElement("div");l.className="fp-linha";l.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+iconeEtapaEspera(tipoEtapaEspera(x.t))+'</svg>';const s=document.createElement("span");s.textContent=String(x.t||"");const d=document.createElement("span");d.className="fp-t";d.textContent=fmtDur(x.d);l.appendChild(s);l.appendChild(d);f.appendChild(l)});
+ atv.forEach(function(x){const l=document.createElement("div");l.className="fp-linha";l.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+iconeEtapaEspera(tipoEtapaEspera(x.t))+'</svg>';const s=document.createElement("span");const rm=escreverEtapa(s,x.t);if(rm)l.classList.add("fp-rasc");const d=document.createElement("span");d.className="fp-t";d.textContent=fmtDur(x.d);l.appendChild(s);l.appendChild(d);f.appendChild(l)});
  document.body.appendChild(g);document.body.appendChild(f);
  requestAnimationFrame(function(){requestAnimationFrame(function(){g.classList.add("aberta");f.classList.add("aberta")})});
 }

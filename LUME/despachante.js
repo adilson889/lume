@@ -445,7 +445,7 @@ function plano(s){
  s=s.replace(/\^\{?(\d)\}?/g,function(_,n){return SPu.charAt(+n)}).replace(/_\{?(\d)\}?/g,function(_,n){return SBu.charAt(+n)}).replace(/[{}]/g,"").replace(/\s+/g," ").trim();
  return s}
 function paraPainel(t){
- var log=[];String(t.depois||"").split(/\n\n+/).forEach(function(p){p=plano(p);if(p&&p!=="Sobre os testes")log.push(p)});
+ var log=[];String(t.depois||"").split(/\n\n+/).forEach(function(p){p=String(p).replace(/\*\*/g,"").replace(/\$\$/g,"$").replace(/\s+/g," ").trim();if(p&&p!=="Sobre os testes")log.push(p)});
  var et=(t.etapas||[]).slice(),fim=et.pop(),conc=et.pop();
  t.etapas=[et[0]].concat(log).concat([conc,fim]);
  return t}
@@ -488,6 +488,7 @@ function TT2(a,b){
  var mk=function(i,x){return "**Teste "+i+": "+x.t+"**\n\n"+x.c+(x.ok?" $\\checkmark$":" (falhou)")};
  return paraPainel({ok:ok,etapas:et,antes:antes,depois:"**Sobre os testes**\n\n"+mk(1,a)+"\n\n"+mk(2,b)+"\n\n"+fim});
 }
+window.lumeParaPainel=paraPainel;
 var T_ETAPA_TESTE=8000;
 function comTestes(fm,corpo){
  var t=fm&&fm.tt;
