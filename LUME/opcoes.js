@@ -46,3 +46,13 @@
   ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-8l-2-2H5a2 2 0 0 0-2 2z"/></svg>',
   abrir:function(){N.abrirProjetos()}});
 })();
+
+/* Na app Android: o botao "+" ganha o item "Jogos" (jogos prontos e jogos criados com o Lume) */
+(function(){
+ var N=window.LumeNativo;
+ if(!N||typeof N.abrirJogos!=="function"||typeof window.lumeRegistarItem!=="function")return;
+ window.lumeRegistarItem({nome:"Jogos",desc:"Jogos prontos e jogos criados com o Lume",cmd:["jogos","jogar","damas","jogo"],
+  ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10a5 5 0 0 1 5 6v2a3 3 0 0 1-3 3l-2-3H7l-2 3a3 3 0 0 1-3-3v-2a5 5 0 0 1 5-6z"/><path d="M7 9.5v4M5 11.5h4"/><path d="M16 10h.01M18.5 12.5h.01"/></svg>',
+  abrir:function(){N.abrirJogos()}});
+})();
+

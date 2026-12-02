@@ -762,3 +762,6 @@ Lume - historico de versoes
 - Ligada no despachante: antes do eco so para posse, nome, pertenca, relacao e comparacao; depois do eco para terceiros, perdas, ganhos e trabalho. Pedidos, contas e conhecimento passam sempre ao resto do Lume.
 - As Definicoes mostram os factos e deixam esquece-los; «o que sabes de mim?» tambem os lista.
 - Treino: 350 casos (18 novos) e 82 casos proprios da camada de lingua (node LUME/tests/lingua.js).
+
+0.5.136
+- Na app Android o botao "+" ganha o item "Jogos" (tela nativa com as abas Prontos e Criados; primeiro jogo pronto: Damas). So aparece quando a app tem a ponte abrirJogos.
