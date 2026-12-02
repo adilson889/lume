@@ -41,7 +41,7 @@ Como se faz um bolo? | resp=nenhuma
 Quanto custa um telemóvel? | resp=nenhuma
 Lume, cria uma loja | delegar=comando; resp=nenhuma
 Faz uma tabela de horários | delegar=comando; resp=nenhuma
-Resolve 2x + 3 = 7 | delegar=comando; resp=nenhuma
+Resolve 2x + 3 = 7 | delegar=enunciado; resp=nenhuma
 Quanto é 2 mais 2? | resp=nenhuma
 Quanto é 15 por cento de 200? | resp=nenhuma
 Quero um site para a minha cantina | delegar=pedido; resp=nenhuma
@@ -79,6 +79,21 @@ paulo | resp~O teu irmão chama-se Paulo
 --- conversa 4: outra coisa em vez do nome
 tenho um irmão | resp~Como se chama
 obrigado | resp=nenhuma
+--- terceiros e enunciados (nao e a pessoa a falar de si; nao se responde como se fosse)
+O meu pai tem um carro | r=tem; resp=nenhuma
+A minha irmã tem dois filhos | r=tem; resp=nenhuma
+O João perdeu o telemóvel | r=perdeu; resp=nenhuma
+A Ana gosta de música | r=gosta_de; resp=nenhuma
+O meu irmão mora em Luanda | r=mora_em; resp=nenhuma
+O meu pai é professor | r=profissao; resp=nenhuma
+O Paulo tem 20 anos | r=idade; resp=nenhuma
+Temos dois carros | r=tem; resp=nenhuma
+O João tem 3 maçãs e a Maria tem o dobro. Quantas maçãs têm os dois? | delegar=enunciado; resp=nenhuma
+Tenho 3 maçãs e a Maria tem o dobro. Quantas temos? | delegar=enunciado; resp=nenhuma
+A soma de dois números é 20 e a diferença é 6. Quais são os números? | delegar=enunciado; resp=nenhuma
+Um número mais o seu triplo é 48. Qual é o número? | delegar=enunciado; resp=nenhuma
+Tenho dois irmãos | r=tem; resp~dois irmãos
+Tenho 2 gatos | r=tem; resp~2 gatos
 --- conversa 1: irmao e amigos
 Tenho um irmão | r=tem; resp~Tens um irmão
 Ele é mais velho que eu | r=comparativo; resp~mais velho do que tu

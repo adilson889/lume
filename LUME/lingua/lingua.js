@@ -375,7 +375,7 @@ function registar(E,cl,agora){
  if(cl.sens)base.sensivel=true;
  if(cl.r==="tem"){
   (cl.os||[]).forEach(function(np){
-   if(s==="eu"&&!np.dono)np.dono="eu";
+   if(!np.dono)np.dono=s;
    var singular=np.num!=="p"&&typeof np.q!=="string"&&!(typeof np.q==="number"&&np.q>1);
    var id=entidade(E,np,singular&&np.cls==="relacao"),e=E.entidades[id];
    if(np.q!==null&&np.q!==undefined)e.q=np.q;
@@ -508,6 +508,8 @@ function descrever(E,cl){
  }
  /* afirmacoes: so se a frase foi percebida ate ao fim */
  if(cl.resto>0)return null;
+ /* "O meu pai tem um carro", "Temos dois carros": nao e a pessoa a falar de si, por isso nao se responde como se fosse */
+ if(cl.s!=="eu"&&/^(tem|idade|profissao|mora_em|gosta_de|quer|precisa_de|perdeu|ganhou)$/.test(cl.r||""))return null;
  var q=quandoTxt(cl);
  if(cl.r==="tem"&&cl.os&&cl.os.length){
   var lista=cl.os.map(function(n){return renderNP(n)}).join(" e ");
@@ -591,6 +593,16 @@ function nomeDeResposta(texto){
  if(acharVerbo(tokens(t),0,false))return null;
  return ws.map(cap).join(" ");
 }
+var MAT_PALAVRAS=/\b(dobro|triplo|quadruplo|metade|soma|diferenca|produto|quociente|percentagem|por cento|equacao|juros|razao|proporcao|fracao|raiz|potencia)\b|%/;
+/* um enunciado de Matematica (numeros + pergunta de quantidade, ou palavras de calculo) nao e conversa: o Lume resolve-o por outro lado */
+function pareceEnunciado(texto){
+ var n=nz(texto);
+ var numero=/\d/.test(n)||/\b(dois|duas|tres|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|vinte|cem|mil)\b/.test(n);
+ if(numero&&/\b(quantos|quantas|quanto|qual|quais)\b/.test(n))return true;
+ if(MAT_PALAVRAS.test(n))return true;
+ if(/\b(calcula|calcule|determina|determine|resolve|resolva|prova que|mostra que|demonstra)\b/.test(n))return true;
+ return /\d\s*[-+*\/x×÷^=]\s*\d/.test(n);
+}
 function processar(texto,estado,opcoes){
  var E=estado||novoEstado(),agora=(opcoes&&opcoes.agora)||Date.now();
  E.turnos=(E.turnos||0)+1;
@@ -606,6 +618,7 @@ function processar(texto,estado,opcoes){
    return {resposta:dizer(E,"nome_fixado",{Np:cap(renderNP(npDeEntidade(E,esp.id))),nome:nm}),delegar:null,clausulas:[cl0],factos:[ft],estado:E};
   }
  }
+ if(pareceEnunciado(texto)){var ce={tipo:"delegar",delegar:"enunciado",texto:String(texto).trim()};return {resposta:null,delegar:"enunciado",clausulas:[ce],factos:[],estado:E};}
  var cls=analisar(texto,E),respostas=[],novos=[],delegar=null;
  /* esquecer o que expirou */
  E.factos=E.factos.filter(function(f){return !f.exp||f.exp>agora});
