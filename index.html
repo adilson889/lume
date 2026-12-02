@@ -822,7 +822,7 @@ button,a,[role=button],select,summary{touch-action:manipulation}
 #folha-pens{position:fixed;left:0;right:0;bottom:0;z-index:2501;height:82vh;overflow:auto;box-sizing:border-box;padding:10px 20px calc(18px + env(safe-area-inset-bottom));background:var(--bg2);color:var(--text);border-radius:28px 28px 0 0;transform:translateY(105%);transition:transform .26s cubic-bezier(.2,.8,.2,1)}
 #folha-pens.aberta{transform:none}
 #folha-pens .fp-pega{width:44px;height:4px;border-radius:2px;background:var(--border);margin:0 auto 18px}
-#folha-pens .fp-titulo{font-size:20px;font-weight:700;text-align:center;margin-bottom:16px}
+#folha-pens .fp-titulo{position:sticky;top:-10px;z-index:2;background:var(--bg2);padding:12px 0;margin-top:-12px;font-size:20px;font-weight:700;text-align:center;margin-bottom:16px}
 #folha-pens .fp-linha{display:flex;align-items:flex-start;gap:14px;padding:10px 0;color:var(--muted);font-size:16px;line-height:1.4}
 #folha-pens .fp-linha svg{width:22px;height:22px;flex:none;margin-top:1px}
 #folha-pens .fp-linha span{flex:1;min-width:0}
