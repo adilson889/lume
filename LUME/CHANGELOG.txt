@@ -783,3 +783,6 @@ Lume - historico de versoes
 
 0.5.142
 - Testes de verificacao tambem na Fisica saem da resposta e ficam no painel de pensamento. Painel melhorado: os testes aparecem como rascunho com formulas desenhadas (KaTeX), em cartoes com barra lateral, tanto no painel ao vivo como na folha "Pensamentos" (index e mobile).
+
+0.5.143
+- Integrais definidos: propriedade da simetria (f(x)+f(a+b-x) constante) resolvida de forma exata, com 2I = k(b-a), em vez de aproximacao numerica.

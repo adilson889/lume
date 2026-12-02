@@ -373,3 +373,4 @@ perdi o meu telemóvel | perdeste o teu telemovel
 o meu pai trabalha na cantina | o teu pai trabalha na cantina
 ela é minha amiga | quem e .ela
 tenho um carro >> o que sabes de mim | tenho um carro
+Calcule o integral de 2 a 8 de sqrt(10-x)/(sqrt(x)+sqrt(10-x)) dx | Resultado.*3

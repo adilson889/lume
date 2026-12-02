@@ -1972,6 +1972,13 @@ var LD=(function(){
   if(!F&&!lim)return null;
   var r={orig:e,F:F,passos:F?st:[],x:x};
   if(lim){
+   /* propriedade da simetria: f(x) + f(a+b-x) constante => I = k(b-a)/2 */
+   try{
+    var sa=lim[0],sb=lim[1],gg=substV(e,x,A([N(sa+sb),neg(V(x))])),kk=null,oks=true,en={};
+    for(var si=1;si<10&&oks;si++){var xv=sa+(sb-sa)*si/10;en[x]=xv;var f1=ev(e,en);var f2=ev(gg,en),sm=f1+f2;
+     if(!isFinite(sm)){oks=false;break}if(kk===null)kk=sm;else if(Math.abs(sm-kk)>1e-9*(1+Math.abs(kk)))oks=false}
+    if(oks&&kk!==null&&Math.abs(kk)>1e-12)r.sim={g:S(gg),k:kk,raw:gg};
+   }catch(_s){}
    var a=lim[0],b=lim[1],env={};
    if(F){env[x]=b;var vb=ev(F,env);env[x]=a;var va=ev(F,env);
     var ap=simpson(e,x,a,b);
@@ -2092,6 +2099,14 @@ function comandoIntegral(q,FL){
   if(r.passos.length){var vi2={},ls2=[];r.passos.forEach(function(p){var k=p.r+p.x;if(vi2[k])return;vi2[k]=1;ls2.push("- **"+p.r+":** "+p.x)});window._lumeExpl="**Explicação passo a passo**\n\nO integral resolve-se por métodos, aplicados por ordem. Métodos usados:\n\n"+ls2.join("\n")+"\n\nNo fim confirma-se a primitiva derivando-a: tem de dar a função inicial."}
   var blk=function(ls){return "$$\\begin{aligned}&"+ls.join("\\\\")+"\\end{aligned}$$\n\n"};
   if(!lim){if(li){var l2=li.L.slice();l2[l2.length-1]+=" + C";o+=blk(l2)}o+="**Resultado:** $\\int "+T(r.orig)+dx+" = "+T(r.F)+" + C$";return o}
+  if(r.aprox&&r.sim){
+   var kv=r.sim.k,iv=kv*(lim[1]-lim[0])/2,ig="\\int_{"+L[0]+"}^{"+L[1]+"}",kf=fmt(kv),ivf=fmt(iv);
+   if(kf!==null&&ivf!==null){
+    var ls4=["I = "+ig+" "+T(r.orig)+dx,"I = "+ig+" "+T(r.sim.raw)+dx,
+     "2I = "+ig+" \\left["+T(r.orig)+" + "+T(r.sim.raw)+"\\right]"+dx,"2I = "+ig+" "+kf+dx,"2I = "+kf+"\\,("+L[1]+" - "+L[0]+")","I = "+ivf];
+    window._lumeExpl="**Propriedade usada**\n\nPara $\\int_a^b f(x)\\,dx$, a substituição $x \\to a+b-x$ dá o mesmo integral. Somando os dois, se $f(x)+f(a+b-x)$ for constante $k$, então $2I = k(b-a)$.";
+    return o+"**Propriedade:** $\\displaystyle\\int_a^b f(x)\\,dx = \\int_a^b f(a+b-x)\\,dx$ (substituição $x \\to a+b-x$)\n\n"+blk(ls4)+"**Resultado:** $I = "+ivf+"$"}
+  }
   if(r.aprox){var ap=fmt(r.val);o+="Não encontrei uma primitiva elementar, por isso calculei por aproximação numérica (Simpson).\n\n**Resultado:** $\\approx "+String(Math.round(r.val*1e6)/1e6).replace(".","{,}")+"$";return o}
   var vv=fmt(r.val);
   if(li){var l3=li.L.slice(),Fx=T(r.F),pb=T(LD.subV(r.F,X,{k:"n",v:lim[1]})),pa=T(LD.subV(r.F,X,{k:"n",v:lim[0]}));
