@@ -477,7 +477,7 @@ function tSolucaoDe(e){
  if(!t)return corpo;
  return corpoComTestes(t,corpo);
 }
-function tSolucao(T,pref){var o=tSolucaoDe(T.q);_tutor=null;return {texto:(pref?pref+"\n\n":"")+o,rac:"Resolvi sozinho, com os mesmos passos e sem perguntas.",etapas:_etapasTestes,g:tGraf(T.q)}}
+function tSolucao(T,pref){var o=tSolucaoDe(T.q);_tutor=null;return {texto:o,rac:(pref?pref+" ":"")+"Resolvi sozinho, com os mesmos passos e sem perguntas.",etapas:_etapasTestes,g:tGraf(T.q)}}
 /* testes genericos (2 caminhos) para os pedidos novos: a={d,t,c,ok}, b={d,t,c,ok}; c leva matematica em md(mx(..)) */
 function eqn(a,b){return Math.abs(a-b)<=1e-6*(Math.abs(b)+1)}
 function TT2(a,b){
@@ -608,7 +608,7 @@ function tutorResponder(txt){
   else if(naoSei||T.erros>=1)pref="A fórmula é $\\Delta = b^2 - 4ac$.";
   else{T.erros++;return {texto:"Não é bem essa. Pensa: o Δ usa o **b** ao quadrado e subtrai quatro vezes o **a** e o **c**. Tenta outra vez ou diz «não sei».",rac:"A fórmula do Δ não estava certa; dei uma pista."}}
   var sub="Substituindo:\n\n$$\\Delta = "+lW(b)+"^2 - 4 \\times "+lW(a)+" \\times "+lW(c)+"$$\n\n$$\\Delta = "+lF(b*b)+" - "+lW(4*a*c)+" = "+lF(D)+"$$";
-  if(D<0){var r={texto:pref+"\n\n"+sub+"\n\nComo o $\\Delta$ é **negativo**, não existe raiz quadrada real de $\\Delta$: a equação **não tem solução real**.\n\n**Resultado:** sem solução real\n\nPara outra equação, é só escrevê-la.",rac:"Δ negativo: sem solução real; terminei a resolução.",g:tGraf(T.q)};_tutor=null;return r}
+  if(D<0){var r={texto:pref+"\n\n"+sub+"\n\nComo o $\\Delta$ é **negativo**, não existe raiz quadrada real de $\\Delta$: a equação **não tem solução real**.\n\n**Resultado:** sem solução real",rac:"Δ negativo: sem solução real; terminei a resolução.",g:tGraf(T.q)};_tutor=null;return r}
   T.etapa="bh";T.erros=0;
   var interp=D===0?"Como o $\\Delta$ é **zero**, a equação tem uma **raiz dupla**.":"Como o $\\Delta$ é **positivo**, a equação tem **duas raízes reais diferentes**.";
   return {texto:pref+"\n\n"+sub+"\n\n"+interp+"\n\n"+tPasso(T,"bh"),rac:"Passo 3: aplicar a fórmula de Bhaskara."};
@@ -619,12 +619,12 @@ function tutorResponder(txt){
   var ns2=tNumeros(String(txt).replace(/[x][12₁₂]?\s*=/gi," ")),v=ns2.length&&palavras<=8?ns2[ns2.length-1]:null;
   var acertou=v!==null&&Math.abs(v-alvo)<0.01;
   function avancar(pre){
-   if(D===0){var r2={texto:pre+"\n\n**Resultado:** $"+X+" = "+lF(alvo)+"$ (raiz dupla)\n\nPara outra equação, é só escrevê-la.",rac:"Terminei: raiz dupla.",g:tGraf(T.q)};_tutor=null;return r2}
+   if(D===0){var r2={texto:pre+"\n\n**Resultado:** $"+X+" = "+lF(alvo)+"$ (raiz dupla)",rac:"Terminei: raiz dupla.",g:tGraf(T.q)};_tutor=null;return r2}
    if(T.etapa==="bh"){
     T.x1=alvo;T.etapa="bh2";T.erros=0;
     return {texto:pre+"\n\nAgora o **sinal −**:\n\n$$"+X+"_2 = \\frac{-"+lW(b)+" - "+lF(Math.sqrt(D))+"}{2 \\times "+lW(a)+"}$$\n\nQual é o valor de $"+X+"_2$?",rac:"Passo 3b: a segunda raiz."};
    }
-   var r3={texto:pre+"\n\n**Resultado:** $"+X+"_1 = "+lF(T.x1)+"$ e $"+X+"_2 = "+lF(alvo)+"$\n\nPara outra equação, é só escrevê-la.",rac:"Terminei: duas raízes.",g:tGraf(T.q)};_tutor=null;return r3;
+   var r3={texto:pre+"\n\n**Resultado:** $"+X+"_1 = "+lF(T.x1)+"$ e $"+X+"_2 = "+lF(alvo)+"$",rac:"Terminei: duas raízes.",g:tGraf(T.q)};_tutor=null;return r3;
   }
   if(acertou)return avancar("**"+(D===0?"Acertaste em cheio!":tElogio())+"** $"+nomeL+" = "+lF(alvo)+"$.");
   if(naoSei||T.erros>=1)return avancar("Sem problema: $"+nomeL+" = "+lF(alvo)+"$.");

@@ -99,16 +99,33 @@ function copiar(t){
  try{if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(ok,fb);return}}catch(e){}
  fb();
 }
-function baixar(it,no){
- var t=conteudo(it,no),n="lume-"+it.tipo.toLowerCase(),m="text/plain";
- if(it.tipo==="Desenho"){n+=".svg";m="image/svg+xml"}else if(it.tipo==="Fórmula"){n+=".tex"}else n+=".txt";
- n=n.normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+function carregarH2C(cb){
+ if(window.html2canvas)return cb();
+ var sc=el("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";
+ sc.onload=cb;sc.onerror=function(){cb(true)};document.head.appendChild(sc);
+}
+function guardarTexto(n,t,m){
  var P=ponte();
  try{
   if(P&&P.guardarFicheiro){P.guardarFicheiro(n,t,m);return}
   if(window.baixarFicheiro){window.baixarFicheiro(n,t,m);return}
  }catch(e){}
  try{var b=new Blob([t],{type:m+";charset=utf-8"}),a=el("a");a.href=URL.createObjectURL(b);a.download=n;document.body.appendChild(a);a.click();a.remove()}catch(e){toast("Não consegui baixar")}
+}
+/* Baixar: o cartao limpo como imagem PNG (desenhos ficam em SVG) */
+function baixar(it,no){
+ var base="lume-"+it.tipo.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+ if(it.tipo==="Desenho"){guardarTexto(base+".svg",conteudo(it,no),"image/svg+xml");return}
+ toast("A preparar imagem...");
+ carregarH2C(function(falhou){
+  if(falhou||!window.html2canvas){guardarTexto(base+".txt",conteudo(it,no),"text/plain");return}
+  var cs=getComputedStyle(document.documentElement),fundo=(cs.getPropertyValue("--bg")||"").trim()||"#000";
+  window.html2canvas(no,{backgroundColor:fundo,scale:2,useCORS:true}).then(function(cv){
+   var url=cv.toDataURL("image/png"),b64=url.split(",")[1],N=window.LumeNativo;
+   if(N&&N.guardarImagem){try{N.guardarImagem(base+".png",b64);return}catch(e){}}
+   var a=el("a");a.href=url;a.download=base+".png";document.body.appendChild(a);a.click();a.remove();
+  }).catch(function(){guardarTexto(base+".txt",conteudo(it,no),"text/plain")});
+ });
 }
 function partilhar(it,no){
  var t=conteudo(it,no);
@@ -233,7 +250,7 @@ function abrirItem(it){
  ver=el("div");ver.id="bib-ver";
  var topo=el("div","bib-topo"),x=el("button","bib-x");x.innerHTML=SETA;x.type="button";x.setAttribute("aria-label","Voltar");x.onclick=fecharItem;
  topo.appendChild(x);topo.appendChild(el("div","bib-tit",it.tipo));ver.appendChild(topo);
- var corpo=el("div","bib-corpo"),no=el("div");corpo.appendChild(no);
+ var corpo=el("div","bib-corpo"),no=el("div");no.style.cssText="padding:14px;display:inline-block;min-width:100%;box-sizing:border-box";corpo.appendChild(no);
  var info=el("div","bib-ent-c",it.pedido||"");info.style.marginBottom="8px";corpo.insertBefore(info,no);
  ver.appendChild(corpo);
  var ac=el("div","bib-acoes"),bc=el("button","bib-b p","Baixar"),bp=el("button","bib-b","Partilhar");

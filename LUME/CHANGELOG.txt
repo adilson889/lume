@@ -777,3 +777,6 @@ Lume - historico de versoes
 
 0.5.140
 - Foco do Lume: Matematica, Fisica, graficos e tabelas. Removida a base de conhecimento de programacao e as intencoes de programacao; as sugestoes do Lume passam a ser so de estudar, calcular, graficos, tabelas e fisica. O gerador de codigo fica como estava.
+
+0.5.141
+- Resolucoes diretas: o texto de conversa ("Esta bem, resolvo eu...", "Para outra equacao...") sai da resposta e fica no painel de pensamento; a resposta fica so com a resolucao. Biblioteca: Baixar guarda o cartao limpo como imagem PNG (app: LumeNativo.guardarImagem; desenhos em SVG).

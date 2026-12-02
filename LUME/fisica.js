@@ -592,7 +592,7 @@ function lerNumero(txt,dim,abs){
 }
 function responder(T,txt,ctx){
  var p=T.fis,n=nz(txt).toLowerCase().replace(/[^a-z0-9=,.\-+*\/^ ]/g," ").replace(/\s+/g," ").trim(),palavras=n?n.split(" ").length:0;
- function fim(pref){var s=solucao(p);ctx.fim();return {texto:pref+"\n\n"+s.texto,rac:"Resolvi sozinho, com os mesmos passos e sem perguntas.",etapas:s.etapas}}
+ function fim(pref){var s=solucao(p);ctx.fim();return {texto:s.texto,rac:pref+" Resolvi sozinho, com os mesmos passos e sem perguntas.",etapas:s.etapas}}
  if(/^(sair|cancelar|cancela|parar|para|esquece|esquece isso|deixa|deixa estar|chega|nao quero continuar)$/.test(n)){ctx.fim();return {texto:"Combinado, ficamos por aqui. Quando quiseres, escreve outro exercício."}}
  if(/^(resolve tu|resolve|resolve por mim|faz tu|mostra tudo|mostra a solucao|mostra a resolucao|diz a solucao|diz a resposta|resolve tudo)$/.test(n))return fim("Está bem, resolvo eu, com os mesmos passos.");
  var np=null;try{np=analisar(txt)}catch(e){}
