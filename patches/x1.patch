@@ -1,0 +1,111 @@
+From 94b0a952b96fb9ac2926573665b2fd30bd1040d0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 06:33:52 +0100
+Subject: [PATCH] Lume 0.5.137: folha do botao + abre com todos os itens
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BKWX9f8Z67t4UkvZ5Fxa5b
+---
+ LUME/CHANGELOG.txt | 3 +++
+ LUME/VERSION       | 2 +-
+ index.html         | 6 ++----
+ mobile.html        | 6 ++----
+ sw.js              | 2 +-
+ 5 files changed, 9 insertions(+), 10 deletions(-)
+
+diff --git a/LUME/CHANGELOG.txt b/LUME/CHANGELOG.txt
+index 531bd10..11a153d 100644
+--- a/LUME/CHANGELOG.txt
++++ b/LUME/CHANGELOG.txt
+@@ -765,3 +765,6 @@ Lume - historico de versoes
+ 
+ 0.5.136
+ - Na app Android o botao "+" ganha o item "Jogos" (tela nativa com as abas Prontos e Criados; primeiro jogo pronto: Damas). So aparece quando a app tem a ponte abrirJogos.
++
++0.5.137
++- Botao "+": a folha Adicionar abre ja com todos os itens (Imagem, Ficheiro, Estudo, Projetos, Jogos, ...) visiveis, sem puxar para cima. Deslizar para baixo fecha-a.
+diff --git a/LUME/VERSION b/LUME/VERSION
+index 3eac279..b05e146 100644
+--- a/LUME/VERSION
++++ b/LUME/VERSION
+@@ -1 +1 @@
+-0.5.136
++0.5.137
+diff --git a/index.html b/index.html
+index 9f46e50..f67ce00 100644
+--- a/index.html
++++ b/index.html
+@@ -2512,7 +2512,7 @@ window.anexarFicheiro=function(){
+  if(document.getElementById("folha-mais"))return;
+  fecharMenuConversa();
+  var g=document.createElement("div");g.id="folha-mais-fundo";
+- var f=document.createElement("div");f.id="folha-mais";f.setAttribute("role","dialog");f.setAttribute("aria-label","Adicionar");
++ var f=document.createElement("div");f.id="folha-mais";f.setAttribute("role","dialog");f.setAttribute("aria-label","Adicionar");f.classList.add("expandida");
+  f.innerHTML='<div class="fm-pega"></div><div class="fm-titulo">Adicionar</div>';
+  function fechar(){g.classList.remove("aberta");f.classList.remove("aberta");setTimeout(function(){g.remove();f.remove()},300)}
+  g.addEventListener("click",fechar);
+@@ -2523,7 +2523,6 @@ window.anexarFicheiro=function(){
+   b.addEventListener("click",function(){fechar();setTimeout(it[2],120)});t.appendChild(b);
+  });
+  f.appendChild(t);
+- var d=document.createElement("div");d.className="fmx-dica";d.textContent="Puxa para cima para ver mais";f.appendChild(d);
+  var x=document.createElement("div");x.className="fmx-extra";
+  window.lumeItensMais.forEach(function(it){
+   var b=document.createElement("button");b.type="button";b.className="fm-item";
+@@ -2536,8 +2535,7 @@ window.anexarFicheiro=function(){
+  f.addEventListener("touchstart",function(e){y0=e.touches[0].clientY},{passive:true});
+  f.addEventListener("touchend",function(e){
+   if(y0===null)return;var dy=e.changedTouches[0].clientY-y0;y0=null;
+-  if(dy<-40&&!f.classList.contains("expandida")){f.classList.add("expandida")}
+-  else if(dy>60&&f.scrollTop<=0){if(f.classList.contains("expandida"))f.classList.remove("expandida");else fechar()}
++  if(dy>60&&f.scrollTop<=0)fechar();
+  },{passive:true});
+  document.body.appendChild(g);document.body.appendChild(f);
+  requestAnimationFrame(function(){requestAnimationFrame(function(){g.classList.add("aberta");f.classList.add("aberta")})});
+diff --git a/mobile.html b/mobile.html
+index 45fef6c..d63ddd1 100644
+--- a/mobile.html
++++ b/mobile.html
+@@ -2526,7 +2526,7 @@ window.anexarFicheiro=function(){
+  if(document.getElementById("folha-mais"))return;
+  fecharMenuConversa();
+  var g=document.createElement("div");g.id="folha-mais-fundo";
+- var f=document.createElement("div");f.id="folha-mais";f.setAttribute("role","dialog");f.setAttribute("aria-label","Adicionar");
++ var f=document.createElement("div");f.id="folha-mais";f.setAttribute("role","dialog");f.setAttribute("aria-label","Adicionar");f.classList.add("expandida");
+  f.innerHTML='<div class="fm-pega"></div><div class="fm-titulo">Adicionar</div>';
+  function fechar(){g.classList.remove("aberta");f.classList.remove("aberta");setTimeout(function(){g.remove();f.remove()},300)}
+  g.addEventListener("click",fechar);
+@@ -2538,7 +2538,6 @@ window.anexarFicheiro=function(){
+  });
+  f.appendChild(t);
+  if(window.lumeItensMais.length){
+-  var d=document.createElement("div");d.className="fmx-dica";d.textContent="Puxa para cima para ver mais";f.appendChild(d);
+   var x=document.createElement("div");x.className="fmx-extra";
+   window.lumeItensMais.forEach(function(it){
+    var b=document.createElement("button");b.type="button";b.className="fm-item";
+@@ -2552,8 +2551,7 @@ window.anexarFicheiro=function(){
+  f.addEventListener("touchstart",function(e){y0=e.touches[0].clientY},{passive:true});
+  f.addEventListener("touchend",function(e){
+   if(y0===null)return;var dy=e.changedTouches[0].clientY-y0;y0=null;
+-  if(dy<-40&&!f.classList.contains("expandida")){f.classList.add("expandida")}
+-  else if(dy>60&&f.scrollTop<=0){if(f.classList.contains("expandida"))f.classList.remove("expandida");else fechar()}
++  if(dy>60&&f.scrollTop<=0)fechar();
+  },{passive:true});
+  document.body.appendChild(g);document.body.appendChild(f);
+  requestAnimationFrame(function(){requestAnimationFrame(function(){g.classList.add("aberta");f.classList.add("aberta")})});
+diff --git a/sw.js b/sw.js
+index 6e66df8..939add3 100644
+--- a/sw.js
++++ b/sw.js
+@@ -11,7 +11,7 @@
+    antigas de uma vez, mudar VERSAO. Os ficheiros do bot sao descobertos sozinhos em LUME/bot/arquivos.json. */
+ "use strict";
+ 
+-var VERSAO = "0.5.136";
++var VERSAO = "0.5.137";
+ var P = "lume-";
+ var C_SHELL = P + "shell-" + VERSAO;
+ var C_DADOS = P + "dados-" + VERSAO;
+-- 
+2.43.0
+
