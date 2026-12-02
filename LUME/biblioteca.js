@@ -83,6 +83,7 @@ function desenhar(m,no){
 }
 
 /* ---------- copiar e partilhar ---------- */
+var SETA='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5L8 12l7 7"/></svg>';
 function conteudo(it,no){
  if(it.tipo==="Fórmula"){
   var f=[].map.call(no.querySelectorAll("[data-tex]"),function(x){return x.getAttribute("data-tex")}).filter(Boolean);
@@ -97,6 +98,17 @@ function copiar(t){
  function fb(){var a=el("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0;top:0";document.body.appendChild(a);a.select();try{document.execCommand("copy");ok()}catch(e){toast("Não consegui copiar")}a.remove()}
  try{if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(ok,fb);return}}catch(e){}
  fb();
+}
+function baixar(it,no){
+ var t=conteudo(it,no),n="lume-"+it.tipo.toLowerCase(),m="text/plain";
+ if(it.tipo==="Desenho"){n+=".svg";m="image/svg+xml"}else if(it.tipo==="Fórmula"){n+=".tex"}else n+=".txt";
+ n=n.normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+ var P=ponte();
+ try{
+  if(P&&P.guardarFicheiro){P.guardarFicheiro(n,t,m);return}
+  if(window.baixarFicheiro){window.baixarFicheiro(n,t,m);return}
+ }catch(e){}
+ try{var b=new Blob([t],{type:m+";charset=utf-8"}),a=el("a");a.href=URL.createObjectURL(b);a.download=n;document.body.appendChild(a);a.click();a.remove()}catch(e){toast("Não consegui baixar")}
 }
 function partilhar(it,no){
  var t=conteudo(it,no);
@@ -116,7 +128,7 @@ function estilos(){
  var s=el("style");s.id="bib-css";
  s.textContent="#bib{position:fixed;inset:0;z-index:10000;background:var(--bg);color:var(--text);display:flex;flex-direction:column;font-size:15px}"
  +"#bib .bib-topo{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 6px}"
- +"#bib .bib-x,#bib-ver .bib-x{border:0;background:transparent;color:var(--text);font-size:26px;line-height:1;padding:4px 10px;cursor:pointer}"
+ +"#bib .bib-x,#bib-ver .bib-x{border:0;background:transparent;color:var(--text);display:flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border-radius:50%;cursor:pointer}"
  +"#bib .bib-tit,#bib-ver .bib-tit{font-size:18px;font-weight:600;flex:1}"
  +"#bib .bib-abas{display:flex;gap:6px;padding:4px 12px 8px}"
  +"#bib .bib-aba{flex:1;border:1px solid var(--border);background:transparent;color:var(--text);border-radius:999px;padding:8px 0;font:inherit;cursor:pointer}"
@@ -172,7 +184,7 @@ function fechar(){
 function desenharEcra(){
  var salto=raiz.querySelector(".bib-corpo"),pos=salto?salto.scrollTop:0;
  raiz.innerHTML="";
- var topo=el("div","bib-topo"),x=el("button","bib-x","‹");x.type="button";x.setAttribute("aria-label","Voltar");x.onclick=fechar;
+ var topo=el("div","bib-topo"),x=el("button","bib-x");x.innerHTML=SETA;x.type="button";x.setAttribute("aria-label","Voltar");x.onclick=fechar;
  topo.appendChild(x);topo.appendChild(el("div","bib-tit","Biblioteca"));raiz.appendChild(topo);
  var abas=el("div","bib-abas");
  [["galeria","Galeria"],["historico","Histórico"]].forEach(function(a){
@@ -219,14 +231,14 @@ function desenharGaleria(corpo){
 function abrirItem(it){
  if(ver)ver.remove();
  ver=el("div");ver.id="bib-ver";
- var topo=el("div","bib-topo"),x=el("button","bib-x","‹");x.type="button";x.setAttribute("aria-label","Voltar");x.onclick=fecharItem;
+ var topo=el("div","bib-topo"),x=el("button","bib-x");x.innerHTML=SETA;x.type="button";x.setAttribute("aria-label","Voltar");x.onclick=fecharItem;
  topo.appendChild(x);topo.appendChild(el("div","bib-tit",it.tipo));ver.appendChild(topo);
  var corpo=el("div","bib-corpo"),no=el("div");corpo.appendChild(no);
  var info=el("div","bib-ent-c",it.pedido||"");info.style.marginBottom="8px";corpo.insertBefore(info,no);
  ver.appendChild(corpo);
- var ac=el("div","bib-acoes"),bc=el("button","bib-b p","Copiar"),bp=el("button","bib-b","Partilhar");
+ var ac=el("div","bib-acoes"),bc=el("button","bib-b p","Baixar"),bp=el("button","bib-b","Partilhar");
  bc.type=bp.type="button";
- bc.onclick=function(){copiar(conteudo(it,no))};
+ bc.onclick=function(){baixar(it,no)};
  bp.onclick=function(){partilhar(it,no)};
  ac.appendChild(bc);ac.appendChild(bp);ver.appendChild(ac);
  document.body.appendChild(ver);
@@ -296,9 +308,17 @@ if(typeof window.lumeRegistarItem==="function"){
   abrir:window.lumeAbrirBiblioteca});
 }
 
-/* dentro da Activity da app: abre logo a Biblioteca */
+/* dentro da Activity da app: abre logo a Biblioteca, avisa a cor do tema e que ja pode mostrar */
 if(ponte()&&/#biblioteca/.test(location.hash)){
- var inicio=function(){setTimeout(function(){abrir({standalone:true})},400)};
+ var inicio=function(){
+  abrir({standalone:true});
+  try{
+   var d=document.documentElement,c=(getComputedStyle(d).getPropertyValue("--bg")||"").trim();
+   if(!/^#[0-9a-f]{6}$/i.test(c))c=d.classList.contains("tema-escuro")?"#000000":"#FFFFFF";
+   if(ponte().definirTema)ponte().definirTema(c,d.classList.contains("tema-escuro"));
+   if(ponte().pronto)requestAnimationFrame(function(){ponte().pronto()});
+  }catch(_){}
+ };
  if(document.readyState==="complete")inicio();else window.addEventListener("load",inicio);
 }
 })();

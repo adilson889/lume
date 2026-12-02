@@ -771,3 +771,6 @@ Lume - historico de versoes
 
 0.5.138
 - Biblioteca (index e mobile): item no botao +; aba Galeria (desenhos, imagens, graficos, tabelas, formulas em cards; abrir grande com Copiar e Partilhar) e aba Historico (pedidos por data, pesquisa, Abrir conversa e Reenviar). Na app usa window.LumeNativo.abrirBiblioteca se existir (Activity propria, modo #biblioteca).
+
+0.5.139
+- Biblioteca: seta de voltar em icone (como nas outras telas), botao Baixar no lugar de Copiar (guarda em Downloads na app). Removidos os itens nativos Estudo, Projetos e Jogos do botao +.
