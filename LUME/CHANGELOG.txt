@@ -803,3 +803,9 @@ Lume - historico de versoes
 
 0.5.148
 - Limites: substituicao direta, indeterminacao 0/0 por fatorizacao, limites no infinito por comparacao de graus, limites laterais e aproximacao numerica pelos dois lados (sin(x)/x, 1/x, etc.).
+
+0.5.149
+- Gerador de frases da camada de lingua (LUME/lingua/gerar.js): as respostas sobre posse, quantidade, nome e estado passam a ser calculadas por regras (conjugacao, concordancia de numero e genero, pronomes, ordem das palavras) em vez de frases fixas. «Tenho duas amigas» -> «Como se chamam?»; «Os meus irmaos chamam-se Paulo e Ana» -> «Os teus irmaos chamam-se Paulo e Ana»; «Quantas amigas eu tenho?» com o genero certo.
+- Tem verificador: se o texto sair mal, usa a frase antiga. Nunca sai lixo.
+- Corrige: dois nomes ja nao perdem a segunda pessoa; um sujeito no singular com dois nomes nao e guardado nem respondido; so se guarda o que foi percebido por inteiro.
+- Testes: treino 371 casos, lingua 109 casos, realizador 18 casos (node LUME/tests/gerar.js).

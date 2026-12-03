@@ -4,9 +4,11 @@ Parte a frase em português (quem faz o quê, a quem pertence, quanto), guarda *
 JS puro, sem rede, sem `localStorage`: quem a usa (o `dialogo.js`) guarda o estado. Serve os três níveis (Flash, Lume, X), porque é pequena e funciona offline.
 
 ## Ficheiros
+- `gerar.js`: o **realizador** de frases. Recebe nós de frase (verbo, sujeito, complementos) e escreve o texto por regras (conjugação, concordância de número e género, pronomes clíticos, ordem das palavras, pontuação), como o gerador de código faz com os nós de um programa. Tem um verificador; se recusar o texto, usa-se a frase antiga de `dados.js`.
 - `dados.js`: só dados (verbos, pronomes, possessivos, quantificadores, substantivos, estados, respostas). Para ensinar uma palavra nova, acrescenta uma linha aqui.
 - `lingua.js`: o código (`window.LumeLingua`, e `module.exports` no Node).
-- `../tests/lingua.js` + `../tests/lingua_casos.txt`: casos de teste. `node LUME/tests/lingua.js` (`-v` mostra as respostas).
+- `../tests/lingua.js` + `../tests/lingua_casos.txt`: casos de teste da análise e das respostas. `node LUME/tests/lingua.js` (`-v` mostra as respostas).
+- `../tests/gerar.js`: casos do realizador (concordância, clíticos, verificador). `node LUME/tests/gerar.js`.
 
 ## Uso
 ```js
@@ -33,3 +35,12 @@ Posse (ter), identidade (ser), estado (estar/ficar, «com fome»), local (morar)
 - Não resolve frases longas com várias ideias nem ironia. Tempos: presente, pretérito perfeito e imperfeito (sem futuro simples nem condicional).
 - Uma só entidade por tipo e dono (ex.: «o meu irmão»); se houver dois irmãos com nomes diferentes, guarda os dois nomes na mesma entidade.
 - Não sabe coisas do mundo («qual é a capital de...»): isso fica para o conhecimento do Lume.
+
+## Gerador de frases (realizador)
+Em vez de preencher uma frase fixa, a resposta é calculada: a camada decide **o que dizer** (reconhecer o facto, perguntar o que falta) e o realizador escreve **como se diz**.
+- «Tenho duas amigas» → «Tens duas amigas. Como se chamam?» (com um só, «Como se chama?»). O verbo concorda com o sujeito, sem uma frase guardada para cada caso.
+- «Os meus irmãos chamam-se Paulo e Ana» → «Os teus irmãos chamam-se Paulo e Ana.»
+- «Quantas amigas eu tenho?» → «Ainda não me disseste quantas amigas tens.» (género certo).
+- Já escritas pelo realizador: posse, quantidade, nome, estado e o nome pedido a seguir a «Como se chama?». O resto continua nas frases de `dados.js` até ganhar regras.
+- Interruptor: `LumeLinguaGerar.ativo=false` volta às frases antigas.
+- Fica por fazer: contrações com preposição (de+o → do), mais atos de fala, variação e memória do que já foi dito.

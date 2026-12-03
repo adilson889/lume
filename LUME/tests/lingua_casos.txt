@@ -94,6 +94,23 @@ A soma de dois números é 20 e a diferença é 6. Quais são os números? | del
 Um número mais o seu triplo é 48. Qual é o número? | delegar=enunciado; resp=nenhuma
 Tenho dois irmãos | r=tem; resp~dois irmãos
 Tenho 2 gatos | r=tem; resp~2 gatos
+--- concordancia (o realizador escreve a frase pelas regras)
+Tenho duas amigas | resp~Tens duas amigas. Como se chamam?
+Os meus irmãos chamam-se Paulo e Ana | r=chama_se; resp~Os teus irmãos chamam-se Paulo e Ana
+Os meus irmãos chamam-se paulo e ana | r=chama_se; resp~Os teus irmãos chamam-se Paulo e Ana
+O meu amigo chama-se Paulo e Ana | r=chama_se; resp=nenhuma
+Quantos primos eu tenho? | resp~Ainda não me disseste quantos primos tens
+Quantas primas eu tenho? | resp~Ainda não me disseste quantas primas tens
+--- conversa 5: um irmao, singular
+Tenho um irmão | resp~Como se chama
+Quantos irmãos eu tenho? | resp~Disseste-me que tens um irmão.
+--- conversa 6: amigas
+Tenho duas amigas | resp~Como se chamam
+Quantas amigas eu tenho? | resp~Disseste-me que tens duas amigas.
+--- conversa 7: dois irmaos com nomes
+Tenho dois irmãos | resp~Como se chamam
+Os meus irmãos chamam-se paulo e ana | resp~Os teus irmãos chamam-se Paulo e Ana
+Como se chamam os meus irmãos? | resp~Os teus irmãos chamam-se Paulo e Ana
 --- conversa 1: irmao e amigos
 Tenho um irmão | r=tem; resp~Tens um irmão
 Ele é mais velho que eu | r=comparativo; resp~mais velho do que tu

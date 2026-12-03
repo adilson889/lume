@@ -133,6 +133,14 @@ D.resp={
  reacao_neg:["Lamento ouvir isso. Queres falar sobre isso?"],
  vocativo:["Estou aqui. Em que posso ajudar?"]
 };
+/* seguimentos: a segunda frase de uma resposta (escolhida pelo "ato"; o realizador escreve a primeira) */
+D.seg={
+ estado_neg:["Queres contar o que aconteceu?"],
+ estado_pos:["Ainda bem!"],
+ estado_neu:["Diz-me mais, estou a ouvir."],
+ estado_adj_fisico:["Descansar um pouco pode ajudar."],
+ conhecem:["Há quanto tempo se conhecem?"]
+};
 root.LumeLinguaDados=D;
 if(typeof module!=="undefined"&&module.exports)module.exports=D;
 })(typeof window!=="undefined"?window:globalThis);
