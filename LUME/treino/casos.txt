@@ -384,3 +384,9 @@ calcula ∑ n de 1 a 10 | S = 55
 soma de n^2 de n=1 a 10 | S = 385
 soma de 2^n de n=0 a 5 | S = 63
 soma de 3 e 5 | 8
+calcula o limite de (x^2-1)/(x-1) quando x tende a 1 | L = 2
+limite de (x^3-8)/(x-2) quando x tende a 2 | L = 12
+limite de x^2+3 quando x tende a 2 | L = 7
+lim x->infinito (2x+1)/(x-3) | L = 2
+limite de 1/x quando x tende a 0 | sinais diferentes
+limite de sin(x)/x quando x->0 | approx 1

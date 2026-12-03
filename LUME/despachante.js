@@ -904,6 +904,7 @@ async function tentar1(q){
  try{if(window._lumeEqCorr&&/^\s*(como (seria|ficaria|fica|se faz|faco|fa[cç]o)( a| o)?( resolu[cç][aã]o| certo)?|mostra( me)?( a)?( resolu[cç][aã]o| passo a passo)|(a )?resolu[cç][aã]o( certa| correta)?|passo a passo)\s*[?!.]*\s*$/i.test(q)){q=window._lumeEqCorr;window._lumeEqCorr=null}else if(!/\n|=/.test(q)&&q.length<60&&window._lumeEqCorr)window._lumeEqCorr=null}catch(_){}
  try{if(window._lumeExpl){if(/^\s*(como assim|explica(?:\s+me)?(?:\s+melhor|\s+por passos|\s+os passos|\s+isso|\s+isto)?|n[aã]o (?:percebi|entendi)(?:\s+nada)?|n[aã]o percebo|explica[- ]?me|porqu[eê]|por que|detalha|mais detalhes|passo a passo)\s*[?!.]*\s*$/i.test(q)&&typeof window.lumeOnReply==="function"){raciocinio("Vou explicar os passos do último exercício.");window.lumeOnReply({text:window._lumeExpl});return true}else window._lumeExpl=null}}catch(_){}
  try{var _sv=comandoSomatorio(q);if(_sv&&typeof window.lumeOnReply==="function"){raciocinio("Identifiquei um somatório: vou ver se é telescópico, polinomial ou geométrico e calcular com a fórmula certa.");window.lumeOnReply({text:_sv});return true}}catch(_){}
+ try{var _lv=comandoLimite(q);if(_lv&&typeof window.lumeOnReply==="function"){raciocinio("Identifiquei um limite: vou substituir; se der indeterminação, fatorizo ou comparo graus, e confirmo pelos dois lados.");window.lumeOnReply({text:_lv});return true}}catch(_){}
  try{var _iv=comandoIntegral(q,FL);if(_iv&&typeof window.lumeOnReply==="function"){raciocinio("Vou escolher o método de integração (imediata, substituição ou por partes) e verificar derivando o resultado.");window.lumeOnReply({text:_iv});return true}}catch(_){}
  try{var _dv=comandoDerivada(q,FL);if(_dv&&typeof window.lumeOnReply==="function"){raciocinio("Vou identificar as regras de derivação e aplicá-las passo a passo.");window.lumeOnReply({text:_dv});return true}}catch(_){}
  try{var _cr=corrigirResolucao(q,FL);if(_cr&&typeof window.lumeOnReply==="function"){raciocinio("Vou ler cada passo e verificar se é equivalente ao anterior.");window.lumeOnReply({text:_cr});return true}}catch(_){}
@@ -2168,6 +2169,109 @@ function comandoSomatorio(q){
   if(N>5000)return null;
   L=["S = "+sig+" "+tx,"S = "+(N<=6?Array.from({length:N},function(_,i){return nf(f(a+i))}).join(" + "):nf(f(a))+" + "+nf(f(a+1))+" + \\cdots + "+nf(f(b))),"S = "+nf(soma)];
   return "**Somatório** $"+sig+" "+tx+"$\n\n$$\\begin{aligned}&"+L.join("\\\\")+"\\end{aligned}$$\n\n**Resultado:** $S = "+nf(soma)+"$";
+ }catch(_){return null}
+}
+
+/* ---------- limites ---------- */
+function comandoLimite(q){
+ try{
+  q=String(q||"").trim();if(!q||q.length>160)return null;
+  var n=q.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/,/g,".").replace(/∞/g,"inf").replace(/infinito/g,"inf").replace(/\bsen\(/g,"sin(").replace(/\btg\(/g,"tan(");
+  if(!/\b(limite|lim)\b/.test(n))return null;
+  if(/\b(o que e|que e|como se|para que serve|explica|significa|defini[cç]|regras?)\b/.test(n)&&!/[=\d^\/*()+]/.test(n))return null;
+  n=n.replace(/\b(calcula|calcule|determina|determine|qual (?:e|o valor) d[oa]|o valor d[oa])\b/g,"").trim();
+  var v,aT,ex,m=/\b(?:limite|lim)\s*(?:de|da|do)?\s*(.+?)\s*,?\s*(?:quando|com)?\s*\b([a-z])\s*(?:->|→|tende\s+(?:para|a)|tendendo\s+(?:para|a))\s*([+-]?\s*(?:inf|\d+(?:\.\d+)?)[+-]?)\s*$/.exec(n);
+  if(m){ex=m[1];v=m[2];aT=m[3]}
+  else{m=/\b(?:limite|lim)\s*(?:_|\{)?\s*\(?\s*([a-z])\s*(?:->|→|tende\s+(?:para|a))\s*([+-]?\s*(?:inf|\d+(?:\.\d+)?)[+-]?)\s*\}?\)?\s*(?:de\s+)?(.+)$/.exec(n);if(!m)return null;v=m[1];aT=m[2];ex=m[3]}
+  aT=aT.replace(/\s+/g,"");ex=ex.replace(/\s+/g,"").replace(/^[=:]+/,"").replace(/\bquando$/,"");
+  if(!ex||ex.length>80||/[^a-z0-9+\-*\/^().]/.test(ex))return null;
+  var lado=0;if(/^[+-]?\d+(?:\.\d+)?[+-]$/.test(aT)){lado=aT.slice(-1)==="+"?1:-1;aT=aT.slice(0,-1)}
+  var inf=/inf$/.test(aT),sgn=aT.charAt(0)==="-"?-1:1,a=inf?sgn*Infinity:parseFloat(aT);
+  if(!inf&&!isFinite(a))return null;
+  var ast=LD.parse(ex),vs=Object.keys(LD.vars(ast));if(vs.some(function(z){return z!==v}))return null;
+  var f=function(x){var o={};o[v]=x;return LD.ev(ast,o)};
+  function nf(x){var r=Math.round(x*1e6)/1e6;return String(r).replace(".",",")}
+  var tx=LD.tex(ast),at=inf?(sgn<0?"-\\infty":"+\\infty"):nf(a)+(lado>0?"^{+}":lado<0?"^{-}":""),lim="\\lim_{"+v+"\\to "+at+"}";
+  var L=[],res,rtx,expl="";
+  function pol(maxd){ /* coeficientes inteiros do polinomio, ou null */
+   var xs=[],ys=[];for(var i=0;i<=maxd+2;i++){xs.push(i-2);ys.push(f(i-2))}
+   if(ys.some(function(y){return !isFinite(y)}))return null;
+   var N=maxd+1,A=[];for(i=0;i<N;i++){var row=[];for(var j=0;j<N;j++)row.push(Math.pow(xs[i],j));row.push(ys[i]);A.push(row)}
+   for(i=0;i<N;i++){var pv=i;for(j=i+1;j<N;j++)if(Math.abs(A[j][i])>Math.abs(A[pv][i]))pv=j;var t=A[i];A[i]=A[pv];A[pv]=t;if(Math.abs(A[i][i])<1e-12)return null;
+    for(j=0;j<N;j++)if(j!==i){var fa=A[j][i]/A[i][i];for(var k=i;k<=N;k++)A[j][k]-=fa*A[i][k]}}
+   var c=A.map(function(r,ii){return r[N]/r[ii]});
+   for(i=N;i<xs.length;i++){var s=0;for(j=0;j<N;j++)s+=c[j]*Math.pow(xs[i],j);if(Math.abs(s-ys[i])>1e-7*(1+Math.abs(ys[i])))return null}
+   if(c.some(function(z){return Math.abs(z-Math.round(z))>1e-7}))return null;
+   c=c.map(Math.round);while(c.length>1&&c[c.length-1]===0)c.pop();return c;
+  }
+  function pt(c){var o="";for(var k=c.length-1;k>=0;k--){var z=c[k];if(!z)continue;var m=Math.abs(z),b=k===0?String(m):(m===1?"":String(m))+v+(k>1?"^{"+k+"}":"");o+=o===""?(z<0?"-":"")+b:(z<0?" - ":" + ")+b}return o||"0"}
+  function ev1(c,x){var s=0;for(var k=c.length-1;k>=0;k--)s=s*x+c[k];return s}
+  function div(c,r){var out=[],cur=c.slice(),g=cur.length-1;for(var k=g;k>=1;k--){out[k-1]=cur[k];cur[k-1]+=cur[k]*r}return out}
+  /* fracao polinomial? */
+  var mf=/^(.+)\/(.+)$/.exec(ex.replace(/^\((.*)\)$/,"$1")),pn=null,pd=null,fm=null;
+  var partes=null;
+  (function(){var d=0;for(var i=0;i<ex.length;i++){var ch=ex.charAt(i);if(ch==="(")d++;else if(ch===")")d--;else if(ch==="/"&&d===0){partes=[ex.slice(0,i),ex.slice(i+1)];break}}})();
+  if(partes){
+   try{var an=LD.parse(partes[0]),ad=LD.parse(partes[1]);
+    var fn1=function(x){var o={};o[v]=x;return LD.ev(an,o)},fd1=function(x){var o={};o[v]=x;return LD.ev(ad,o)};
+    var save=f;f=fn1;pn=pol(6);f=fd1;pd=pol(6);f=save;
+   }catch(_e){pn=pd=null}
+  }
+  var dir=lado||0;
+  if(!inf){
+   var fa=f(a);
+   if(isFinite(fa)&&!isNaN(fa)){
+    L=["L = "+lim+" "+tx,"L = "+LD.tex(LD.subV(ast,v,{k:"n",v:a})),"L = "+nf(fa)];res=nf(fa);
+    expl="Substituição direta: a função é contínua em "+nf(a)+".";
+    return fmtLim(L,res,"**Método:** substituição direta, porque a função é contínua em $"+v+" = "+nf(a)+"$.");
+   }
+   if(pn&&pd&&Math.abs(ev1(pn,a))<1e-9&&Math.abs(ev1(pd,a))<1e-9){
+    var cn=pn,cd=pd,fatores=0;
+    L=["L = "+lim+" "+tx,"L = \\frac{0}{0}\\quad\\text{indeterminação}"];
+    var fx="\\left("+v+(a<0?" + "+nf(-a):a>0?" - "+nf(a):"")+"\\right)";
+    if(a===0)fx=v;
+    while(cn.length>1&&cd.length>1&&Math.abs(ev1(cn,a))<1e-9&&Math.abs(ev1(cd,a))<1e-9&&fatores<4){cn=div(cn,a);cd=div(cd,a);fatores++}
+    var qf=function(c){return c.length===1&&c[0]===1?"":"\\left("+pt(c)+"\\right)"};L.push("L = "+lim+" \\frac{"+fx+qf(cn)+"}{"+fx+qf(cd)+"}");
+    L.push("L = "+lim+" \\frac{"+pt(cn)+"}{"+pt(cd)+"}");
+    var nn=ev1(cn,a),dd=ev1(cd,a);
+    if(Math.abs(dd)>1e-9){L.push("L = \\frac{"+nf(nn)+"}{"+nf(dd)+"}");L.push("L = "+nf(nn/dd));
+     return fmtLim(L,nf(nn/dd),"**Método:** a substituição dá $\\frac{0}{0}$. Fatorizamos o numerador e o denominador com o fator $("+v+" - "+nf(a)+")$ e cancelamos.")}
+   }
+  }
+  if(inf&&pn&&pd){
+   var gn=pn.length-1,gd=pd.length-1,g=Math.max(gn,gd);
+   function dv(c){var o=[];for(var k=c.length-1;k>=0;k--){if(!c[k])continue;var m=Math.abs(c[k]),e=k-g,t=(e===0?String(m):(e<0?"\\frac{"+m+"}{"+v+(-e>1?"^{"+(-e)+"}":"")+"}":(m===1?"":String(m))+v+(e>1?"^{"+e+"}":"")));if(e===0)t=String(m);o.push((o.length?(c[k]<0?" - ":" + "):(c[k]<0?"-":""))+t)}return o.join("")}
+   L=["L = "+lim+" "+tx,"L = "+lim+" \\frac{"+dv(pn)+"}{"+dv(pd)+"}"];
+   var ln=pn[gn],ld=pd[gd],r;
+   if(gn===gd){r=nf(ln/ld);L.push("L = \\frac{"+nf(ln)+"}{"+nf(ld)+"}");L.push("L = "+r);
+    return fmtLim(L,r,"**Método:** dividir o numerador e o denominador pela maior potência de $"+v+"$ ($"+v+"^{"+g+"}$); os termos com $\\frac{1}{"+v+"^k}$ tendem para 0.")}
+   if(gn<gd){L.push("L = 0");return fmtLim(L,"0","**Método:** o denominador tem grau maior; dividindo pela maior potência, o numerador tende para 0.")}
+   var sg=(ln/ld)*Math.pow(sgn,gn-gd)>0?"+\\infty":"-\\infty";L.push("L = "+sg);
+   return fmtLim(L,sg,"**Método:** o numerador tem grau maior que o denominador, e o sinal é o do quociente dos coeficientes dominantes (com o sinal de $"+v+"$).")
+  }
+  /* numerico: aproximacoes pelos dois lados */
+  var hs=[1e-2,1e-4,1e-6],ar=[],al=[];
+  if(inf){hs=[1e2,1e4,1e6];hs.forEach(function(h){ar.push(f(sgn*h))})}
+  else{hs.forEach(function(h){if(lado>=0)ar.push(f(a+h));if(lado<=0)al.push(f(a-h))})}
+  var uR=ar.length?ar[ar.length-1]:null,uL=al.length?al[al.length-1]:null,val;
+  function conv(x,y){return Math.abs(x-y)<1e-3*(1+Math.abs(x))}
+  var seqs=[ar,al].filter(function(z){return z.length});
+  for(var si=0;si<seqs.length;si++)if(seqs[si].some(function(z){return !isFinite(z)}))return null;
+  var okR=!ar.length||conv(ar[ar.length-1],ar[ar.length-2]),okL=!al.length||conv(al[al.length-1],al[al.length-2]);
+  if(!(okR&&okL)){
+   var big=function(z){return Math.abs(z)>1e5};
+   var vals=[uR,uL].filter(function(z){return z!==null});
+   if(vals.every(big)&&vals.every(function(z){return z>0===vals[0]>0})){var inf2=vals[0]>0?"+\\infty":"-\\infty";return fmtLim(["L = "+lim+" "+tx,"L = "+inf2],inf2,"**Método:** o valor da função cresce sem limite quando $"+v+"\\to "+at+"$.")}
+   if(vals.length===2&&vals.every(big)){var sI=function(z){return z>0?"+\\infty":"-\\infty"};return fmtLim(["L = "+lim+" "+tx,"L^{+} = "+sI(uR),"L^{-} = "+sI(uL)],"\\text{não existe}","**Método:** os limites laterais são infinitos com sinais diferentes, logo o limite não existe.")}
+   return null;
+  }
+  if(uR!==null&&uL!==null&&!conv(uR,uL))return fmtLim(["L = "+lim+" "+tx,"L^{+} = "+nf(uR),"L^{-} = "+nf(uL)],"\\text{não existe}","**Método:** os limites laterais são diferentes, logo o limite não existe.");
+  val=uR!==null?uR:uL;
+  var rr=Math.abs(val-Math.round(val))<1e-4?nf(Math.round(val)):nf(val);
+  var pts=(uR!==null?ar:al).map(function(z,i){return "f("+(inf?(sgn<0?"-":"")+hs[i]:nf(a+(uR!==null?hs[i]:-hs[i])))+") = "+nf(z)});
+  L=["L = "+lim+" "+tx].concat(pts.map(function(z){return z.replace(/\\/g,"\\\\")}).map(function(z){return z}),["L \\approx "+rr]);
+  return fmtLim(L,"\\approx "+rr,"**Método:** aproximação numérica, calculando a função cada vez mais perto de $"+v+" = "+at+"$.");
+  function fmtLim(L,r,met){return "**Limite** $"+lim+" "+tx+"$\n\n"+met+"\n\n$$\\begin{aligned}&"+L.join("\\\\")+"\\end{aligned}$$\n\n**Resultado:** $L"+(/^\\approx/.test(r)?" "+r:" = "+r)+"$"}
  }catch(_){return null}
 }
 function comandoIntegral(q,FL){
