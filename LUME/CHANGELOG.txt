@@ -797,3 +797,6 @@ Lume - historico de versoes
 - Camada de lingua corrigida: frases sobre outras pessoas («O meu pai tem um carro») ja nao sao respondidas como se fosse a pessoa a falar de si («Tens um carro»). So responde «tu tens/moras/gostas...» quando o sujeito e a propria pessoa.
 - Enunciados de Matematica (numeros + «quantos/qual», dobro, triplo, soma, diferenca, percentagem...) nao sao conversa: a camada de lingua nao lhes responde nem os guarda; seguem para quem os resolve.
 - Treino: 355 casos (4 novos) e 96 casos da camada de lingua.
+
+0.5.147
+- Somatorios: telescopicos (log de quociente), polinomiais (n, n2, n3), geometricos e termo a termo, com os passos. Corrige "soma de 1 a 100", que dava 101 em vez de 5050.

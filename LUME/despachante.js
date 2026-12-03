@@ -903,6 +903,7 @@ async function tentar1(q){
  try{var _sr=comandoSemResposta(q);if(_sr&&typeof window.lumeOnReply==="function"){window.lumeOnReply({text:_sr});return true}}catch(_){}
  try{if(window._lumeEqCorr&&/^\s*(como (seria|ficaria|fica|se faz|faco|fa[cç]o)( a| o)?( resolu[cç][aã]o| certo)?|mostra( me)?( a)?( resolu[cç][aã]o| passo a passo)|(a )?resolu[cç][aã]o( certa| correta)?|passo a passo)\s*[?!.]*\s*$/i.test(q)){q=window._lumeEqCorr;window._lumeEqCorr=null}else if(!/\n|=/.test(q)&&q.length<60&&window._lumeEqCorr)window._lumeEqCorr=null}catch(_){}
  try{if(window._lumeExpl){if(/^\s*(como assim|explica(?:\s+me)?(?:\s+melhor|\s+por passos|\s+os passos|\s+isso|\s+isto)?|n[aã]o (?:percebi|entendi)(?:\s+nada)?|n[aã]o percebo|explica[- ]?me|porqu[eê]|por que|detalha|mais detalhes|passo a passo)\s*[?!.]*\s*$/i.test(q)&&typeof window.lumeOnReply==="function"){raciocinio("Vou explicar os passos do último exercício.");window.lumeOnReply({text:window._lumeExpl});return true}else window._lumeExpl=null}}catch(_){}
+ try{var _sv=comandoSomatorio(q);if(_sv&&typeof window.lumeOnReply==="function"){raciocinio("Identifiquei um somatório: vou ver se é telescópico, polinomial ou geométrico e calcular com a fórmula certa.");window.lumeOnReply({text:_sv});return true}}catch(_){}
  try{var _iv=comandoIntegral(q,FL);if(_iv&&typeof window.lumeOnReply==="function"){raciocinio("Vou escolher o método de integração (imediata, substituição ou por partes) e verificar derivando o resultado.");window.lumeOnReply({text:_iv});return true}}catch(_){}
  try{var _dv=comandoDerivada(q,FL);if(_dv&&typeof window.lumeOnReply==="function"){raciocinio("Vou identificar as regras de derivação e aplicá-las passo a passo.");window.lumeOnReply({text:_dv});return true}}catch(_){}
  try{var _cr=corrigirResolucao(q,FL);if(_cr&&typeof window.lumeOnReply==="function"){raciocinio("Vou ler cada passo e verificar se é equivalente ao anterior.");window.lumeOnReply({text:_cr});return true}}catch(_){}
@@ -2053,7 +2054,7 @@ var LD=(function(){
    L.push("&="+tex(c))}
   var fin=S(c);if(tex(fin)!==tex(c))L.push("&="+tex(fin));
   return {L:L,F:fin}}
- return {derivar:derivar,integrar:integrar,tex:tex,S:S,linhas:linhasDeriv,linhasI:linhasInt,subV:substV};
+ return {derivar:derivar,integrar:integrar,tex:tex,S:S,linhas:linhasDeriv,linhasI:linhasInt,subV:substV,parse:parse,ev:ev,vars:vars};
 })();
 
 function comandoDerivada(q,FL){
@@ -2090,6 +2091,85 @@ function comandoDerivada(q,FL){
  }catch(e){return null}
 }
 
+
+/* ---------- somatorios ---------- */
+function comandoSomatorio(q){
+ try{
+  q=String(q||"").trim();if(!q||q.length>200)return null;
+  var n=q.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/∑/g," somatorio ").replace(/,/g,".");
+  if(!/\b(soma|somatorio|sigma)\b/.test(n))return null;
+  var v="n",a,b,resto;
+  var m=/\b([a-z])\s*=\s*(-?\d+)\s*(?:ate|a|ao|\.\.|->)\s*(-?\d+)/.exec(n);
+  if(m){v=m[1];a=+m[2];b=+m[3];resto=n.replace(m[0],"|")}
+  else{m=/\bde\s+(-?\d+)\s+(?:ate|a)\s+(-?\d+)/.exec(n);if(!m)return null;a=+m[1];b=+m[2];resto=n.replace(m[0],"|");
+   var mv=/\b(?:soma|somatorio|sigma)\s*(?:de|da|do)?\s*([a-z])\s*\|/.exec(resto);if(mv){v=mv[1]}}
+  if(!isFinite(a)||!isFinite(b)||b<a||b-a>200000)return null;
+  var ex=resto.split("|");var antes=ex[0],depois=ex[1]||"";
+  var e=depois.replace(/^\s*(?:de|da|do)\s+/,"").replace(/\b(calcula|calcule|determina|determine|qual (?:e|o valor)|o valor)\b/g,"").trim();
+  if(!e){e=antes.replace(/\b(calcula|calcule|determina|determine|qual|e|o|a|valor|soma|somatorio|sigma|de|da|do|dos|das|numeros?|inteiros?|naturais|primeiros?)\b/g,"").trim()}
+  if(/^(n|[a-z])?$/.test(e)||/^(numeros?|inteiros?|naturais)$/.test(e))e=v;
+  e=e.replace(/\s+/g,"").replace(/^[=:]+/,"").replace(/\bln\(/g,"ln(");
+  if(!e||e.length>80||/[^a-z0-9+\-*\/^().]/.test(e))return null;
+  var ast=LD.parse(e),vs=Object.keys(LD.vars(ast));
+  if(vs.some(function(z){return z!==v}))return null;
+  var f=function(x){var o={};o[v]=x;return LD.ev(ast,o)};
+  function nf(x){if(!isFinite(x))return String(x);var r=Math.round(x*1e6)/1e6;return String(Number.isInteger(r)?r:r).replace(".",",")}
+  function tn(x){return String(Math.round(x*1e6)/1e6)}
+  var sig="\\sum_{"+v+"="+a+"}^{"+b+"}",tx=LD.tex(ast),L=[],res=null,rac="";
+  var N=b-a+1,soma=0,k;for(k=a;k<=b;k++)soma+=f(k);
+  if(!isFinite(soma))return null;
+  /* 1) telescopica: log((n+p)/(n+q)) com p = q + 1 */
+  var mt=new RegExp("^(log|ln)\\(\\(?"+v+"([+-]\\d+)?\\)?\\/\\(?"+v+"([+-]\\d+)?\\)?\\)$").exec(e);
+  if(mt){
+   var p=+(mt[2]||0),qq=+(mt[3]||0),Lg=mt[1]==="ln"?"\\ln":"\\log";
+   if(p-qq===1){
+    var top=b+p,bot=a+qq,val=f(a)*0;
+    var vv=(mt[1]==="ln"?Math.log(top/bot):Math.log10(top/bot));
+    function s2(c){return c>0?"+"+c:c<0?String(c):""}
+    L=["S = "+sig+" "+Lg+"\\frac{"+v+s2(p)+"}{"+v+s2(qq)+"}",
+     "S = "+sig+" \\left["+Lg+"("+v+s2(p)+") - "+Lg+"("+v+s2(qq)+")\\right]",
+     "S = "+Lg+"("+b+s2(p)+") - "+Lg+"("+a+s2(qq)+")",
+     "S = "+Lg+"\\frac{"+top+"}{"+bot+"}"];
+    var sim=top%bot===0?top/bot:null;
+    if(sim!==null)L.push("S = "+Lg+" "+sim);
+    L.push("S \\approx "+nf(vv));
+    rac="Soma telescópica: cada termo é a diferença de dois logaritmos e os termos do meio cancelam-se, ficando só o último e o primeiro.";
+    return "**Somatório** $"+sig+" "+tx+"$\n\n**Propriedade:** o logaritmo de um quociente é a diferença de logaritmos, e a soma fica telescópica (os termos intermédios cancelam-se).\n\n$$\\begin{aligned}&"+L.join("\\\\")+"\\end{aligned}$$\n\n**Resultado:** $S \\approx "+nf(vv)+"$";
+   }
+  }
+  /* 2) polinomio de grau <= 3 em n */
+  var p0=f(0),p1=f(1),p2=f(2),p3=f(3),c3=(p3-3*p2+3*p1-p0)/6,c2=(p2-2*p1+p0)/2-3*c3,c1=p1-p0-c3-c2,c0=p0,pol=true;
+  [4,5,6,-1].forEach(function(z){if(Math.abs((((c3*z+c2)*z+c1)*z+c0)-f(z))>1e-7*(1+Math.abs(f(z))))pol=false});
+  if(pol&&[c0,c1,c2,c3].every(isFinite)){
+   var F=function(Nn){return c3*Math.pow(Nn*(Nn+1)/2,2)+c2*Nn*(Nn+1)*(2*Nn+1)/6+c1*Nn*(Nn+1)/2+c0*Nn};
+   var partes=[];
+   if(c3)partes.push((c3===1?"":tn(c3))+"\\left[\\frac{N(N+1)}{2}\\right]^2");
+   if(c2)partes.push((c2===1?"":tn(c2)+"\\,")+"\\frac{N(N+1)(2N+1)}{6}");
+   if(c1)partes.push((c1===1?"":tn(c1)+"\\,")+"\\frac{N(N+1)}{2}");
+   if(c0)partes.push(tn(c0)+"N");
+   if(!partes.length)partes=["0"];
+   var Fb=F(b),Fa=F(a-1);
+   L=["S = "+sig+" "+tx];
+   if(a!==1)L.push("S = F("+b+") - F("+(a-1)+")");
+   L.push("F(N) = "+partes.join(" + ").replace(/\+ -/g,"- "));
+   L.push("F("+b+") = "+nf(Fb));
+   if(a!==1){L.push("F("+(a-1)+") = "+nf(Fa));L.push("S = "+nf(Fb)+" - "+nf(Fa))}
+   L.push("S = "+nf(Fb-Fa));
+   return "**Somatório** $"+sig+" "+tx+"$\n\n**Propriedade:** soma de potências, $\\sum_{k=1}^{N}k=\\frac{N(N+1)}{2}$, $\\sum_{k=1}^{N}k^2=\\frac{N(N+1)(2N+1)}{6}$, $\\sum_{k=1}^{N}k^3=\\left[\\frac{N(N+1)}{2}\\right]^2$.\n\n$$\\begin{aligned}&"+L.join("\\\\")+"\\end{aligned}$$\n\n**Resultado:** $S = "+nf(Fb-Fa)+"$";
+  }
+  /* 3) geometrica: c * r^n */
+  var mg=/^(?:(\d+(?:\.\d+)?)\*)?(\d+(?:\.\d+)?)\^[a-z]$/.exec(e);
+  if(mg&&+mg[2]!==1){
+   var cc=+(mg[1]||1),r=+mg[2],mm=b-a+1,S=cc*Math.pow(r,a)*(Math.pow(r,mm)-1)/(r-1);
+   L=["S = "+sig+" "+tx,"S = "+(cc===1?"":tn(cc)+"\\cdot ")+tn(r)+"^{"+a+"}\\cdot\\frac{"+tn(r)+"^{"+mm+"}-1}{"+tn(r)+"-1}","S = "+nf(S)];
+   return "**Somatório** $"+sig+" "+tx+"$\n\n**Propriedade:** progressão geométrica, $S = a_1\\,\\frac{r^{N}-1}{r-1}$, com $a_1$ o primeiro termo, $r$ a razão e $N$ o número de termos.\n\n$$\\begin{aligned}&"+L.join("\\\\")+"\\end{aligned}$$\n\n**Resultado:** $S = "+nf(S)+"$";
+  }
+  /* 4) termo a termo */
+  if(N>5000)return null;
+  L=["S = "+sig+" "+tx,"S = "+(N<=6?Array.from({length:N},function(_,i){return nf(f(a+i))}).join(" + "):nf(f(a))+" + "+nf(f(a+1))+" + \\cdots + "+nf(f(b))),"S = "+nf(soma)];
+  return "**Somatório** $"+sig+" "+tx+"$\n\n$$\\begin{aligned}&"+L.join("\\\\")+"\\end{aligned}$$\n\n**Resultado:** $S = "+nf(soma)+"$";
+ }catch(_){return null}
+}
 function comandoIntegral(q,FL){
  try{
   q=String(q||"").trim();if(!q||q.length>200)return null;
