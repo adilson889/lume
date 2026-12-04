@@ -25,6 +25,23 @@ eq("sujeito depois do verbo (singular)",F(V("dizer","2s",{tempo:"pret",neg:true}
 eq("sujeito depois do verbo (plural)",F(V("dizer","2s",{tempo:"pret",neg:true}),[{forma:"Sub",fronte:["como"],frase:F(V("chamar","auto",{refl:"se"}),[],{suj:{np:irmaos},inv:true})}],{cl:"me",adv:"Ainda"}),"Ainda não me disseste como se chamam os teus irmãos.");
 eq("pretérito de ficar",F(V("ficar","2s",{tempo:"pret"}),["triste","hoje"]),"Ficaste triste hoje.");
 eq("texto com duas partes",{forma:"Texto",partes:[F(V("estar","2s"),["cansado"]),{forma:"Literal",texto:"Descansar um pouco pode ajudar."}]},"Estás cansado. Descansar um pouco pode ajudar.");
+/* foco, pronome com contracao, abertura do discurso */
+function foco(gen,num){return {tipo:"irmao",gen:gen,num:num,def:true,dono:"eu",cls:"relacao",disp:"irmão"};}
+function eqf(nome,no,fo,esperado){total++;var r=G.realizar(no,{foco:fo});if(r!==esperado){falhas++;console.log("FALHA "+nome+"\n   esperado: "+esperado+"\n   obtido:   "+r);}}
+var GOSTAR=P(V("gostar","2s"),[{forma:"Pron",prep:"de"}]);
+eqf("pronome dele",GOSTAR,foco("m","s"),"Gostas dele?");
+eqf("pronome dela",GOSTAR,foco("f","s"),"Gostas dela?");
+eqf("pronome deles",GOSTAR,foco("m","p"),"Gostas deles?");
+eqf("pronome delas",GOSTAR,foco("f","p"),"Gostas delas?");
+var COMOE=P(V("ser","obj"),[],{fronte:["Como"],suj:{foco:true},inv:true});
+eqf("Como e (singular)",COMOE,foco("m","s"),"Como é o teu irmão?");
+eqf("Como sao (plural)",COMOE,foco("m","p"),"Como são os teus irmãos?");
+eqf("verbo pelo foco",P(V("chamar","obj",{refl:"se"}),[],{fronte:["Como"]}),foco("f","p"),"Como se chamam?");
+eqf("verbo ter 3.a pessoa concorda com o foco",P(V("ter","obj"),["quantos anos"],{}),foco("m","s"),"Tem quantos anos?");
+eqf("verbo ter 3.a pessoa plural",P(V("ter","obj"),["quantos anos"],{}),foco("m","p"),"Têm quantos anos?");
+eqf("abertura Entao",F(V("ter","2s"),[{forma:"SNs",lista:[irmao1]}],{marca:"Então"}),null,"Então tens um irmão.");
+eqf("abertura Ora com virgula",F(V("ter","2s"),[{forma:"SNs",lista:[irmao1]}],{marca:"Ora,"}),null,"Ora, tens um irmão.");
+eqf("sem foco quando o no precisa -> recusa",GOSTAR,null,null);
 /* o verificador e a rede de seguranca */
 eq("verbo desconhecido -> recusa",F(V("xpto","2s"),["a"]),null);
 eq("campo vazio -> recusa",F(V("ter","2s"),[{forma:"Lit",texto:undefined}]),null);

@@ -43,4 +43,7 @@ Em vez de preencher uma frase fixa, a resposta é calculada: a camada decide **o
 - «Quantas amigas eu tenho?» → «Ainda não me disseste quantas amigas tens.» (género certo).
 - Já escritas pelo realizador: posse, quantidade, nome, estado e o nome pedido a seguir a «Como se chama?». O resto continua nas frases de `dados.js` até ganhar regras.
 - Interruptor: `LumeLinguaGerar.ativo=false` volta às frases antigas.
-- Fica por fazer: contrações com preposição (de+o → do), mais atos de fala, variação e memória do que já foi dito.
+- **Atos de fala** (`D.atos` em `dados.js`): depois de reconhecer o facto, o Lume escolhe o que dizer a seguir (perguntar o nome, «Como é…?», convidar a falar mais, «Gostas dele?»). Cada ato é um nó de frase, e o realizador concorda-o com o **foco** (a pessoa ou coisa de que se fala): «Como é o teu irmão?» / «Como **são** os teus irmãos?», «Queres falar mais **dele**/**dela**/**deles**/**delas**?» (contração de + pronome).
+- **Memória do que já disse** (`E.dito`, só na sessão): não repete a abertura («Então», «Ora,») nem o seguimento das últimas 2 respostas. Numa conversa nova começa sempre pela primeira alternativa.
+- Para ensinar um ato novo: acrescenta uma alternativa em `D.atos.seguir.<situação>` (ou uma frase em `D.seg`); não é preciso mexer no código.
+- Fica por fazer: contrações com artigo (de+o → do) em complementos, mais situações com atos (local, gosto, perda), responder ao ato anterior («sim», «não») e a pergunta «como é?».

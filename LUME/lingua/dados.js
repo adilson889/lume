@@ -133,13 +133,37 @@ D.resp={
  reacao_neg:["Lamento ouvir isso. Queres falar sobre isso?"],
  vocativo:["Estou aqui. Em que posso ajudar?"]
 };
-/* seguimentos: a segunda frase de uma resposta (escolhida pelo "ato"; o realizador escreve a primeira) */
+/* ATOS DE FALA: o que o Lume pode dizer a seguir. Cada alternativa e um no de frase (dados); o realizador
+   escreve-o com a concordancia do foco (a pessoa ou coisa de que se fala). A ordem e a prioridade: o Lume
+   usa a primeira que nao tenha usado nas ultimas respostas. */
+var QUERER_FALAR={forma:"Pergunta",v:{lema:"querer",pess:"2s"},compl:["falar mais",{forma:"Pron",prep:"de"}]};
+var COMO_E={forma:"Pergunta",v:{lema:"ser",pess:"obj"},fronte:["Como"],suj:{foco:true},inv:true};
+D.atos={
+ marcas:["","Então","Ora,"],
+ seguir:{
+  relacao_unico:[
+   {id:"nome",espera:"nome",no:{forma:"Pergunta",v:{lema:"chamar",pess:"obj",refl:"se"},fronte:["Como"]}},
+   {id:"como_e",no:COMO_E},
+   {id:"falar_mais",no:QUERER_FALAR}],
+  relacao_vago:[
+   {id:"como_e",no:COMO_E},
+   {id:"falar_mais",no:QUERER_FALAR}],
+  coisa:[
+   {id:"como_e",no:COMO_E},
+   {id:"gostar",no:{forma:"Pergunta",v:{lema:"gostar",pess:"2s"},compl:[{forma:"Pron",prep:"de"}]}},
+   {id:"falar_mais",no:QUERER_FALAR}]
+ }
+};
+/* seguimentos simples (segunda frase): varias alternativas, sem repetir a das ultimas respostas */
 D.seg={
- estado_neg:["Queres contar o que aconteceu?"],
- estado_pos:["Ainda bem!"],
- estado_neu:["Diz-me mais, estou a ouvir."],
- estado_adj_fisico:["Descansar um pouco pode ajudar."],
- conhecem:["Há quanto tempo se conhecem?"]
+ estado_neg:["Queres contar o que aconteceu?","Queres falar sobre isso?","Estou aqui, se quiseres desabafar."],
+ estado_pos:["Ainda bem!","Que bom saber isso.","Queres contar o que aconteceu de bom?"],
+ estado_neu:["Diz-me mais, estou a ouvir.","Queres contar mais?"],
+ estado_adj_fisico:["Descansar um pouco pode ajudar.","Se puderes, descansa um pouco."],
+ estado_outro_neg:["Queres falar sobre isso?","Se quiseres, conta-me o que se passou."],
+ estado_outro_pos:["Ainda bem!","Que bom saber isso."],
+ estado_outro_neu:["Diz-me mais."],
+ conhecem:["Há quanto tempo se conhecem?","Como se conheceram?"]
 };
 root.LumeLinguaDados=D;
 if(typeof module!=="undefined"&&module.exports)module.exports=D;

@@ -111,6 +111,24 @@ Quantas amigas eu tenho? | resp~Disseste-me que tens duas amigas.
 Tenho dois irmãos | resp~Como se chamam
 Os meus irmãos chamam-se paulo e ana | resp~Os teus irmãos chamam-se Paulo e Ana
 Como se chamam os meus irmãos? | resp~Os teus irmãos chamam-se Paulo e Ana
+--- conversa 8: atos de fala e memoria do que ja disse (nao repete abertura nem seguimento)
+Tenho um irmão | resp~Tens um irmão. Como se chama?
+Paulo | resp~O teu irmão chama-se Paulo.
+Tenho uma amiga | resp~Então tens uma amiga. Como é a tua amiga?
+Tenho um primo | resp~Ora, tens um primo. Queres falar mais dele?
+Tenho uma prima | resp~Tens uma prima. Como se chama?
+Tenho dois tios | resp~Como são os teus tios?
+--- conversa 9: coisas
+Tenho um carro | resp~Tens um carro. Como é o teu carro?
+Tenho uma casa | resp~Então tens uma casa. Gostas dela?
+Tenho um telemóvel | resp~Ora, tens um telemóvel. Queres falar mais dele?
+--- conversa 10: vagos e plurais
+Tenho muitos amigos | resp~Como são os teus amigos?
+Tenho amigas | resp~Então tens amigas. Queres falar mais delas?
+--- conversa 11: estados de terceiros (a segunda frase muda)
+A minha irmã está triste | resp~A tua irmã está triste. Queres falar sobre isso?
+O meu pai está triste | resp~Se quiseres, conta-me o que se passou.
+Os meus tios estão tristes | resp~Os teus tios estão tristes.
 --- conversa 1: irmao e amigos
 Tenho um irmão | r=tem; resp~Tens um irmão
 Ele é mais velho que eu | r=comparativo; resp~mais velho do que tu

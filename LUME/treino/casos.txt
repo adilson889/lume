@@ -395,3 +395,7 @@ tenho dois irmãos e uma irmã | como se chamam
 tenho um irmão >> quantos irmãos eu tenho? | disseste-me que tens um irmao
 tenho duas amigas >> quantas amigas eu tenho? | disseste-me que tens duas amigas
 tenho dois irmãos >> os meus irmãos chamam-se paulo e ana >> como se chamam os meus irmãos? | os teus irmaos chamam-se paulo e ana
+tenho um irmão >> tenho uma amiga | entao tens uma amiga. como e a tua amiga
+tenho um carro | como e o teu carro
+tenho um irmão >> tenho dois tios | como sao os teus tios
+tenho dois tios | ^tens dois tios. como se chamam

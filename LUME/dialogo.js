@@ -405,7 +405,7 @@ function festado(){
 }
 function fgravar(){
  if(!FE)return;
- try{var c=JSON.parse(JSON.stringify(FE));c.espera=null;c.factos=c.factos.filter(function(f){return !f.sensivel});localStorage.setItem(FK,JSON.stringify(c))}catch(e){}
+ try{var c=JSON.parse(JSON.stringify(FE));c.espera=null;c.dito=[];c.querNome=false;c.factos=c.factos.filter(function(f){return !f.sensivel});localStorage.setItem(FK,JSON.stringify(c))}catch(e){}
 }
 /* prioridade: o molde de eco nao sabe isto (posse, nome, pertenca, relacao, comparacao); fallback: so se o eco nao respondeu */
 var PRIO={tem:1,chama_se:1,pertence_a:1,relacao:1,comparativo:1},FALL={perdeu:1,ganhou:1,trabalha_em:1,estado:1};
