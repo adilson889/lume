@@ -79,5 +79,6 @@ Cada passo vira casos novos em `LUME/treino/casos.txt`.
 - **Ver e esquecer:** `lista()` inclui os factos (`f:<id>`), por isso as Definições mostram-nos. `esquecer("f:<id>")` tira o facto e o nome que ele deu a uma pessoa. `limpar()` apaga tudo. «O que sabes de mim?» também os lista.
 - **Perguntas do Lume:** quando a lib pergunta «Como se chama?», a resposta seguinte (só o nome) fica ligada a essa pessoa. A pergunta não cria `pend` (`semPend`), para o `resolver` não a usar a completar pedidos antigos.
 - **Como escreve:** as respostas começam a ser calculadas por `LUME/lingua/gerar.js` (nós de frase → texto por regras, com verificador). Se o verificador recusar, usa a frase antiga de `dados.js`.
+- **Fio da conversa:** o que o Lume pergunta pode ficar à espera de resposta (`E.espera`: nome, descrição, sim/não, duração), só para a mensagem seguinte e só na sessão. A resposta é guardada como facto («o meu carro é vermelho», «gosto da minha casa»).
 - **O que já disse:** `E.dito` guarda as últimas respostas (abertura e seguimento) só durante a sessão, para não repetir. Não vai para o `localStorage`.
 - **Limites:** só percebe o que está em `LUME/lingua/dados.js` (cerca de 150 verbos e 70 substantivos). Se não percebe a frase toda, não responde e deixa passar. Ver `LUME/lingua/README.md`.

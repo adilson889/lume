@@ -143,28 +143,37 @@ D.atos={
  seguir:{
   relacao_unico:[
    {id:"nome",espera:"nome",no:{forma:"Pergunta",v:{lema:"chamar",pess:"obj",refl:"se"},fronte:["Como"]}},
-   {id:"como_e",no:COMO_E},
-   {id:"falar_mais",no:QUERER_FALAR}],
+   {id:"como_e",espera:"descricao",no:COMO_E},
+   {id:"falar_mais",espera:"convite",no:QUERER_FALAR}],
   relacao_vago:[
-   {id:"como_e",no:COMO_E},
-   {id:"falar_mais",no:QUERER_FALAR}],
+   {id:"como_e",espera:"descricao",no:COMO_E},
+   {id:"falar_mais",espera:"convite",no:QUERER_FALAR}],
   coisa:[
-   {id:"como_e",no:COMO_E},
-   {id:"gostar",no:{forma:"Pergunta",v:{lema:"gostar",pess:"2s"},compl:[{forma:"Pron",prep:"de"}]}},
-   {id:"falar_mais",no:QUERER_FALAR}]
+   {id:"como_e",espera:"descricao",no:COMO_E},
+   {id:"gostar",espera:"gosto",no:{forma:"Pergunta",v:{lema:"gostar",pess:"2s"},compl:[{forma:"Pron",prep:"de"}]}},
+   {id:"falar_mais",espera:"convite",no:QUERER_FALAR}]
  }
 };
 /* seguimentos simples (segunda frase): varias alternativas, sem repetir a das ultimas respostas */
 D.seg={
- estado_neg:["Queres contar o que aconteceu?","Queres falar sobre isso?","Estou aqui, se quiseres desabafar."],
+ /* texto simples, ou {t:texto, e:"o que espera como resposta"} */
+ estado_neg:[{t:"Queres contar o que aconteceu?",e:"convite"},{t:"Queres falar sobre isso?",e:"convite"},"Estou aqui, se quiseres desabafar."],
  estado_pos:["Ainda bem!","Que bom saber isso.","Queres contar o que aconteceu de bom?"],
  estado_neu:["Diz-me mais, estou a ouvir.","Queres contar mais?"],
  estado_adj_fisico:["Descansar um pouco pode ajudar.","Se puderes, descansa um pouco."],
- estado_outro_neg:["Queres falar sobre isso?","Se quiseres, conta-me o que se passou."],
+ estado_outro_neg:[{t:"Queres falar sobre isso?",e:"convite"},"Se quiseres, conta-me o que se passou."],
  estado_outro_pos:["Ainda bem!","Que bom saber isso."],
  estado_outro_neu:["Diz-me mais."],
- conhecem:["Há quanto tempo se conhecem?","Como se conheceram?"]
+ conhecem:[{t:"Há quanto tempo se conhecem?",e:"duracao"},"Como se conheceram?"],
+ /* respostas ao fio da conversa */
+ fio_convite_sim:["Diz lá, estou a ouvir.","Força, conta-me."],
+ fio_convite_nao:["Tudo bem. Quando quiseres, estou aqui.","Está bem, sem pressa."]
 };
+/* fio da conversa: frases de recurso se o realizador recusar */
+D.resp.fio_gosto_sim=["Fico a saber que gostas disso."];
+D.resp.fio_gosto_nao=["Fico a saber que não gostas disso."];
+D.resp.fio_descricao=["Fico a saber que {np} {verbo} {desc}."];
+D.resp.fio_duracao=["Fico a saber que se conhecem {dur}."];
 root.LumeLinguaDados=D;
 if(typeof module!=="undefined"&&module.exports)module.exports=D;
 })(typeof window!=="undefined"?window:globalThis);

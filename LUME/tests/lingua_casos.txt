@@ -129,6 +129,58 @@ Tenho amigas | resp~Então tens amigas. Queres falar mais delas?
 A minha irmã está triste | resp~A tua irmã está triste. Queres falar sobre isso?
 O meu pai está triste | resp~Se quiseres, conta-me o que se passou.
 Os meus tios estão tristes | resp~Os teus tios estão tristes.
+--- fio 1: Como e? e a descricao
+Tenho um carro | resp~Como é o teu carro?
+é vermelho | resp~Fico a saber que o teu carro é vermelho.
+--- fio 2: Gostas dela? sim
+Tenho um carro | resp~Como é o teu carro?
+é vermelho | resp~vermelho
+Tenho uma casa | resp~Então tens uma casa. Gostas dela?
+gosto muito | resp~Fico a saber que gostas dela.
+--- fio 3: Gostas dela? nao
+Tenho um carro | resp~Como é o teu carro?
+é vermelho | resp~vermelho
+Tenho uma casa | resp~Gostas dela?
+não gosto | resp~Fico a saber que não gostas dela.
+--- fio 4: Queres falar mais dele? sim
+Tenho um irmão | resp~Como se chama
+Paulo | resp~O teu irmão chama-se Paulo.
+Tenho uma amiga | resp~Como é a tua amiga?
+é simpática | resp~Fico a saber que a tua amiga é simpática.
+Tenho um primo | resp~Queres falar mais dele?
+sim | resp~Diz lá, estou a ouvir.
+--- fio 5: Queres falar mais dele? nao
+Tenho um irmão | resp~Como se chama
+Paulo | resp~Paulo
+Tenho uma amiga | resp~Como é a tua amiga?
+é simpática | resp~simpática
+Tenho um primo | resp~Queres falar mais dele?
+não | resp~Tudo bem. Quando quiseres, estou aqui.
+--- fio 6: ha quanto tempo se conhecem
+A Ana é minha vizinha | resp~A Ana é a tua vizinha. Há quanto tempo se conhecem?
+há 5 anos | resp~Fico a saber que se conhecem há 5 anos.
+--- fio 7: desde pequenos
+A Ana é minha vizinha | resp~Há quanto tempo se conhecem?
+desde pequenos | resp~Fico a saber que se conhecem desde pequenos.
+--- fio 8: so a duracao, com numero
+A Ana é minha vizinha | resp~Há quanto tempo se conhecem?
+3 anos | resp~Fico a saber que se conhecem há 3 anos.
+--- fio 9: estado de terceiros e convite
+A minha irmã está triste | resp~Queres falar sobre isso?
+sim | resp~Diz lá, estou a ouvir.
+--- fio 10: resposta que nao se percebe deixa passar
+Tenho um carro | resp~Como é o teu carro?
+não sei | resp=nenhuma
+--- fio 11: uma frase nova em vez da resposta
+Tenho um carro | resp~Como é o teu carro?
+Tenho uma casa | resp~Então tens uma casa
+--- fio 12: a espera so vale para a mensagem seguinte
+Tenho um carro | resp~Como é o teu carro?
+Quantos irmãos eu tenho? | resp~Ainda não me disseste
+é vermelho | resp=nenhuma
+--- fio 13: sim sem pergunta pendente nao faz nada
+sim | resp=nenhuma
+não | resp=nenhuma
 --- conversa 1: irmao e amigos
 Tenho um irmão | r=tem; resp~Tens um irmão
 Ele é mais velho que eu | r=comparativo; resp~mais velho do que tu

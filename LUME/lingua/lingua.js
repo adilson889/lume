@@ -468,10 +468,13 @@ function noPergunta(v,compl,extra){var f=noFrase(v,compl,extra);f.forma="Pergunt
 function recentes(E,campo){return (E.dito||[]).filter(function(x){return x[campo]!==null&&x[campo]!==undefined}).slice(-2).map(function(x){return x[campo]});}
 function escolherAto(E,ids,campo){var rec=recentes(E,campo);for(var i=0;i<ids.length;i++)if(rec.indexOf(ids[i])<0)return i;return 0;}
 function lembrar(E,marca,ato){E.dito=E.dito||[];E.dito.push({m:marca,a:ato});if(E.dito.length>6)E.dito.shift();}
-function segTxt(E,chave){
+function segTxt(E,chave,foco){
  var a=D.seg&&D.seg[chave];if(!a)return null;
- var ids=a.map(function(x,i){return "seg:"+chave+":"+i;}),i=escolherAto(E,ids,"a");
- lembrar(E,null,ids[i]);return a[i];
+ var ids=a.map(function(x,i){return "seg:"+chave+":"+i;}),i=escolherAto(E,ids,"a"),it=a[i];
+ lembrar(E,null,ids[i]);
+ if(typeof it==="string")return it;
+ if(it.e)E.querEspera={tipo:it.e,foco:foco||null,ato:ids[i]};
+ return it.t;
 }
 /* tenta o realizador; se nao puder (ou o verificador recusar), usa a frase antiga */
 function gerar(E,no,chave,campos){
@@ -493,7 +496,7 @@ function responderPosse(E,cl,n0,plur,pool,lista){
  var mi=escolherAto(E,A.marcas.map(function(m){return "m:"+m;}),"m"),marca=A.marcas[mi],ato=alts[ai];
  var no={forma:"Texto",partes:[noFrase(noV("ter","2s"),[{forma:"SNs",lista:cl.os}],marca?{marca:marca}:null),ato.no]};
  var t=(G&&G.pronto)?G.realizar(no,{foco:foco}):null;
- if(t){lembrar(E,"m:"+marca,ato.id);if(ato.espera==="nome"&&!plur)E.querNome=true;return t;}
+ if(t){lembrar(E,"m:"+marca,ato.id);if(ato.espera&&(ato.espera!=="nome"||!plur))E.querEspera={tipo:ato.espera,foco:foco,ato:ato.id};return t;}
  return dizer(E,pool==="coisa"?"posse_coisa":(plur?"posse_relacao_plur":"posse_relacao_sing"),{np:lista});
 }
 function descrever(E,cl){
@@ -566,7 +569,7 @@ function descrever(E,cl){
  if(cl.r==="profissao")return dizer(E,"profissao",{np:renderNP(cl.o)});
  if(cl.r==="chama_se"&&cl.s&&(cl.s.np||cl.s.id)&&cl.o){
   var s2=cl.s.np||npDeEntidade(E,cl.s.id),s2no={tipo:s2.tipo,gen:s2.gen,num:numNP(s2),def:true,dono:s2.dono,cls:s2.cls,disp:s2.disp};
-  return gerar(E,{forma:"Texto",partes:[noFrase(noV("chamar","auto",{refl:"se"}),[{forma:"Lit",texto:cl.o.nome}],{suj:{np:s2no}}),{forma:"Literal",texto:segTxt(E,"conhecem")}]},"nome_outro",{Np:cap(renderNP(s2no)),nome:cl.o.nome});
+  return gerar(E,{forma:"Texto",partes:[noFrase(noV("chamar","auto",{refl:"se"}),[{forma:"Lit",texto:cl.o.nome}],{suj:{np:s2no}}),{forma:"Literal",texto:segTxt(E,"conhecem",s2no)}]},"nome_outro",{Np:cap(renderNP(s2no)),nome:cl.o.nome});
  }
  if(cl.r==="chama_se")return null;
  if(cl.r==="esta_em"&&cl.o&&cl.s==="eu")return dizer(E,"esta_em",{prep:cl.prep,local:cl.o.nome||cl.o.disp||cl.o.tipo});
@@ -586,7 +589,7 @@ function descrever(E,cl){
    var npO=cl.s&&(cl.s.np||(cl.s.id&&npDeEntidade(E,cl.s.id)));
    if(npO&&cl.adj){
     var ck=cl.adj.pol==="neg"?"estado_outro_neg":cl.adj.pol==="pos"?"estado_outro_pos":"estado_outro_neu";
-    return gerar(E,{forma:"Texto",partes:[noFrase(noV(cl.v.l,"auto",{tempo:cl.v.tempo}),[cl.adj.disp].concat(q?[q.trim()]:[]),{suj:{np:npO}}),{forma:"Literal",texto:segTxt(E,ck)}]},ck,{Np:cap(renderNP(npO)),verbo:cl.v.forma,adj:cl.adj.disp,quando:q});
+    return gerar(E,{forma:"Texto",partes:[noFrase(noV(cl.v.l,"auto",{tempo:cl.v.tempo}),[cl.adj.disp].concat(q?[q.trim()]:[]),{suj:{np:npO}}),{forma:"Literal",texto:segTxt(E,ck,npO)}]},ck,{Np:cap(renderNP(npO)),verbo:cl.v.forma,adj:cl.adj.disp,quando:q});
    }
    return null;
   }
@@ -604,7 +607,8 @@ function descrever(E,cl){
  if(cl.r==="relacao"){
   var el=cl.s&&cl.s.id?E.entidades[cl.s.id]:null;
   if(cl.s&&cl.s.np&&cl.s.np.nome){var gA=cl.o.gen;var art=gA==="f"?"A ":gA==="m"?"O ":"";
-   return dizer(E,"ident_relacao_nomeada",{sujeito:art+cl.s.np.nome,np:renderNP({tipo:cl.o.tipo,gen:cl.o.gen,num:"s",def:true,dono:cl.o.dono,cls:cl.o.cls,disp:cl.o.disp})});}
+   var fNo={tipo:cl.o.tipo,gen:cl.o.gen,num:"s",def:true,dono:cl.o.dono,cls:cl.o.cls,disp:cl.o.disp};
+   return art+cl.s.np.nome+" é "+renderNP(fNo)+". "+segTxt(E,"conhecem",fNo);}
   var ele=cl.s&&cl.s.id?(el&&el.gen==="f"?"Ela":"Ele"):"Isso";
   var npR=renderNP({tipo:cl.o.tipo,gen:cl.o.gen,num:"s",def:true,dono:cl.o.dono,cls:cl.o.cls,disp:cl.o.disp});
   var nm=el&&el.nomes.length?" "+el.nomes[0]:"";
@@ -658,21 +662,86 @@ function pareceEnunciado(texto){
  if(/\b(calcula|calcule|determina|determine|resolve|resolva|prova que|mostra que|demonstra)\b/.test(n))return true;
  return /\d\s*[-+*\/x×÷^=]\s*\d/.test(n);
 }
-function processar(texto,estado,opcoes){
- var E=estado||novoEstado(),agora=(opcoes&&opcoes.agora)||Date.now();
- E.turnos=(E.turnos||0)+1;E.querNome=false;
- var esp=E.espera;E.espera=null;
- /* a pessoa respondeu a "Como se chama?" so com o nome */
- if(esp&&esp.turno===E.turnos-1&&E.entidades[esp.id]){
-  var nm=nomeDeResposta(texto);
-  if(nm){
-   var en=E.entidades[esp.id];if(en.nomes.indexOf(nm)<0)en.nomes.push(nm);
-   var frase1=(renderNP(npDeEntidade(E,esp.id))+" chama-se "+nm).replace(/\bteu\b/,"meu").replace(/\btua\b/,"minha").replace(/\bteus\b/,"meus").replace(/\btuas\b/,"minhas");
-   var ft=facto(E,{s:esp.id,r:"chama_se",o:nm,frase:frase1},agora);
-   var cl0={tipo:"afirmacao",texto:String(texto).trim(),r:"chama_se",s:{id:esp.id},o:{nome:nm},v:{l:"chamar",tempo:"pres",pess:"3s",sem:"nome"},espera:true};
-   return {resposta:gerar(E,noFrase(noV("chamar","auto",{refl:"se"}),[{forma:"Lit",texto:nm}],{suj:{np:npDeEntidade(E,esp.id)}}),"nome_fixado",{Np:cap(renderNP(npDeEntidade(E,esp.id))),nome:nm}),delegar:null,clausulas:[cl0],factos:[ft],estado:E};
+/* ---------- fio da conversa: o que a pessoa responde depois de uma pergunta do Lume ---------- */
+function euTxt(x){return x.replace(/\bteus\b/g,"meus").replace(/\btuas\b/g,"minhas").replace(/\bteu\b/g,"meu").replace(/\btua\b/g,"minha");}
+function contrairDe(x){var m=x.match(/^(o|a|os|as) (.*)$/);return m?({o:"do",a:"da",os:"dos",as:"das"}[m[1]]+" "+m[2]):"de "+x;}
+function simNao(t,gosto){
+ if(/^nao (sei|tenho a certeza)/.test(t))return null;
+ if(/^(nao|nunca|nem)\b/.test(t)||/\b(agora nao|nao quero|nao muito|nao gosto)\b/.test(t))return "nao";
+ if(/^(sim|claro|pois|quero|pode ser|com certeza|certamente|ok|bora|vamos|ya)\b/.test(t))return "sim";
+ if(gosto&&/^(gosto|adoro|amo|muito|bastante|imenso)\b/.test(t))return "sim";
+ return null;
+}
+/* "e alto", "ela e muito simpatica", "vermelho": palavras que descrevem; null se for outra coisa */
+function descricaoDe(texto){
+ var t=String(texto||"").trim().replace(/[.!?]+$/,""),m=t.match(/^(?:(?:ele|ela|eles|elas)\s+)?(?:[eé]|s[aã]o)\s+(.+)$/i),resto=m?m[1]:t;
+ if(/^mais\b|\bque\b/i.test(resto))return null;
+ var ts=tokens(resto);if(!ts.length||ts.length>6)return null;
+ for(var i=0;i<ts.length;i++){
+  var w=ts[i];if(PONT.test(w.t))continue;
+  if(!/^[A-Za-zÀ-ÿ]+$/.test(w.t))return null;
+  if(w.n==="e"||/^(muito|bastante|um|uma|pouco|bem|mesmo|super|tao)$/.test(w.n))continue;
+  if(ehFechada(w.n)||has(D.interrog,w.n))return null;
+  if(idx().forma[w.n]&&!idx().adj[w.n])return null;
+ }
+ return resto.toLowerCase();
+}
+/* "ha 5 anos", "desde pequenos", "5 anos", "muito tempo" */
+function duracaoDe(texto){
+ var t=String(texto||"").trim().replace(/[.!?]+$/,""),n=nz(t);
+ if(t.split(/\s+/).length>8)return null;
+ if(/^(ha|desde|faz|ja ha|ja faz|toda a vida)\b/.test(n)||/\b(desde sempre|desde pequen[oa]s?|desde crianc[ao]s?)\b/.test(n))return t.charAt(0).toLowerCase()+t.slice(1);
+ if(/^\d+\s*(anos?|meses|mes|dias?|semanas?)\b/.test(n)||/^(muito|pouco) tempo\b/.test(n))return "há "+t.charAt(0).toLowerCase()+t.slice(1);
+ return null;
+}
+function nomeDeFio(E,esp,texto,agora){
+ var en=esp.id&&E.entidades[esp.id];if(!en)return null;
+ var nm=nomeDeResposta(texto);if(!nm)return null;
+ if(en.nomes.indexOf(nm)<0)en.nomes.push(nm);
+ var frase1=euTxt(renderNP(npDeEntidade(E,esp.id))+" chama-se "+nm);
+ var ft=facto(E,{s:esp.id,r:"chama_se",o:nm,frase:frase1},agora);
+ return {factos:[ft],texto:gerar(E,noFrase(noV("chamar","auto",{refl:"se"}),[{forma:"Lit",texto:nm}],{suj:{np:npDeEntidade(E,esp.id)}}),"nome_fixado",{Np:cap(renderNP(npDeEntidade(E,esp.id))),nome:nm})};
+}
+function respostaFio(E,esp,texto,agora){
+ var tipo=esp.tipo||"nome",t=nz(texto).replace(/[.!?,;]+/g," ").replace(/\s+/g," ").trim(),foco=esp.foco,r=null,fs=[];
+ var G=root.LumeLinguaGerar,ctx={foco:foco};
+ var ficarSaber=function(sub){return noFrase(noV("ficar","1s"),["a saber",{forma:"Sub",conj:"que",frase:sub}]);};
+ if(tipo==="nome"){r=nomeDeFio(E,esp,texto,agora);if(r){fs=r.factos;r=r.texto;}}
+ else if(tipo==="convite"){
+  var v=simNao(t,false);
+  if(v)r=segTxt(E,v==="sim"?"fio_convite_sim":"fio_convite_nao");
+ }else if(tipo==="gosto"&&foco){
+  var g=simNao(t,true);
+  if(g){
+   var neg=g==="nao",np1=renderNP(foco);
+   fs=[facto(E,{s:"eu",r:"gosta_de",o:esp.id||np1,neg:neg,frase:(neg?"não ":"")+"gosto "+contrairDe(euTxt(np1))},agora)];
+   r=gerar(E,ficarSaber(noFrase(noV("gostar","2s",neg?{neg:true}:null),[{forma:"Pron",prep:"de"}])),neg?"fio_gosto_nao":"fio_gosto_sim",{});
+   if(G&&G.pronto){var rr=G.realizar(ficarSaber(noFrase(noV("gostar","2s",neg?{neg:true}:null),[{forma:"Pron",prep:"de"}])),ctx);if(rr)r=rr;}
+  }
+ }else if(tipo==="descricao"&&foco&&esp.id&&E.entidades[esp.id]){
+  var desc=descricaoDe(texto);
+  if(desc){
+   var np2=renderNP(foco),verbo=numNP(foco)==="p"?"são":"é";
+   fs=[facto(E,{s:esp.id,r:"atributo",o:desc,frase:euTxt(np2)+" "+verbo+" "+desc},agora)];
+   r=gerar(E,ficarSaber(noFrase(noV("ser","auto"),[desc],{suj:{np:foco}})),"fio_descricao",{np:np2,verbo:verbo,desc:desc});
+  }
+ }else if(tipo==="duracao"&&foco&&esp.id&&E.entidades[esp.id]){
+  var dur=duracaoDe(texto);
+  if(dur){
+   fs=[facto(E,{s:esp.id,r:"conhece_ha",o:dur,frase:"conheço "+euTxt(renderNP(foco))+" "+dur},agora)];
+   r=gerar(E,ficarSaber(noFrase(noV("conhecer","3p",{refl:"se"}),[dur])),"fio_duracao",{dur:dur});
   }
  }
+ if(!r)return null;
+ var cl0={tipo:"afirmacao",texto:String(texto).trim(),espera:true,esperaTipo:tipo,r:"fio_"+tipo,v:{l:"responder",tempo:"pres",pess:"1s",sem:"resposta"}};
+ return {resposta:r,delegar:null,clausulas:[cl0],factos:fs,estado:E};
+}
+function processar(texto,estado,opcoes){
+ var E=estado||novoEstado(),agora=(opcoes&&opcoes.agora)||Date.now();
+ E.turnos=(E.turnos||0)+1;E.querEspera=null;
+ var esp=E.espera;E.espera=null;
+ /* a pessoa respondeu a uma pergunta minha: percebe-se a resposta a luz da pergunta */
+ if(esp&&esp.turno===E.turnos-1){var rf=respostaFio(E,esp,texto,agora);if(rf)return rf;}
  if(pareceEnunciado(texto)){var ce={tipo:"delegar",delegar:"enunciado",texto:String(texto).trim()};return {resposta:null,delegar:"enunciado",clausulas:[ce],factos:[],estado:E};}
  var cls=analisar(texto,E),respostas=[],novos=[],delegar=null;
  /* esquecer o que expirou */
@@ -683,13 +752,22 @@ function processar(texto,estado,opcoes){
   if(r)respostas.push(r);else if(cl.delegar&&!delegar)delegar=cl.delegar;
  });
  var resp=respostas.join(" ");
- if((E.querNome||/Como se chama\?$/.test(resp))&&novos.length){var u=novos[novos.length-1],alvo=u.r==="relacao"?u.s:u.o;if(E.entidades[alvo])E.espera={id:alvo,turno:E.turnos};}
+ var qe=E.querEspera;E.querEspera=null;
+ if(!qe&&/Como se chama\?$/.test(resp)&&novos.length)qe={tipo:"nome"};
+ if(qe&&resp){
+  var u=novos[novos.length-1],alvo=null;
+  if(u)alvo=u.r==="relacao"?u.s:(E.entidades[u.o]?u.o:(E.entidades[u.s]?u.s:null));
+  if(qe.tipo!=="nome"||(alvo&&E.entidades[alvo]))E.espera={tipo:qe.tipo,id:alvo,foco:qe.foco||null,ato:qe.ato||null,turno:E.turnos};
+ }
  return {resposta:resp||null,delegar:resp?null:(delegar||"sem_resposta"),clausulas:cls,factos:novos,estado:E};
 }
 function explicar(r){
  var cl=((r&&r.clausulas)||[]).filter(function(c){return c.v||c.espera})[0];
  if(!cl)return "Analisei a frase pela gramática.";
- if(cl.espera)return "Respondeste à minha pergunta sobre o nome; guardei-o.";
+ if(cl.espera){
+  var EX={nome:"Respondeste à minha pergunta sobre o nome; guardei-o.",convite:"Respondeste ao meu convite para falar mais.",gosto:"Respondeste se gostas; guardei-o.",descricao:"Descreveste o que te perguntei; guardei a descrição.",duracao:"Disseste há quanto tempo; guardei-o."};
+  return EX[cl.esperaTipo]||"Respondeste à minha pergunta.";
+ }
  var T={pres:"presente",pret:"pretérito",imp:"imperfeito"};
  var t="Li a frase pela gramática: verbo «"+cl.v.l+"» ("+(T[cl.v.tempo]||cl.v.tempo)+"), significado: "+cl.v.sem+".";
  if(r.factos&&r.factos.length)t+=" Guardei "+r.factos.length+(r.factos.length===1?" facto":" factos")+" sobre ti.";

@@ -399,3 +399,9 @@ tenho um irmão >> tenho uma amiga | entao tens uma amiga. como e a tua amiga
 tenho um carro | como e o teu carro
 tenho um irmão >> tenho dois tios | como sao os teus tios
 tenho dois tios | ^tens dois tios. como se chamam
+tenho um carro >> é vermelho | fico a saber que o teu carro e vermelho
+tenho um carro >> é vermelho >> tenho uma casa >> gosto muito | fico a saber que gostas dela
+tenho um carro >> é vermelho >> tenho uma casa >> não gosto | fico a saber que nao gostas dela
+a ana é minha vizinha >> há 5 anos | fico a saber que se conhecem ha 5 anos
+a minha irmã está triste >> sim | diz la, estou a ouvir
+tenho um irmão >> paulo >> tenho uma amiga >> é simpática >> tenho um primo >> sim | diz la, estou a ouvir
