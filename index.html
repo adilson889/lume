@@ -846,7 +846,7 @@ button,a,[role=button],select,summary{touch-action:manipulation}
 <button id=btn-menu onclick=abrirSidebar() aria-label=Menu>
 <svg viewBox="0 0 24 24" fill=none><path d="M4 7h16M4 12h16M4 17h16" stroke=#fff stroke-width=2 stroke-linecap=round /></svg>
 </button>
-<button id=btn-app onclick=abrirAppAndroid() aria-label="Descarregar a app Android"><svg viewBox="0 0 24 24" fill=none><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14" stroke=currentColor stroke-width=2 stroke-linecap=round stroke-linejoin=round /></svg><span>App Android</span></button>
+<!-- <button id=btn-app onclick=abrirAppAndroid() aria-label="Descarregar a app Android"><svg viewBox="0 0 24 24" fill=none><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14" stroke=currentColor stroke-width=2 stroke-linecap=round stroke-linejoin=round /></svg><span>App Android</span></button> -->
 <button id=btn-nova onclick=novaConversa() aria-label="Nova conversa">
 <svg viewBox="0 0 24 24" fill=none><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 20.5l1.5-5.2A8.5 8.5 0 1 1 21 11.5zM12 8.5v6M9 11.5h6" stroke=currentColor stroke-width=2 stroke-linecap=round stroke-linejoin=round /></svg>
 </button>
@@ -1222,7 +1222,7 @@ const c=document.getElementById('modal-corpo');if(!c)return;
 const ul=document.createElement('ul');ul.style.cssText='margin:0;padding-left:18px;line-height:1.6;text-align:left';
 ['Tira foto a um exercício e o Lume lê-o no próprio telemóvel (OCR)','Widget no ecrã inicial, para perguntar de imediato','Partilha texto de outras apps diretamente para o Lume','Conversas e exercícios guardados no telemóvel, também offline','Atalhos no ícone: conversar por voz e nova conversa','Ditado por voz nativo','Notificações de treino'].forEach(function(t){const li=document.createElement('li');li.textContent=t;ul.appendChild(li)});
 c.appendChild(ul);const n=document.createElement('div');n.style.cssText='margin-top:10px;font-size:12px;opacity:.7';n.textContent='O APK está na página de versões (Releases) do Lume no GitHub. Ao instalar, o Android pode pedir para permitires a instalação de apps desta origem.';c.appendChild(n)}
-window.lumeItensMais=window.lumeItensMais||[];window.lumeItensMais.push({nome:"App Android",desc:"Descarregar a app para o telemóvel",cmd:["app","app android","baixar app","descarregar app"],ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14"/></svg>',abrir:function(){abrirAppAndroid()}});
+/* window.lumeItensMais=window.lumeItensMais||[];window.lumeItensMais.push({nome:"App Android",desc:"Descarregar a app para o telemóvel",cmd:["app","app android","baixar app","descarregar app"],ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14"/></svg>',abrir:function(){abrirAppAndroid()}}); */
 function pedirCodigoModelos(){
 abrirModal('Acesso ao Lume X','','<button class="primario" onclick="confirmarCodigoModelos()"><span class="modal-icone">'+IC_CHECK+'</span>Entrar</button><button onclick="fecharModal()"><span class="modal-icone">'+IC_X+'</span>Cancelar</button>');
 const corpo=document.getElementById('modal-corpo');let cr={};try{cr=JSON.parse(localStorage.getItem("lume_painel_cred")||"{}")}catch(e){}

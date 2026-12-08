@@ -820,3 +820,6 @@ Lume - historico de versoes
 - Camada de lingua: o fio da conversa. Quando o Lume pergunta algo, a resposta seguinte e entendida a luz da pergunta: «Como e o teu carro?» -> «e vermelho» (guarda o facto); «Gostas dela?» -> «gosto muito» / «nao gosto»; «Queres falar mais dele?» -> «sim» / «nao»; «Ha quanto tempo se conhecem?» -> «ha 5 anos» / «desde pequenos».
 - A espera so vale para a mensagem imediatamente a seguir; se a resposta nao se percebe ou e outra frase, segue pelo caminho normal. «Sim» e «nao» sem pergunta pendente nao fazem nada.
 - Testes: treino 381, lingua 162, realizador 30.
+
+0.5.149
+- Botao "App Android" do index (topo e item do +) comentado por agora.
