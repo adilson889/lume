@@ -826,3 +826,6 @@ Lume - historico de versoes
 
 0.5.150
 - Inequacoes: lineares e quadraticas com conjunto-solucao em intervalos, e inequacoes com modulo resolvidas por casos (|x-1| >= 2x+1 da ]-inf, 0]). A funcao abs passa a ser aceite nas expressoes.
+
+0.5.151
+- Inequacoes fracionarias com quadro de sinais (zeros do denominador excluidos) e inequacoes com varios modulos, resolvidas por intervalos entre as raizes dos argumentos.

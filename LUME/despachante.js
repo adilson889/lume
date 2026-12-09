@@ -2292,10 +2292,10 @@ function comandoInequacao(q){
   Ls=nb(Ls);Rs=nb(Rs);
   /* modulo: argumento do primeiro abs( ... ) */
   var tot=Ls+"@"+Rs,ia=tot.indexOf("abs(");
-  if(tot.indexOf("abs(",ia+1)>=0&&tot.indexOf("abs(",ia+4)>=0)return null; /* so um modulo */
+  var nAbs=(tot.match(/abs\(/g)||[]).length;
   var arg=null,pre=null;
-  if(ia>=0){var d=0,k;for(k=ia+3;k<tot.length;k++){if(tot.charAt(k)==="(")d++;else if(tot.charAt(k)===")"){d--;if(!d)break}}arg=tot.slice(ia+4,k)}
-  function mk(rep){var t=ia>=0?tot.slice(0,ia)+rep+tot.slice(k+1):tot;var pp=t.split("@");return "("+pp[0]+")-("+pp[1]+")"}
+  if(ia>=0&&nAbs===1){var d=0,k;for(k=ia+3;k<tot.length;k++){if(tot.charAt(k)==="(")d++;else if(tot.charAt(k)===")"){d--;if(!d)break}}arg=tot.slice(ia+4,k)}
+  function mk(rep){var t=ia>=0&&nAbs===1?tot.slice(0,ia)+rep+tot.slice(k+1):tot;var pp=t.split("@");return "("+pp[0]+")-("+pp[1]+")"}
   function fit(str){
    var ast=LD.parse(str),vv=Object.keys(LD.vars(ast));if(vv.some(function(z){return z!==v}))return null;
    var g=function(x){var o={};o[v]=x;return LD.ev(ast,o)},y={};[-2,-1,0,1,2,3].forEach(function(x){y[x]=g(x)});
@@ -2354,6 +2354,59 @@ function comandoInequacao(q){
     if(Math.abs(b-1)>1e-12)o.push(v+" "+TOP[ox]+" "+nf(val));
    }
    return o}
+
+  /* varios modulos: parte-se o eixo nas raizes de cada argumento */
+  if(nAbs>=2){
+   if(nAbs>3||tot.replace(/abs\(/,"").indexOf("abs(")<0)return null;
+   var abs=[],pz=0,ix;
+   while((ix=tot.indexOf("abs(",pz))>=0){var dd=0,jj;for(jj=ix+3;jj<tot.length;jj++){if(tot.charAt(jj)==="(")dd++;else if(tot.charAt(jj)===")"){dd--;if(!dd)break}}
+    var ar=tot.slice(ix+4,jj);if(ar.indexOf("abs(")>=0)return null;abs.push({i:ix,f:jj,a:ar});pz=jj+1}
+   var us=abs.map(function(z){return fit("("+z.a+")")});
+   if(us.some(function(u2){return !u2||Math.abs(u2[2])>1e-12||Math.abs(u2[1])<1e-12}))return null;
+   var rs=us.map(function(u2){return -u2[0]/u2[1]}).filter(function(r,i2,a2){return a2.indexOf(r)===i2}).sort(function(x,y){return x-y});
+   var bounds=[-Infinity].concat(rs,[Infinity]),LM=[enun,"\\text{Pontos onde cada módulo muda de sinal: } "+abs.map(function(z,i2){return "\\left|"+pt(us[i2])+"\\right| \\Rightarrow "+v+" \\in \\{"+nf(-us[i2][0]/us[i2][1])+"\\}"}).join(",\\ ")],uniaoTot=[];
+   function strCaso(sg){var t=tot,off=0;abs.forEach(function(z,i2){var rep=sg[i2]>0?"("+z.a+")":"(-("+z.a+"))";t=t.slice(0,z.i+off)+rep+t.slice(z.f+1+off);off+=rep.length-(z.f+1-z.i)});var pp=t.split("@");return "("+pp[0]+")-("+pp[1]+")"}
+   for(var bi=0;bi<bounds.length-1;bi++){
+    var lo=bounds[bi],hi=bounds[bi+1],mid=isFinite(lo)&&isFinite(hi)?(lo+hi)/2:isFinite(lo)?lo+1:isFinite(hi)?hi-1:0;
+    var sg=us.map(function(u2){return u2[1]*mid+u2[0]>=0?1:-1}),cc=fit(strCaso(sg));if(!cc)return null;
+    var iv=[[lo,hi,isFinite(lo),isFinite(hi)]],sl=inter(resolver(cc),iv);uniaoTot=uniaoTot.concat(sl);
+    LM.push("\\text{Caso "+(bi+1)+": } "+v+" \\in "+fmtI(iv));
+    LM.push(abs.map(function(z,i2){return "\\left|"+pt(us[i2])+"\\right| = "+(sg[i2]>0?pt(us[i2]):"-\\left("+pt(us[i2])+"\\right)")}).join(",\\ "));
+    LM.push(pt(cc)+" "+TOP[op]+" 0");
+    LM.push("S_"+(bi+1)+" = "+fmtI(sl));
+   }
+   var fin2=uniao(uniaoTot);LM.push("S = "+fmtI(fin2));
+   return "**Inequação com módulos** $"+enun+"$\n\n**Definição:** $|u| = u$ se $u \\ge 0$ e $|u| = -u$ se $u < 0$. Os módulos mudam de sinal nas raízes dos argumentos; resolve-se em cada intervalo e unem-se as soluções.\n\n$$\\begin{aligned}&"+LM.join("\\\\")+"\\end{aligned}$$\n\n**Resultado:** $S = "+fmtI(fin2)+"$";
+  }
+  /* fracionaria: N/D op k  =>  P/D op 0, quadro de sinais */
+  (function(){
+   if(nAbs!==0)return;
+   function topDiv(t){var d=0;for(var i=0;i<t.length;i++){var ch=t.charAt(i);if(ch==="(")d++;else if(ch===")")d--;else if(ch==="/"&&d===0)return i}return -1}
+   var iL=topDiv(Ls),iR=topDiv(Rs);if((iL<0)===(iR<0))return;
+   var fr=iL>=0?Ls:Rs,ot=iL>=0?Rs:Ls,ii=iL>=0?iL:iR,Ns=fr.slice(0,ii),Ds=fr.slice(ii+1);
+   var cD=fit("("+Ds+")"),cN=fit("("+Ns+")");if(!cD||!cN)return;
+   var Pst=(iL>=0?"(":"(-1)*(")+"("+Ns+")-("+ot+")*("+Ds+"))",cP=fit(Pst);if(!cP)return;
+   function raizes(c){var a=c[2],b=c[1],c0=c[0];if(Math.abs(a)>1e-12){var D=b*b-4*a*c0;if(Math.abs(D)<1e-12)D=0;if(D<0)return [];if(D===0)return [-b/(2*a)];var sq=Math.sqrt(D);return [(-b-sq)/(2*a),(-b+sq)/(2*a)].sort(function(x,y){return x-y})}return Math.abs(b)>1e-12?[-c0/b]:[]}
+   var rP=raizes(cP),rD=raizes(cD),all=rP.concat(rD).filter(function(r,i2,a2){return a2.indexOf(r)===i2}).sort(function(x,y){return x-y});
+   var bd=[-Infinity].concat(all,[Infinity]),res2=[],LF=[enun,pt(cP)+" "];
+   LF=[enun,"\\frac{"+pt(cP)+"}{"+pt(cD)+"} "+TOP[op]+" 0"];
+   LF.push("\\text{Zeros do numerador: } "+(rP.length?v+" \\in \\{"+rP.map(nf).join(", ")+"\\}":"\\text{nenhum}"));
+   LF.push("\\text{Zeros do denominador (excluídos): } "+(rD.length?v+" \\in \\{"+rD.map(nf).join(", ")+"\\}":"\\text{nenhum}"));
+   function sinal(z){return z>0?"+":"-"}
+   for(var bi=0;bi<bd.length-1;bi++){
+    var lo=bd[bi],hi=bd[bi+1],mid=isFinite(lo)&&isFinite(hi)?(lo+hi)/2:isFinite(lo)?lo+1:isFinite(hi)?hi-1:0;
+    var pv=(cP[2]*mid+cP[1])*mid+cP[0],dv=(cD[2]*mid+cD[1])*mid+cD[0],qv=pv/dv;
+    LF.push(v+" \\in "+fmtI([[lo,hi,false,false]])+":\\ N\\,("+sinal(pv)+"),\\ D\\,("+sinal(dv)+"),\\ \\frac{N}{D}\\,("+sinal(qv)+")");
+    if(pos?qv>0:qv<0)res2.push([lo,hi,false,false]);
+   }
+   if(inclu)rP.forEach(function(r){if(rD.indexOf(r)<0)res2.push([r,r,true,true])});
+   var sf=uniao(res2.map(function(iv){return iv.slice()}));
+   /* fecha os extremos que sao zeros do numerador */
+   if(inclu)sf.forEach(function(iv){rP.forEach(function(r){if(rD.indexOf(r)<0){if(iv[0]===r)iv[2]=true;if(iv[1]===r)iv[3]=true}})});
+   LF.push("S = "+fmtI(sf));
+   window.__ineqFr="**Inequação fracionária** $"+enun+"$\n\n**Método:** passar tudo para um lado, estudar o sinal do numerador e do denominador num quadro de sinais; os zeros do denominador ficam sempre de fora.\n\n$$\\begin{aligned}&"+LF.join("\\\\")+"\\end{aligned}$$\n\n**Resultado:** $S = "+fmtI(sf)+"$";
+  })();
+  if(window.__ineqFr){var rf=window.__ineqFr;window.__ineqFr=null;return rf}
   var solT;
   if(arg===null){
    var c=fit(mk(""));if(!c)return null;
