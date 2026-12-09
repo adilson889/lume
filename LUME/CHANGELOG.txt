@@ -857,3 +857,7 @@ Lume - historico de versoes
 
 0.5.160
 - Aviso no Discord: endereco de diagnostico. GET /api/visita diz se a funcao esta no ar e se o webhook chegou (sem mostrar o URL); GET /api/visita?testar=1 manda uma mensagem de teste ao Discord e diz o que ele respondeu (204, 404, 401...). O URL do webhook tolera espacos e aspas coladas na Vercel. Passos em LUME/VISITAS.md.
+
+0.5.161
+- Aviso no Discord: o link normal (index.html) tambem avisa quando alguem entra, uma vez por sessao, como a app (mobile.html). O aviso de Baixar continua. So no site oficial e sem enviar mensagens, nomes nem conversas.
+- sw.js: nova VERSAO para os dispositivos receberem o visita.js novo.

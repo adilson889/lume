@@ -1,11 +1,11 @@
 # Aviso de visitas no Discord
 
 Dois avisos, no teu canal do Discord:
-- **mobile.html** (a app e o Lume no telemovel): basta entrar, uma vez por sessao. Ex.: `Nova visita · AO · app Android · /mobile.html · 390px · pt-PT`
-- **index.html** (o site): nao avisa ao entrar; avisa quando alguem clica em **Baixar** na janela "Lume para Android". Ex.: `Clicou em Baixar app · AO · navegador · /index.html · 1280px · pt-PT`
+- **Entrar** (tanto no link normal, `index.html`, como na app, `mobile.html`): basta entrar, uma vez por sessao. Ex.: `Nova visita · AO · app Android · /mobile.html · 390px · pt-PT` ou `Nova visita · AO · navegador · / · 1280px · pt-PT`
+- **Baixar** (so no site): avisa quando alguem clica em **Baixar** na janela "Lume para Android". Ex.: `Clicou em Baixar app · AO · navegador · /index.html · 1280px · pt-PT`
 
 ## Como funciona
-1. `LUME/visita.js` faz um pedido a `/api/visita` quando alguem entra no `mobile.html` (uma vez por sessao) ou clica em Baixar no `index.html`. So no site oficial (`chat-lume.vercel.app`).
+1. `LUME/visita.js` faz um pedido a `/api/visita` quando alguem entra no site ou na app (uma vez por sessao) ou clica em Baixar no `index.html`. So no site oficial (`chat-lume.vercel.app`).
 2. `api/visita.js` (funcao da Vercel) valida o pedido e envia a linha para o Discord. O endereco do webhook fica so no servidor.
 3. Nao e guardado nada: nem IP, nem nomes, nem mensagens. O pais vem da Vercel. A cidade so aparece se puseres `VISITA_CIDADE=1`.
 
@@ -20,7 +20,7 @@ Nao partilhes o URL do webhook (nem no chat, nem no GitHub). Se vazar, apaga o w
 ## Se nao aparece nada no Discord
 1. Abre `https://chat-lume.vercel.app/api/visita` no navegador. Se aparecer `{"funcao":"ok","webhook":"configurado"}`, a funcao esta no ar e o webhook chegou. Se aparecer "em falta", a variavel nao chegou a este deploy: confirma o nome exato `DISCORD_WEBHOOK_URL`, que esta marcada para **Production**, e faz **Redeploy**.
 2. Abre `https://chat-lume.vercel.app/api/visita?testar=1`: manda uma mensagem de teste ao Discord e diz o que o Discord respondeu (204 = enviado; 404 = o webhook foi apagado ou o URL esta errado; 401 = URL incompleto).
-3. Se o teste chega mas as visitas nao: o `index.html` so avisa ao clicar em **Baixar** (menu "App Android"), e o `mobile.html` so avisa uma vez por sessao (fecha e abre de novo). Abre o site duas vezes se o service worker ainda tiver a versao antiga.
+3. Se o teste chega mas as visitas nao: o aviso de entrada so sai uma vez por sessao (fecha o separador e abre de novo, ou usa um separador anonimo). Abre o site duas vezes se o service worker ainda tiver a versao antiga.
 
 ## As tuas visitas
 Avisa sempre, inclusive quando es tu a entrar (so nao avisa em localhost, previews e automatismos). Nao ha marca de dono.

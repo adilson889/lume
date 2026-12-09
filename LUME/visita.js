@@ -1,6 +1,6 @@
 /* Avisa o servidor (api/visita.js) de duas coisas, so no site oficial:
-   - mobile.html (a app e o Lume no telemovel): avisa quando alguem entra, uma vez por sessao;
-   - index.html (o site): nao avisa ao entrar; avisa quando alguem clica em "Baixar" na janela "Lume para Android".
+   - quando alguem entra, uma vez por sessao, tanto no link normal (index.html) como na app (mobile.html);
+   - quando alguem clica em "Baixar" na janela "Lume para Android" (index.html).
    Nao envia mensagens, nomes nem conversas: so o evento, a pagina, a largura do ecra, a lingua e o tipo (navegador, PWA ou app). */
 (function () {
   "use strict";
@@ -23,10 +23,8 @@
   }
   /* chamado pelo botao "Baixar" do index.html */
   window.lumeAvisarBaixar = function () { if (oficial()) enviar("baixar"); };
-  /* mobile.html: basta entrar */
-  if (/mobile\.html$/.test(String(location.pathname || ""))) {
-    if (!oficial()) return;
-    try { if (sessionStorage.getItem("lume_visita")) return; sessionStorage.setItem("lume_visita", "1"); } catch (e) { return; }
-    enviar("visita");
-  }
+  /* index.html (link normal) e mobile.html (app): basta entrar, uma vez por sessao */
+  if (!oficial()) return;
+  try { if (sessionStorage.getItem("lume_visita")) return; sessionStorage.setItem("lume_visita", "1"); } catch (e) { return; }
+  enviar("visita");
 })();

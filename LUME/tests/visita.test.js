@@ -50,8 +50,9 @@ async function t(nome, f) { try { enviados.length = 0; await f(); console.log("o
   await t("cliente (mobile): avisa uma vez por sessao", async function () { var c = cliente({}); assert.strictEqual(c.beacons.length, 1); assert.strictEqual(c.de().length, 1); });
   await t("cliente: nao avisa fora do site oficial", async function () { assert.strictEqual(cliente({ host: "localhost" }).beacons.length, 0); assert.strictEqual(cliente({ host: "adilson889.github.io" }).beacons.length, 0); });
   await t("cliente: avisa sempre (tambem o dono) e nao avisa para automatismos", async function () { assert.strictEqual(cliente({ dono: true }).beacons.length, 1); assert.strictEqual(cliente({ webdriver: true }).beacons.length, 0); });
-  await t("cliente (site): entrar no index.html nao avisa", async function () { assert.strictEqual(cliente({ path: "/index.html" }).beacons.length, 0); assert.strictEqual(cliente({ path: "/" }).beacons.length, 0); });
-  await t("cliente (site): o botao Baixar avisa", async function () { var c = cliente({ path: "/index.html" }); c.ctx.lumeAvisarBaixar(); assert.strictEqual(c.beacons.length, 1); });
+  await t("cliente (site): entrar no link normal avisa (/ e /index.html), uma vez por sessao", async function () { assert.strictEqual(cliente({ path: "/index.html" }).beacons.length, 1); var c = cliente({ path: "/" }); assert.strictEqual(c.beacons.length, 1); assert.strictEqual(c.de().length, 1); });
+  await t("cliente (site): entrar fora do site oficial nao avisa", async function () { assert.strictEqual(cliente({ path: "/", host: "localhost" }).beacons.length, 0); });
+  await t("cliente (site): o botao Baixar avisa (alem do aviso de entrada)", async function () { var c = cliente({ path: "/index.html" }); assert.strictEqual(c.beacons.length, 1); c.ctx.lumeAvisarBaixar(); assert.strictEqual(c.beacons.length, 2); });
   await t("cliente (site): o botao Baixar nao avisa fora do site oficial", async function () { var a = cliente({ path: "/index.html", host: "localhost" }); a.ctx.lumeAvisarBaixar(); assert.strictEqual(a.beacons.length, 0); });
   console.log(falhas ? "\nFALHAS: " + falhas : "\nTUDO OK");
   process.exit(falhas ? 1 : 0);
