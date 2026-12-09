@@ -848,3 +848,6 @@ Lume - historico de versoes
 
 0.5.157
 - Limites (LUME/limites.js): motor novo, exacto e verificado. Substituicao directa, 0/0 racional (factorizar x-a), 0/0 com raizes (conjugado), 0/0 com sin, cos, tan, exp e ln (serie), k/0 com limites laterais (existe ou nao), x tende para +-infinito (termos de maior grau, inclusive raiz menos x). Cada resposta e confirmada numericamente dos dois lados; se nao confirmar, passa ao metodo antigo. Passos numa linha cada; explicacao no painel de pensamento. 16 casos novos em treino/casos.txt (420/420).
+
+0.5.158
+- Limites: entende como as pessoas escrevem. Raiz com o simbolo √ (com ou sem parenteses, ex.: √2x, √(x+4)), colchetes lim [x->0], lim(x->2)(...), infinito escrito como ∞, inf, infinito, oo ou 00, x² e π. A raiz aparece desenhada como raiz no resultado. "raiz de x+9" sem parenteses e ambiguo: o Lume faz uma sondagem com as duas leituras, raiz de (x+9) ou raiz de x mais 9, e resolve a que escolheres. 7 casos novos (427/427).

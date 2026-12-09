@@ -138,21 +138,24 @@ function serie(e,x,a){var i,r,t,b;
 /* ---------- pedido ---------- */
 function pedido(q){
  var t=String(q||"").trim();if(!t||t.length>170)return null;
- t=t.replace(/\\left|\\right|\\displaystyle|\\,|\\!/g,"").replace(/\\to|\\rightarrow|→|⟶|-->|=>/g,"->").replace(/\\infty|∞/g,"inf").replace(/²/g,"^2").replace(/³/g,"^3").replace(/√/g,"sqrt").replace(/[·×]/g,"*").replace(/\\cdot/g,"*")
+ var am=/raiz\s+(?:quadrada\s+)?d[eao]\s+([a-z0-9.^]+)\s*([+\-]\s*[a-z0-9.^]+)(?![a-z0-9(])/i.exec(t);
+ if(am&&/(^|[^a-z])lim(ite|ites)?([^a-z]|$)/i.test(t)){var tk=am[1],ex=am[2].replace(/\s+/g,"");
+  return {amb:[{rot:"\u221a("+tk+ex+")",q:t.replace(am[0],"\u221a("+tk+ex+")")},{rot:"\u221a"+tk+ex,q:t.replace(am[0],"\u221a"+tk+ex)}]}}
+ t=t.replace(/\\left|\\right|\\displaystyle|\\,|\\!/g,"").replace(/\\to|\\rightarrow|→|⟶|-->|=>/g,"->").replace(/\\infty|∞/g,"inf").replace(/²/g,"^2").replace(/³/g,"^3").replace(/√\s*\(/g,"sqrt(").replace(/√\s*([a-z0-9.]+(?:\^\{?\d+\}?)?)/gi,"sqrt($1)").replace(/raiz\s+quadrada\s+d[eao]\s*/gi,"sqrt ").replace(/raiz\s+d[eao]\s*/gi,"sqrt ").replace(/raiz\s*\(/gi,"sqrt(").replace(/\[/g,"(").replace(/\]/g,")").replace(/π/g,"pi").replace(/[·×]/g,"*").replace(/\\cdot/g,"*")
   .replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g,"(($1)/($2))").replace(/\\(sin|cos|tan|ln|log|exp|sqrt)/g,"$1").replace(/\\lim/g,"lim").replace(/[−–]/g,"-").replace(/\$/g,"");
  var n=t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
  if(!/(^|[^a-z])(lim|limite|limites)([^a-z]|$)/.test(n))return null;
  if(/\b(velocidade|idade|credito|peso|tempo|vitesse)\b/.test(n)&&!/->|tende/.test(n))return null;
- var re=/([a-z])\s*(?:->|tende(?:ndo)?\s*(?:para|a|à|pra)?)\s*(?:\^?\{?\s*)?(\+|-)?\s*(inf(?:inito)?|\d+(?:[.,]\d+)?\s*\/\s*\d+|\d+(?:[.,]\d+)?|\d*\s*\*?\s*pi(?:\s*\/\s*\d+)?)(?:\s*\^\s*\{?\s*([+-])\s*\}?|([+-])(?![\d(a-z.]))?/i;
+ var re=/([a-z])\s*(?:->|tende(?:ndo)?\s*(?:para|a|à|pra)?)\s*(?:\^?\{?\s*)?(\+|-)?\s*(inf(?:init[oy])?|o{2}|0{2,}|\d+(?:[.,]\d+)?\s*\/\s*\d+|\d+(?:[.,]\d+)?|\d*\s*\*?\s*pi(?:\s*\/\s*\d+)?)(?:\s*\^\s*\{?\s*([+-])\s*\}?|([+-])(?![\d(a-z.]))?/i;
  var m=re.exec(t);if(!m)return null;
  var x=m[1].toLowerCase(),sg=m[2]==="-"?-1:1,raw=m[3].toLowerCase().replace(/\s+/g,""),pt;
- if(/^inf/.test(raw))pt={inf:sg,val:sg*Infinity,tex:(sg<0?"-":"+")+"\\infty",rat:false};
+ if(/^(inf|oo|00)/.test(raw))pt={inf:sg,val:sg*Infinity,tex:(sg<0?"-":"+")+"\\infty",rat:false};
  else if(/pi/.test(raw)){var mp=/^(\d*)\*?pi(?:\/(\d+))?$/.exec(raw);if(!mp)return null;var k=(mp[1]===""?1:parseFloat(mp[1]))*sg,dd=mp[2]?parseFloat(mp[2]):1;
   pt={inf:0,val:k*Math.PI/dd,tex:(k<0?"-":"")+(Math.abs(k)===1?"":Math.abs(k))+"\\pi"+(dd===1?"":"/"+dd),rat:false}}
  else{var v;if(raw.indexOf("/")>=0){var pp=raw.split("/");v=parseFloat(pp[0].replace(",","."))/parseFloat(pp[1])}else v=parseFloat(raw.replace(",","."));v*=sg;if(!isFinite(v))return null;pt={inf:0,val:v,tex:fmt(v),rat:true}}
  var side=0,sd=m[4]||m[5];if(sd)side=sd==="+"?1:-1;
  if(/pela\s+direita|lateral\s+direit|\bpor\s+valores\s+superiores/.test(n))side=1;else if(/pela\s+esquerda|lateral\s+esquerd|\bpor\s+valores\s+inferiores/.test(n))side=-1;
- var e=t.replace(m[0],"").replace(/(^|[^a-z])(?:lim|limites?)(?![a-z])/ig,"$1").replace(/[_{}]/g,"").replace(/pela\s+(direita|esquerda)|lateral\s+(direit[ao]|esquerd[ao])/ig,"");
+ var e=t.replace(m[0],"").replace(/(^|[^a-z])(?:lim|limites?)(?![a-z])/ig,"$1").replace(/[_{}]/g,"").replace(/\(\s*\)/g,"").replace(/pela\s+(direita|esquerda)|lateral\s+(direit[ao]|esquerd[ao])/ig,"");
  var go=true,old;
  do{old=e;e=e.replace(/^(?:[\s:,;.=]+|(?:calcul\w*|determin\w*|ach\w*|resolv\w*|qual|valor|[eé]|o|a|do|da|de|quando|se|com|para|fun[cç][aã]o|que|mostra|faz|fa[cç]a|pf|por favor)(?![a-z0-9(]))+/i,"")}while(e!==old);
  e=e.replace(/\s*\b(?:quando|se|com|para)\s*$/i,"").replace(/[\s?!.,;:]+$/,"").replace(/=\s*\??$/,"").replace(/^(?:f|y|g|h)\s*(?:\(\s*[a-z]\s*\))?\s*=\s*/i,"").trim();
@@ -312,10 +315,16 @@ function infinito(e,x,pt,side){
  if(e2===0){var ct2=fmt(rt);if(ct2===null)return null;L.push(ct2);return {kind:"fin",v:rt,L:L,rac:"Comparei os termos dominantes (a raiz de x^2 comporta-se como |x|): o limite é a razão dos coeficientes."}}
  var sg2=cr>0?1:-1;L.push(infTex(sg2));return {kind:"inf",s:sg2,L:L,rac:"O numerador cresce mais depressa que o denominador: limite infinito."}}
 
+function nz(e){if(!e||typeof e!=="object")return e;var o={};for(var k in e){var v=e[k];o[k]=Array.isArray(v)?v.map(nz):(v&&typeof v==="object"?nz(v):v)}
+ if(o.k==="^"){var n=cv(e.b);if(n!==null&&Math.abs(n-0.5)<1e-12)o.b={k:"n",v:0.5}}return o}
 function resolver(q,FL){
  try{
   var d=LD();if(!d)return null;
   var p=pedido(q);if(!p)return null;
+  if(p.amb){var okq=p.amb.every(function(z){var w=pedido(z.q);return w&&!w.amb});if(!okq)return null;
+   var esc=function(z){return z.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;")};
+   var op=p.amb.map(function(z){return '<div class="ask-opcao" role="button" data-botql-ask="'+esc(z.q)+'">'+esc(z.rot)+"</div>"}).join("");
+   return {texto:"",html:'<div class="ask-intro">Não tenho a certeza do que queres dentro da raiz. Qual destas expressões é a tua?</div><div class="ask-opcoes">'+op+"</div>",rac:"A raiz escrita por extenso, sem parênteses, pode ser lida de duas formas; perguntei qual é a certa em vez de adivinhar.",expl:""}}
   var e=d.parse(p.expr),vs=Object.keys(d.vars(e));
   if(vs.length!==1||vs[0]!==p.x)return null;
   var r=null,x=p.x,pt=p.pt;
@@ -323,7 +332,7 @@ function resolver(q,FL){
   if(!r)return null;
   if(pt.inf&&(r.kind==="lat"))return null;
   if(!verificar(e,x,pt,pt.inf?0:p.side,r))return null;
-  var ft=d.tex(e);if(e.k==="+")ft="\\left("+ft+"\\right)";var L0=lim(x,pt,pt.inf?0:p.side),fin;
+  var ft=d.tex(nz(e));if(e.k==="+")ft="\\left("+ft+"\\right)";var L0=lim(x,pt,pt.inf?0:p.side),fin;
   var linhas=r.L.filter(function(z,i,A){return z!==(i?A[i-1]:ft)});if(!linhas.length)linhas=r.L.slice(-1);
   var resTxt;
   if(r.kind==="fin")resTxt=fmt(r.v);else if(r.kind==="inf")resTxt=infTex(r.s);else resTxt=null;

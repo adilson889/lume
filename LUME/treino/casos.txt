@@ -444,3 +444,10 @@ lim x->0 (e^x-1)/x | = 1
 lim x->0 (x-sin(x))/x^3 | frac\{1\}\{6\}
 lim x->inf 5/x | = 0
 lim x->-2 (x^2+x-2)/(x^2-4) | frac\{3\}\{4\}
+lim [x->00 ] √2x | = \+\\infty
+lim [x->0] √(x+4) | L = 2
+lim x→∞ (√(x^2+x) - x) | frac\{1\}\{2\}
+limite de √x quando x tende para 4 | L = 2
+lim(x->2)(x²-4)/(x-2) | L = 4
+lim x->oo 1/x | L = 0
+lim x->0 raiz de x+9 | Qual destas
