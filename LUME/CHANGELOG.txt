@@ -845,3 +845,6 @@ Lume - historico de versoes
 
 0.5.156
 - Formulas ensinadas: envio para o servidor (pendente ate aprovacao) e leitura das aprovadas
+
+0.5.157
+- Limites (LUME/limites.js): motor novo, exacto e verificado. Substituicao directa, 0/0 racional (factorizar x-a), 0/0 com raizes (conjugado), 0/0 com sin, cos, tan, exp e ln (serie), k/0 com limites laterais (existe ou nao), x tende para +-infinito (termos de maior grau, inclusive raiz menos x). Cada resposta e confirmada numericamente dos dois lados; se nao confirmar, passa ao metodo antigo. Passos numa linha cada; explicacao no painel de pensamento. 16 casos novos em treino/casos.txt (420/420).
