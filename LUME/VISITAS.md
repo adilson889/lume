@@ -17,8 +17,8 @@ Dois avisos, no teu canal do Discord:
 
 Nao partilhes o URL do webhook (nem no chat, nem no GitHub). Se vazar, apaga o webhook no Discord e cria outro.
 
-## Nao te avisar das tuas visitas
-No navegador do teu telemovel, na consola, ou numa pagina de teste: `localStorage.setItem("lume_dono","1")`.
+## As tuas visitas
+Avisa sempre, inclusive quando es tu a entrar (so nao avisa em localhost, previews e automatismos). Nao ha marca de dono.
 
 ## Limites
 - So conta quem abre o site oficial. O GitHub Pages de teste, o localhost e as previews da Vercel nao contam.

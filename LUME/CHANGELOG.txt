@@ -851,3 +851,6 @@ Lume - historico de versoes
 
 0.5.158
 - Limites: entende como as pessoas escrevem. Raiz com o simbolo √ (com ou sem parenteses, ex.: √2x, √(x+4)), colchetes lim [x->0], lim(x->2)(...), infinito escrito como ∞, inf, infinito, oo ou 00, x² e π. A raiz aparece desenhada como raiz no resultado. "raiz de x+9" sem parenteses e ambiguo: o Lume faz uma sondagem com as duas leituras, raiz de (x+9) ou raiz de x mais 9, e resolve a que escolheres. 7 casos novos (427/427).
+
+0.5.159
+- Aviso no Discord: removida a marca de dono (lume_dono). Agora avisa sempre, tambem quando es tu a entrar (continua sem avisar em localhost, previews e automatismos).

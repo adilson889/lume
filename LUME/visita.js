@@ -5,7 +5,7 @@
 (function () {
   "use strict";
   function oficial() {
-    try { return location.hostname === "chat-lume.vercel.app" && !navigator.webdriver && localStorage.getItem("lume_dono") !== "1"; }
+    try { return location.hostname === "chat-lume.vercel.app" && !navigator.webdriver; }
     catch (e) { return false; }
   }
   function enviar(evento) {
