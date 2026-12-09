@@ -10,7 +10,13 @@ function LD(){return window.lumeLD}
 function norm(t){return String(t||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"")}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function toast(m){try{mostrarToast(m)}catch(e){}}
-function ler(){try{var a=JSON.parse(localStorage.getItem(CHAVE)||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}}
+function lerLocal(){try{var a=JSON.parse(localStorage.getItem(CHAVE)||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}}
+var CHS="lume_formulas_srv";
+function lerSrv(){try{var a=JSON.parse(localStorage.getItem(CHS)||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}}
+function ler(){var l=lerLocal(),n=l.map(function(z){return norm(z.nome)});return l.concat(lerSrv().filter(function(z){return n.indexOf(norm(z.nome))<0}))}
+function sincronizar(){try{fetch("/api/lume/formulas").then(function(r){return r.json()}).then(function(d){if(d&&d.sucesso&&Array.isArray(d.formulas))localStorage.setItem(CHS,JSON.stringify(d.formulas))}).catch(function(){})}catch(e){}}
+function enviar(rec){try{fetch("/api/lume/formulas",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({nome:rec.nome,eq:rec.eq,simbolos:rec.simbolos,exemplo:rec.exemplo,autor:rec.autor})}).then(function(r){return r.json()}).then(function(d){if(d&&d.sucesso)toast("Enviada para aprovação.")}).catch(function(){})}catch(e){}}
+sincronizar();
 function gravar(a){try{localStorage.setItem(CHAVE,JSON.stringify(a))}catch(e){}}
 
 /* ---------- unidades simples ---------- */
@@ -201,9 +207,9 @@ function abrir(){
  var bt=el("div","fr-bt"),bT=el("button","fr-b","Testar"),bG=el("button","fr-b p","Guardar");bT.type=bG.type="button";bG.disabled=true;bt.appendChild(bT);bt.appendChild(bG);c.appendChild(bt);
  c.appendChild(el("label",null,"As tuas fórmulas"));var lst=el("div","fr-lst");c.appendChild(lst);
  function mostrar(t,k){msg.style.display="";msg.className="fr-msg"+(k?" "+k:"");msg.textContent=t}
- function lista(){lst.textContent="";var fs=ler();if(!fs.length){lst.appendChild(el("small",null,"Ainda não ensinaste nenhuma."));return}
+ function lista(){lst.textContent="";var fs=lerLocal();if(!fs.length){lst.appendChild(el("small",null,"Ainda não ensinaste nenhuma."));return}
   fs.forEach(function(f,i){var it=el("div","it"),d=el("div");d.appendChild(el("b",null,f.nome));d.appendChild(el("small",null,f.eq));it.appendChild(d);
-   var b=el("button","fr-b","Apagar");b.type="button";b.style.flex="none";b.style.padding="8px 14px";b.onclick=function(){var a=ler();a.splice(i,1);gravar(a);lista()};it.appendChild(b);lst.appendChild(it)})}
+   var b=el("button","fr-b","Apagar");b.type="button";b.style.flex="none";b.style.padding="8px 14px";b.onclick=function(){var a=lerLocal();a.splice(i,1);gravar(a);lista()};it.appendChild(b);lst.appendChild(it)})}
  function refazer(){
   var an=analisar(eq.value);anAtual=an.erro?null:an;
   simsBox.textContent="";exBox.textContent="";bG.disabled=true;
@@ -230,9 +236,9 @@ function abrir(){
   mostrar(txt,"ok");bG.disabled=false;res.f=f;
  };
  bG.onclick=function(){
-  if(!res||res.erros.length||!res.f)return;var a=ler();
+  if(!res||res.erros.length||!res.f)return;var a=lerLocal();
   var rec={id:Date.now().toString(36),nome:res.f.nome,eq:res.f.eq,simbolos:res.f.simbolos,exemplo:res.f.exemplo,autor:"",criada:new Date().toISOString()};
-  a=a.filter(function(z){return norm(z.nome)!==norm(rec.nome)});a.push(rec);gravar(a);
+  a=a.filter(function(z){return norm(z.nome)!==norm(rec.nome)});a.push(rec);gravar(a);enviar(rec);
   toast("Fórmula guardada. Experimenta pedir: "+rec.nome);lista();bG.disabled=true;
  };
  lista();document.body.appendChild(ui);
