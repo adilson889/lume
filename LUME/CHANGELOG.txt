@@ -870,3 +870,6 @@ Lume - historico de versoes
 - Aviso no Discord: GET /api/visita?ver=1 mostra contadores (pedidos recebidos, enviados e recusados com o motivo) para perceber porque um aviso nao chegou. Sem IPs, nomes nem texto.
 - sw.js: nova VERSAO.
 - Formulario de formulas refeito: letras com maiusculas/minusculas (E, M), pre-visualizacao, palavras-chave por letra, exemplo de problema (enunciado validado), comentario no painel, gerar exemplo
+
+0.5.165
+- Formulas ensinadas: simbolos com varias letras (v0, Ek, s0), escritos com indices (v_0, E_k)

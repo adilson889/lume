@@ -33,6 +33,10 @@ function converter(v,de,para){
 
 /* ---------- equacao ---------- */
 function limpar(eq){return String(eq||"").replace(/[−–]/g,"-").replace(/×/g,"*").replace(/÷/g,"/").replace(/²/g,"^2").replace(/³/g,"^3").replace(/,/g,".").replace(/\s+/g,"")}
+function TN(k){if(k.length===1)return k;var m=/^([A-Za-z])_?([A-Za-z0-9]+)$/.exec(k);return m?m[1]+"_{"+m[2]+"}":"\\mathrm{"+k.replace(/_/g,"\\_")+"}"}
+function T(nd){var mp={},n=0;(function w(x){if(!x||typeof x!=="object")return;if(Array.isArray(x)){x.forEach(w);return}if(x.k==="v"&&x.n.length>1&&!mp[x.n])mp[x.n]=String.fromCharCode(57344+n++);Object.keys(x).forEach(function(k){w(x[k])})})(nd);
+ var cp=function(x){if(!x||typeof x!=="object")return x;if(Array.isArray(x))return x.map(cp);var o={};Object.keys(x).forEach(function(k){o[k]=cp(x[k])});if(x.k==="v"&&mp[x.n])o.n=mp[x.n];return o};
+ var t=LD().tex(cp(nd));Object.keys(mp).forEach(function(k){t=t.split(mp[k]).join(TN(k))});return t}
 var FUN=/^(sqrt|sin|cos|tan|ln|log|exp|abs|pi)$/;
 function ren(n,rev){if(!n||typeof n!=="object")return n;if(Array.isArray(n))return n.map(function(z){return ren(z,rev)});var o={};Object.keys(n).forEach(function(k){o[k]=ren(n[k],rev)});if(n.k==="v"&&rev[n.n])o.n=rev[n.n];return o}
 function analisar(eq){
@@ -40,18 +44,18 @@ function analisar(eq){
  if(/[^A-Za-z0-9_+\-*\/^().=]/.test(t))return {erro:"Há símbolos que não percebo na equação."};
  var p=t.split("=");if(!p[0]||!p[1])return {erro:"Falta um lado da equação."};
  var reais=[],er=null;
- (t.match(/[A-Za-z]+[0-9_]*/g)||[]).forEach(function(tk){
+ (t.match(/[A-Za-z][A-Za-z0-9_]*/g)||[]).forEach(function(tk){
   if(FUN.test(tk.toLowerCase()))return;
-  if(!/^[A-Za-z]$/.test(tk)){er=/^[A-Za-z]+$/.test(tk)?"Usa * entre as letras (ex.: m*v) e uma só letra por grandeza.":"Usa uma só letra por grandeza (ex.: u em vez de v0).";return}
+  if(tk.length>6){er="O nome de cada grandeza pode ter até 6 caracteres. Lembra-te de usar * entre grandezas (ex.: m*v).";return}
   if(tk==="e"||tk==="i"){er="As letras e e i são reservadas (número de Euler e imaginário). Usa outra letra; o E maiúsculo serve.";return}
   if(reais.indexOf(tk)<0)reais.push(tk)});
  if(er)return {erro:er};
- var mapa={},usado={};reais.forEach(function(k){if(k===k.toLowerCase()){mapa[k]=k;usado[k]=1}});
+ var mapa={},usado={};reais.forEach(function(k){if(k.length===1&&k===k.toLowerCase()){mapa[k]=k;usado[k]=1}});
  var pool="abcdfghjklmnoqrstuvwxyz".split("").filter(function(z){return !usado[z]});
  reais.forEach(function(k){if(!mapa[k])mapa[k]=pool.shift()});
  var rev={};Object.keys(mapa).forEach(function(k){rev[mapa[k]]=k});
  try{
-  var itn=function(x){return x.replace(/[A-Za-z]+[0-9_]*/g,function(tk){return FUN.test(tk.toLowerCase())?tk:mapa[tk]})};
+  var itn=function(x){return x.replace(/[A-Za-z][A-Za-z0-9_]*/g,function(tk){return FUN.test(tk.toLowerCase())?tk:mapa[tk]})};
   var AL=ren(LD().parse(itn(p[0])),rev),AR=ren(LD().parse(itn(p[1])),rev);
   var vars=reais.slice().sort();
   if(vars.length<2)return {erro:"A fórmula precisa de pelo menos duas letras."};
@@ -65,15 +69,15 @@ function sub(nd,vals){var o=nd;Object.keys(vals).forEach(function(k){o=LD().subV
 
 /* ---------- resolver para uma incognita ---------- */
 function resolver(an,alvo,vals,un){
- var L=[],tx=function(n){return LD().tex(n)},AL=an.AL,AR=an.AR,sv=sub(AL,vals),dv=sub(AR,vals);
+ var L=[],tx=T,AL=an.AL,AR=an.AR,sv=sub(AL,vals),dv=sub(AR,vals);
  L.push(tx(AL)+" = "+tx(AR));
  if(AL.k==="v"&&AL.n===alvo&&!ocorre(AR,alvo)){
-  L.push(alvo+" = "+tx(dv));
-  var v0=LD().ev(dv,{});if(!isFinite(v0))return null;L.push(alvo+" = "+fN(v0));return {L:L,v:v0};
+  L.push(TN(alvo)+" = "+tx(dv));
+  var v0=LD().ev(dv,{});if(!isFinite(v0))return null;L.push(TN(alvo)+" = "+fN(v0));return {L:L,v:v0};
  }
  if(AR.k==="v"&&AR.n===alvo&&!ocorre(AL,alvo)){
-  L.push(alvo+" = "+tx(sv));
-  var v1=LD().ev(sv,{});if(!isFinite(v1))return null;L.push(alvo+" = "+fN(v1));return {L:L,v:v1};
+  L.push(TN(alvo)+" = "+tx(sv));
+  var v1=LD().ev(sv,{});if(!isFinite(v1))return null;L.push(TN(alvo)+" = "+fN(v1));return {L:L,v:v1};
  }
  L.push(tx(sv)+" = "+tx(dv));
  var node,c;
@@ -84,7 +88,7 @@ function resolver(an,alvo,vals,un){
  var last="",guard=0;
  function push(n,cv){var ln=tx(n)+" = "+fN(cv);if(ln!==last){L.push(ln);last=ln}}
  while(guard++<8){
-  if(node.k==="v"){L.push(alvo+" = "+fN(c));return {L:L,v:c}}
+  if(node.k==="v"){L.push(TN(alvo)+" = "+fN(c));return {L:L,v:c}}
   if(node.k==="+"){var xs=node.a.filter(function(z){return ocorre(z,alvo)});if(xs.length!==1)return poli(an,alvo,vals,L);
    var sm=node.a.filter(function(z){return !ocorre(z,alvo)}).reduce(function(a,z){return a+LD().ev(z,{})},0);node=xs[0];c=c-sm;push(node,c);continue}
   if(node.k==="*"){var xf=node.a.filter(function(z){return ocorre(z,alvo)});if(xf.length!==1)return poli(an,alvo,vals,L);
@@ -106,10 +110,10 @@ function poli(an,alvo,vals,L){ /* alvo repetido: polinomio ate grau 2, raizes na
  var c0=g(0),c1=(g(1)-g(-1))/2,c2=(g(1)+g(-1)-2*c0)/2;
  if(Math.abs(g(2)-(4*c2+2*c1+c0))>1e-7*(1+Math.abs(g(2)))||Math.abs(g(3)-(9*c2+3*c1+c0))>1e-7*(1+Math.abs(g(3))))return null;
  var out=L.slice(0,2),rs=[];
- var pl=function(){var t="",ks=[[c2,alvo+"^{2}"],[c1,alvo],[c0,""]];ks.forEach(function(p){if(Math.abs(p[0])<1e-12)return;var m=Math.abs(p[0]),b=p[1]===""?fN(m):(Math.abs(m-1)<1e-12?"":fN(m))+p[1];t+=t===""?(p[0]<0?"-":"")+b:(p[0]<0?" - ":" + ")+b});return t||"0"}();
+ var pl=function(){var t="",ks=[[c2,TN(alvo)+"^{2}"],[c1,TN(alvo)],[c0,""]];ks.forEach(function(p){if(Math.abs(p[0])<1e-12)return;var m=Math.abs(p[0]),b=p[1]===""?fN(m):(Math.abs(m-1)<1e-12?"":fN(m))+p[1];t+=t===""?(p[0]<0?"-":"")+b:(p[0]<0?" - ":" + ")+b});return t||"0"}();
  out.push(pl+" = 0");
- if(Math.abs(c2)>1e-12){var D=c1*c1-4*c2*c0;out.push("\\Delta = "+fN(D));if(D<-1e-12)return null;var sq=Math.sqrt(Math.max(D,0));rs=D<1e-12?[-c1/(2*c2)]:[(-c1-sq)/(2*c2),(-c1+sq)/(2*c2)];rs.forEach(function(r,i){out.push(alvo+"_{"+(i+1)+"} = "+fN(r))})}
- else if(Math.abs(c1)>1e-12){rs=[-c0/c1];out.push(alvo+" = "+fN(rs[0]))}else return null;
+ if(Math.abs(c2)>1e-12){var D=c1*c1-4*c2*c0;out.push("\\Delta = "+fN(D));if(D<-1e-12)return null;var sq=Math.sqrt(Math.max(D,0));rs=D<1e-12?[-c1/(2*c2)]:[(-c1-sq)/(2*c2),(-c1+sq)/(2*c2)];rs.forEach(function(r,i){out.push(TN(alvo)+"_{"+(i+1)+"} = "+fN(r))})}
+ else if(Math.abs(c1)>1e-12){rs=[-c0/c1];out.push(TN(alvo)+" = "+fN(rs[0]))}else return null;
  var pos=rs.filter(function(r){return r>=-1e-9});if(!pos.length)return null;
  var v=pos[pos.length-1];if(rs.length>1&&pos.length<rs.length)out.push("\\text{Rejeitada a raiz negativa (grandeza física)}");
  return {L:out,v:v,varias:pos.length>1?pos:null};
@@ -156,10 +160,10 @@ function validar(f){
 function tokens(n){return norm(n).split(/[^a-z0-9]+/).filter(function(w){return w.length>=3&&!/^(de|da|do|das|dos|com|para|que|uma|um)$/.test(w)})}
 function esc(s){return s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}
 function palavras(s){var l=[];tokens(s.sig||"").forEach(function(w){l.push(w)});(s.chaves||[]).forEach(function(c){var n=norm(c).replace(/\s+/g," ").trim();if(n.length>=3)l.push(n)});return l}
-function outraCaixa(k){return k===k.toLowerCase()?k.toUpperCase():k.toLowerCase()}
+function outraCaixa(k){return k.length===1?(k===k.toLowerCase()?k.toUpperCase():k.toLowerCase()):k}
 function lerEnunciado(q,f,an){
  var o2=String(q).replace(/,(?=\d)/g,"."),dados={},un={},kw=[],m;
- var rx=/(?<![A-Za-z0-9])([A-Za-z])\s*=\s*(-?\d+(?:\.\d+)?)(?:\s*(?![A-Za-z]\s*=)([A-Za-z°µ]+(?:\/[A-Za-z]+)?[23²³]?))?/g;
+ var rx=/(?<![A-Za-z0-9_])([A-Za-z][A-Za-z0-9_]*)\s*=\s*(-?\d+(?:\.\d+)?)(?:\s*(?![A-Za-z][A-Za-z0-9_]*\s*=)([A-Za-z°µ]+(?:\/[A-Za-z]+)?[23²³]?))?/g;
  while((m=rx.exec(o2))){dados[m[1]]=parseFloat(m[2]);un[m[1]]=m[3]||""}
  an.vars.forEach(function(k){if(dados[k]===undefined){var a=outraCaixa(k);if(an.vars.indexOf(a)<0&&dados[a]!==undefined){dados[k]=dados[a];un[k]=un[a]}}});
  var o=norm(o2),NUM="(-?\\d+(?:\\.\\d+)?)",UNI="(?:\\s*([a-z°µ]+(?:\\/[a-z]+)?[23²³]?))?";
@@ -194,7 +198,7 @@ function pedir(q){
  try{
   if(!LD())return null;var fs=ler();if(!fs.length)return null;
   var o=norm(q),melhor=null,nomeado=false;
-  var mq=/(?<![A-Za-z0-9])([A-Za-z])\s*=\s*\?/.exec(q)||/\b(?:calcula|calcule|determina|determine|qual\s+(?:e|é|o valor d[aeo]))\s+([A-Za-z])\b/i.exec(q);
+  var mq=/(?<![A-Za-z0-9_])([A-Za-z][A-Za-z0-9_]*)\s*=\s*\?/.exec(q)||/\b(?:calcula|calcule|determina|determine|qual\s+(?:e|é|o valor d[aeo]))\s+([A-Za-z][A-Za-z0-9_]*)\b/i.exec(q);
   fs.forEach(function(f){
    var an=analisar(f.eq);if(an.erro)return;
    var tk=tokens(f.nome),nome=tk.length&&tk.every(function(w){return o.indexOf(w)>=0});
@@ -207,8 +211,8 @@ function pedir(q){
   if(!melhor)return null;
   var f=melhor.f,an=melhor.an,alvo=melhor.alvo,r=melhor.r;
   var L=r.L.slice(0,1).concat(melhor.conv,r.L.slice(1)).filter(function(z,i,a){return i===0||z!==a[i-1]}),ua=f.simbolos&&f.simbolos[alvo]?f.simbolos[alvo].un:"";
-  var res=r.varias?r.varias.map(function(v){return "$"+alvo+" = "+fN(v)+(ua?"\\,\\text{"+ua+"}":"")+"$"}).join(" ou "):"$"+alvo+" = "+fN(r.v)+(ua?"\\,\\text{"+ua+"}":"")+"$";
-  var leg=an.vars.map(function(k){var s=f.simbolos[k];return "$"+k+"$ "+s.sig+(s.un?" ("+s.un+")":"")}).join("; ");
+  var res=r.varias?r.varias.map(function(v){return "$"+TN(alvo)+" = "+fN(v)+(ua?"\\,\\text{"+ua+"}":"")+"$"}).join(" ou "):"$"+TN(alvo)+" = "+fN(r.v)+(ua?"\\,\\text{"+ua+"}":"")+"$";
+  var leg=an.vars.map(function(k){var s=f.simbolos[k];return "$"+TN(k)+"$ "+s.sig+(s.un?" ("+s.un+")":"")}).join("; ");
   window._lumeFormulaNota=f.coment||"";
   return "**"+f.nome+"** (fórmula ensinada"+(f.autor?" por "+f.autor:"")+")\n\n"+leg+".\n\n$$\\begin{aligned}&"+L.join("\\\\")+"\\end{aligned}$$\n\n**Resultado:** "+res;
  }catch(e){return null}
@@ -300,7 +304,7 @@ function abrir(){
   if(!anAtual){prev.style.display="none";simsBox.textContent="";exBox.textContent="";pbBox.textContent="";
    if(eq.value.trim())mostrar(an.erro,"err");else msg.style.display="none";return}
   msg.style.display="none";
-  try{prev.style.display="";prev.textContent="$"+LD().tex(anAtual.AL)+" = "+LD().tex(anAtual.AR)+"$";if(window.lumeMath)lumeMath(prev)}catch(e){prev.style.display="none"}
+  try{prev.style.display="";prev.textContent="$"+T(anAtual.AL)+" = "+T(anAtual.AR)+"$";if(window.lumeMath)lumeMath(prev)}catch(e){prev.style.display="none"}
   simsBox.textContent="";
   anAtual.vars.forEach(function(k){
    var cd=el("div","fr-card"),h=el("div","h");h.appendChild(el("b",null,k));
