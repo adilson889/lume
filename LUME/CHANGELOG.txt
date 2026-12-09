@@ -865,3 +865,7 @@ Lume - historico de versoes
 0.5.162
 - Aviso no Discord: tambem avisa quando alguem toca em enviar no chat (index.html e mobile.html), no maximo um aviso a cada 20 s. Sai so o aviso ("Enviou mensagem"), nunca o texto da conversa.
 - sw.js: nova VERSAO.
+
+0.5.163
+- Aviso no Discord: GET /api/visita?ver=1 mostra contadores (pedidos recebidos, enviados e recusados com o motivo) para perceber porque um aviso nao chegou. Sem IPs, nomes nem texto.
+- sw.js: nova VERSAO.

@@ -8,6 +8,10 @@
 var RECENTES = new Map();           /* ip+evento -> hora do ultimo aviso (so em memoria, 20 s) */
 var JANELA = { t: 0, n: 0 };        /* maximo de avisos por minuto, por instancia */
 var POR_IP_MS = 20000, MAX_POR_MINUTO = 40;
+/* Contadores da instancia (so numeros e a origem do ultimo pedido recusado; sem IP, sem nomes, sem texto).
+   GET /api/visita?ver=1 mostra-os: serve para perceber porque um aviso nao chegou. */
+var ESTADO = { desde: new Date().toISOString(), recebidos: 0, enviados: 0, ignorados: {}, ultimo_discord: null, ultima_origem_recusada: "" };
+function ignorar(m) { ESTADO.ignorados[m] = (ESTADO.ignorados[m] || 0) + 1; }
 
 function limpo(v, max) {
   return String(v == null ? "" : v).replace(/[^\p{L}\p{N} ._:\/+-]/gu, "").replace(/\s+/g, " ").trim().slice(0, max || 30);
@@ -24,6 +28,7 @@ async function diagnostico(req, res) {
   var url = webhook(), q = String(req.url || "").split("?")[1] || "", out = { funcao: "ok" };
   out.webhook = !url ? "em falta: a variavel DISCORD_WEBHOOK_URL nao chegou a este deploy (cria-a para Production e faz Redeploy)"
     : (FORMATO.test(url) ? "configurado" : "formato invalido: tem de comecar por https://discord.com/api/webhooks/");
+  if (/(^|&)ver=1(&|$)/.test(q)) out.estado = ESTADO;
   if (/(^|&)testar=1(&|$)/.test(q) && out.webhook === "configurado") {
     var agora = Date.now();
     if ((RECENTES.get("teste") || 0) > agora - 10000) out.discord = "espera 10 segundos entre testes";
@@ -56,13 +61,15 @@ module.exports = async function handler(req, res) {
   var d = req.body;
   if (typeof d === "string") { try { d = JSON.parse(d); } catch (e) { d = {}; } }
   d = d || {};
-  var ok = FORMATO.test(url) &&
-           /^https:\/\/chat-lume\.vercel\.app(\/|$)/.test(origem) &&
-           !/bot|crawl|spider|headless|lighthouse|preview|monitor|vercel-screenshot/i.test(ua);
+  ESTADO.recebidos++;
+  var motivo = !FORMATO.test(url) ? "webhook" : !/^https:\/\/chat-lume\.vercel\.app(\/|$)/.test(origem) ? "origem"
+             : /bot|crawl|spider|headless|lighthouse|preview|monitor|vercel-screenshot/i.test(ua) ? "robo" : "";
+  if (motivo === "origem") ESTADO.ultima_origem_recusada = limpo(origem, 60) || "(vazia)";
+  var ok = !motivo;
   if (ok) {
     var chave = (String(h["x-forwarded-for"] || "").split(",")[0].trim() || "?") + ":" + (d.e === "baixar" ? "b" : d.e === "mensagem" ? "m" : "v"), agora = Date.now();
     if (agora - JANELA.t > 60000) { JANELA.t = agora; JANELA.n = 0; }
-    if ((RECENTES.get(chave) || 0) > agora - POR_IP_MS || JANELA.n >= MAX_POR_MINUTO) ok = false;
+    if ((RECENTES.get(chave) || 0) > agora - POR_IP_MS || JANELA.n >= MAX_POR_MINUTO) { ok = false; motivo = "limite"; }
     else {
       RECENTES.set(chave, agora); JANELA.n++;
       if (RECENTES.size > 500) RECENTES.forEach(function (t, k) { if (t < agora - POR_IP_MS) RECENTES.delete(k); });
@@ -76,9 +83,11 @@ module.exports = async function handler(req, res) {
     if (d.w) partes.push(limpo(d.w, 5) + "px");
     if (d.l) partes.push(limpo(d.l, 6));
     try {
-      await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" },
+      var rd = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username: "Lume", content: partes.join(" \u00b7 ").slice(0, 200), allowed_mentions: { parse: [] } }) });
-    } catch (e) { /* o aviso nunca pode estragar a pagina */ }
-  }
+      ESTADO.ultimo_discord = rd && rd.status;
+      if (rd && (rd.status === 204 || rd.status === 200)) ESTADO.enviados++; else ignorar("discord_" + (rd && rd.status));
+    } catch (e) { ignorar("discord_falhou"); /* o aviso nunca pode estragar a pagina */ }
+  } else ignorar(motivo || "outro");
   res.statusCode = 204; res.end();
 };

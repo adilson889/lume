@@ -37,3 +37,7 @@ Em Angola ha lei de protecao de dados (acho que e a Lei 22/11, confirma). Evita 
 
 ## Teste
 `node LUME/tests/visita.test.js`
+
+## Se os avisos nao chegam
+1. Abre `https://chat-lume.vercel.app/LUME/visita.js` e procura `lumeAvisarMensagem`. Se nao aparecer, o telemovel ainda tem a versao antiga (fecha o app/separador e abre duas vezes, ou usa um separador anonimo).
+2. Entra no site, manda uma mensagem, e logo a seguir abre `https://chat-lume.vercel.app/api/visita?ver=1`. O campo `estado` mostra quantos pedidos chegaram (`recebidos`), quantos foram para o Discord (`enviados`) e porque outros foram recusados (`ignorados`: `origem`, `robo`, `limite`, `webhook`, `discord_...`). Se `recebidos` for 0, o pedido nem chega ao servidor.

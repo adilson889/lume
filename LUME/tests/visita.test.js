@@ -35,6 +35,13 @@ async function t(nome, f) { try { enviados.length = 0; await f(); console.log("o
   await t("servidor: entrar e clicar em Baixar seguidos avisam os dois", async function () { await correr({ ip: "12.12.12.12" }); await correr({ ip: "12.12.12.12", body: { e: "baixar", p: "/index.html" } }); assert.strictEqual(enviados.length, 2); });
   await t("servidor: enviar mensagem tem aviso proprio e nunca leva o texto", async function () { await correr({ ip: "13.13.13.13", body: { e: "mensagem", p: "/mobile.html", w: 390, l: "pt-PT", texto: "segredo da conversa" } }); var c = enviados[0].body.content; assert.ok(/^Enviou mensagem/.test(c) && !/segredo/.test(c), c); });
   await t("servidor: entrar e enviar mensagem seguidos avisam os dois", async function () { await correr({ ip: "14.14.14.14" }); await correr({ ip: "14.14.14.14", body: { e: "mensagem", p: "/" } }); assert.strictEqual(enviados.length, 2); });
+  await t("diagnostico: ?ver=1 conta pedidos enviados e recusados, com o motivo", async function () {
+    await correr({ ip: "15.15.15.15" }); await correr({ ip: "16.16.16.16", h: { origin: "https://exemplo.com" } });
+    var r = await correr({ method: "GET", url: "/api/visita?ver=1" }), o = JSON.parse(r.corpo);
+    assert.ok(o.estado && o.estado.recebidos >= 2 && o.estado.enviados >= 1, r.corpo);
+    assert.ok(o.estado.ignorados.origem >= 1 && /exemplo\.com/.test(o.estado.ultima_origem_recusada), r.corpo);
+    assert.ok(!/15\.15\.15\.15|16\.16\.16\.16/.test(r.corpo), "nao deve mostrar IPs");
+  });
   /* cliente */
   var src = fs.readFileSync(path.join(__dirname, "..", "visita.js"), "utf8");
   function cliente(o) {
