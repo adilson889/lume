@@ -829,3 +829,6 @@ Lume - historico de versoes
 
 0.5.151
 - Inequacoes fracionarias com quadro de sinais (zeros do denominador excluidos) e inequacoes com varios modulos, resolvidas por intervalos entre as raizes dos argumentos.
+
+0.5.152
+- Sistemas lineares 3x3 e regra de Cramer (tambem 2x2 com "por Cramer"), com determinantes e verificacao. Corrigido o formato de uma linha por passo nos sistemas 2x2: as setas \Rightarrow separam linhas, desaparecem linhas soltas e repetidas.

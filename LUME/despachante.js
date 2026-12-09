@@ -866,6 +866,11 @@ function umaPorLinha(t){
   ps.push(l.slice(ini));return ps;
  }
  function linha(l){
+  var pre0=/^\s*&/.test(l)?"&":"",b0=l.replace(/^\s*&/,"");
+  if(/\\Rightarrow/.test(b0)&&cortar(b0).length>2)return b0.split(/\\Rightarrow/).map(function(z){return linha1(pre0+z.trim())}).join("\\\\");
+  return linha1(l);
+ }
+ function linha1(l){
   var pre=/^\s*&/.test(l)?"&":"",b=l.replace(/^\s*&/,""),ps=cortar(b);
   if(/,\\ /.test(b)&&ps.length>2)return b.split(/,\\ /).map(function(z){return pre+z.trim()}).join("\\\\");
   if(ps.length<=2||!ps[0].trim())return l;
@@ -874,7 +879,9 @@ function umaPorLinha(t){
   return out.join("\\\\");
  }
  t=String(t).replace(/\\begin\{aligned\}([\s\S]*?)\\end\{aligned\}/g,function(m,corpo){
-  return "\\begin{aligned}"+corpo.split("\\\\").map(linha).join("\\\\")+"\\end{aligned}";
+  if(/\\begin\{[vp]?matrix\}/.test(corpo))return m;
+  var ls=corpo.split("\\\\").map(linha).join("\\\\").split("\\\\").filter(function(z,i,a){var c=z.replace(/^\s*&/,"").trim();return c&&!/^[a-zA-Z]$/.test(c)&&(i===0||c!==a[i-1].replace(/^\s*&/,"").trim())});
+  return "\\begin{aligned}"+ls.join("\\\\")+"\\end{aligned}";
  });
  t=t.replace(/\*\*Resultado:\*\*\s*\$([^$]+=[^$]*)\$\s+e\s+\$([^$]+=[^$]*)\$/g,function(m,a,b){return "**Resultado:**\n\n$"+a+"$\n\n$"+b+"$"});
  return t;
@@ -904,6 +911,7 @@ async function tentar1(q){
  try{if(window._lumeEqCorr&&/^\s*(como (seria|ficaria|fica|se faz|faco|fa[cç]o)( a| o)?( resolu[cç][aã]o| certo)?|mostra( me)?( a)?( resolu[cç][aã]o| passo a passo)|(a )?resolu[cç][aã]o( certa| correta)?|passo a passo)\s*[?!.]*\s*$/i.test(q)){q=window._lumeEqCorr;window._lumeEqCorr=null}else if(!/\n|=/.test(q)&&q.length<60&&window._lumeEqCorr)window._lumeEqCorr=null}catch(_){}
  try{if(window._lumeExpl){if(/^\s*(como assim|explica(?:\s+me)?(?:\s+melhor|\s+por passos|\s+os passos|\s+isso|\s+isto)?|n[aã]o (?:percebi|entendi)(?:\s+nada)?|n[aã]o percebo|explica[- ]?me|porqu[eê]|por que|detalha|mais detalhes|passo a passo)\s*[?!.]*\s*$/i.test(q)&&typeof window.lumeOnReply==="function"){raciocinio("Vou explicar os passos do último exercício.");window.lumeOnReply({text:window._lumeExpl});return true}else window._lumeExpl=null}}catch(_){}
  try{var _sv=comandoSomatorio(q);if(_sv&&typeof window.lumeOnReply==="function"){raciocinio("Identifiquei um somatório: vou ver se é telescópico, polinomial ou geométrico e calcular com a fórmula certa.");window.lumeOnReply({text:_sv});return true}}catch(_){}
+ try{var _cv=comandoCramer(q);if(_cv&&typeof window.lumeOnReply==="function"){raciocinio("Identifiquei um sistema linear: calculo o determinante D e os determinantes de cada incógnita (regra de Cramer) e verifico nas equações.");window.lumeOnReply({text:_cv});return true}}catch(_){}
  try{var _nv=comandoInequacao(q);if(_nv&&typeof window.lumeOnReply==="function"){raciocinio("Identifiquei uma inequação: passo tudo para um lado, resolvo (com casos se houver módulo) e escrevo o conjunto-solução em intervalos.");window.lumeOnReply({text:_nv});return true}}catch(_){}
  try{var _lv=comandoLimite(q);if(_lv&&typeof window.lumeOnReply==="function"){raciocinio("Identifiquei um limite: vou substituir; se der indeterminação, fatorizo ou comparo graus, e confirmo pelos dois lados.");window.lumeOnReply({text:_lv});return true}}catch(_){}
  try{var _iv=comandoIntegral(q,FL);if(_iv&&typeof window.lumeOnReply==="function"){raciocinio("Vou escolher o método de integração (imediata, substituição ou por partes) e verificar derivando o resultado.");window.lumeOnReply({text:_iv});return true}}catch(_){}
@@ -2448,6 +2456,45 @@ function comandoInequacao(q){
    "S = S_1 \\cup S_2",
    "S = "+fmtI(fin)]);
   return "**Inequação com módulo** $"+enun+"$\n\n**Definição:** $|u| = u$ se $u \\ge 0$ e $|u| = -u$ se $u < 0$. Resolve-se cada caso e une-se as soluções.\n\n$$\\begin{aligned}&"+Lc.join("\\\\")+"\\end{aligned}$$\n\n**Resultado:** $S = "+fmtI(fin)+"$";
+ }catch(_){return null}
+}
+
+/* ---------- sistemas lineares 3x3 e regra de Cramer (2x2 com "cramer") ---------- */
+function comandoCramer(q){
+ try{
+  q=String(q||"").trim();if(!q||q.length>200)return null;
+  var o=q.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[−–]/g,"-").replace(/,(?=\d)/g,".");
+  var cr=/cramer|determinante/.test(o);
+  o=o.replace(/\b(?:pelo|usando|com|por|utilizando|atraves d[oa]|regra de|metodo d[aeo]s?)\s+(?:o\s+)?(?:metodo\s+)?(?:de\s+|da\s+|do\s+)?(?:cramer|determinantes?|gauss|substituicao|adicao)\b/g," ").replace(/^(?:por favor[, ]*)?(?:resolve|resolva|resolver|calcula|calcule|determina|determine)?\s*(?:o\s+)?(?:sistema)?\s*(?:de equacoes)?\s*(?:linear)?\s*:?\s*/,"").replace(/\s*(?:pelo|usando|por)\s+.*$/,"");
+  var nEq=(o.match(/=/g)||[]).length;if(nEq<2||nEq>3)return null;
+  if(nEq===2&&!cr)return null;
+  var parts=o.split(/\s*(?:;|\n|&|\be\b|,)\s*/).filter(function(z){return z.trim()});
+  if(parts.length!==nEq||parts.some(function(z){return (z.match(/=/g)||[]).length!==1}))return null;
+  function lin(side,cf,sg){var t=side.replace(/\s+/g,"").replace(/[×*]/g,"");if(!t)return false;var rx=/^([+-]?)(\d+(?:\.\d+)?)?([a-z])?/,pos=0;
+   while(pos<t.length){var mm=rx.exec(t.slice(pos));if(!mm||!mm[0].length||(!mm[2]&&!mm[3]))return false;var sgn=(mm[1]==="-"?-1:1)*sg,num=mm[2]!==undefined?parseFloat(mm[2]):1,k=mm[3]||"#";cf[k]=(cf[k]||0)+sgn*num;pos+=mm[0].length}return true}
+  var cfs=parts.map(function(z){var c={},ld=z.split("=");return lin(ld[0],c,1)&&lin(ld[1],c,-1)?c:null});
+  if(cfs.some(function(c){return !c}))return null;
+  var vs={};cfs.forEach(function(c){Object.keys(c).forEach(function(k){if(k!=="#")vs[k]=1})});
+  var vn=Object.keys(vs).sort();if(vn.length!==nEq)return null;
+  if(cfs.filter(function(c){return Object.keys(c).filter(function(k){return k!=="#"}).length>=2}).length<2)return null;
+  var M=cfs.map(function(c){return vn.map(function(k){return c[k]||0})}),R=cfs.map(function(c){return -(c["#"]||0)});
+  function nf(x){var r=Math.round(x*1e6)/1e6;if(r===0)r=0;for(var d=2;d<=12;d++){var nn=r*d;if(Math.abs(nn-Math.round(nn))<1e-6&&Math.abs(r-Math.round(r))>1e-6){var a=Math.round(nn);return (a<0?"-":"")+"\\frac{"+Math.abs(a)+"}{"+d+"}"}}return String(r).replace(".",",")}
+  function det(m){return m.length===2?m[0][0]*m[1][1]-m[0][1]*m[1][0]:m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1])-m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0])+m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0])}
+  function mat(m){return "\\begin{vmatrix}"+m.map(function(r){return r.map(nf).join(" & ")}).join(" \\\\ ")+"\\end{vmatrix}"}
+  function eqT(row,r){var o2="";row.forEach(function(k,i){if(!k)return;var m=Math.abs(k),b=(m===1?"":nf(m))+vn[i];o2+=o2===""?(k<0?"-":"")+b:(k<0?" - ":" + ")+b});return (o2||"0")+" = "+nf(r)}
+  function sub(j){return M.map(function(r,i){var c=r.slice();c[j]=R[i];return c})}
+  var D=det(M),L=[],ec=M.map(function(r,i){return "("+(i+1)+")\\ "+eqT(r,R[i])});
+  L=ec.slice();
+  L.push("D = "+mat(M));
+  L.push("D = "+nf(D));
+  if(Math.abs(D)<1e-9){
+   return "**Sistema "+nEq+"×"+nEq+" (regra de Cramer)**\n\n**Método:** calcula-se o determinante $D$ da matriz dos coeficientes. Se $D \\ne 0$, o sistema tem solução única.\n\n$$\\begin{aligned}&"+L.join("\\\\")+"\\end{aligned}$$\n\n**Resultado:** $D = 0$, o sistema não tem solução única (é impossível ou indeterminado).";
+  }
+  var sol=[];
+  vn.forEach(function(k,j){var Dj=det(sub(j));L.push("D_{"+k+"} = "+mat(sub(j)));L.push("D_{"+k+"} = "+nf(Dj));L.push(k+" = \\frac{D_{"+k+"}}{D}");L.push(k+" = "+nf(Dj/D));sol.push(k+" = "+nf(Dj/D))});
+  var vals=vn.map(function(k,j){return det(sub(j))/D});
+  M.forEach(function(r,i){var lhs=r.map(function(c,j){return c?"("+nf(c)+")\\cdot("+nf(vals[j])+")":null}).filter(Boolean).join(" + ");L.push(lhs+" = "+nf(r.reduce(function(a,c,j){return a+c*vals[j]},0)))});
+  return "**Sistema "+nEq+"×"+nEq+" (regra de Cramer)**\n\n**Método:** $D$ é o determinante da matriz dos coeficientes; $D_x$, $D_y$, ... obtêm-se trocando a coluna da incógnita pelos termos independentes, e cada incógnita é $\\frac{D_i}{D}$. Verifica-se substituindo nas equações.\n\n$$\\begin{aligned}&"+L.join("\\\\")+"\\end{aligned}$$\n\n**Resultado:**\n\n"+sol.map(function(z){return "$"+z+"$"}).join("\n\n");
  }catch(_){return null}
 }
 function comandoIntegral(q,FL){

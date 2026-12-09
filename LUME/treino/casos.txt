@@ -417,3 +417,6 @@ resolve x^2-4>0 | infty, -2
 (x-1)/(x+2) >= 0 | infty, -2
 (x^2-1)/(x-2) <= 0 | 1, 2
 (x+1)/(x-3) < 2 | infty, 3
+resolve o sistema x+y+z=6, 2x-y+z=3, x+2y-z=2 | z = 3
+sistema: 2x+y-z=1; x-y+2z=5; 3x+2y+z=10 | y = 2
+x+y=5 e 2x-y=4 por cramer | D_\{x\}
