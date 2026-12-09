@@ -839,3 +839,6 @@ Lume - historico de versoes
 0.5.154
 - Aviso no Discord (api/visita.js, funcao da Vercel, e LUME/visita.js), com dois eventos e so no site oficial: no mobile.html (a app) avisa quando alguem entra, uma vez por sessao; no index.html (o site) so avisa quando alguem clica em Baixar na janela "Lume para Android". O endereco do webhook fica so na variavel de ambiente DISCORD_WEBHOOK_URL da Vercel, nunca no codigo. Nao guarda IP, nomes nem conversas. Passos e privacidade em LUME/VISITAS.md.
 - Teste: node LUME/tests/visita.test.js (17 verificacoes, sem rede).
+
+0.5.155
+- Ensinar formula (item no botao +): formulario com campos (nome, equacao, significado e unidade de cada letra, exemplo) em vez de texto. O Lume so aceita a formula se resolver o exemplo certo, e depois resolve para qualquer incognita, converte unidades simples (km, h, min, g...) e mostra os passos. Por agora fica guardada no dispositivo; o envio para o servidor vem a seguir.
