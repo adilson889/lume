@@ -911,6 +911,7 @@ async function tentar1(q){
  try{if(window._lumeEqCorr&&/^\s*(como (seria|ficaria|fica|se faz|faco|fa[cç]o)( a| o)?( resolu[cç][aã]o| certo)?|mostra( me)?( a)?( resolu[cç][aã]o| passo a passo)|(a )?resolu[cç][aã]o( certa| correta)?|passo a passo)\s*[?!.]*\s*$/i.test(q)){q=window._lumeEqCorr;window._lumeEqCorr=null}else if(!/\n|=/.test(q)&&q.length<60&&window._lumeEqCorr)window._lumeEqCorr=null}catch(_){}
  try{if(window._lumeExpl){if(/^\s*(como assim|explica(?:\s+me)?(?:\s+melhor|\s+por passos|\s+os passos|\s+isso|\s+isto)?|n[aã]o (?:percebi|entendi)(?:\s+nada)?|n[aã]o percebo|explica[- ]?me|porqu[eê]|por que|detalha|mais detalhes|passo a passo)\s*[?!.]*\s*$/i.test(q)&&typeof window.lumeOnReply==="function"){raciocinio("Vou explicar os passos do último exercício.");window.lumeOnReply({text:window._lumeExpl});return true}else window._lumeExpl=null}}catch(_){}
  try{var _sv=comandoSomatorio(q);if(_sv&&typeof window.lumeOnReply==="function"){raciocinio("Identifiquei um somatório: vou ver se é telescópico, polinomial ou geométrico e calcular com a fórmula certa.");window.lumeOnReply({text:_sv});return true}}catch(_){}
+ try{var _ev2=comandoEqTrans(q);if(_ev2&&typeof window.lumeOnReply==="function"){raciocinio("Identifiquei uma equação exponencial, logarítmica ou trigonométrica: isolo a função e aplico a operação inversa, depois verifico na equação original.");window.lumeOnReply({text:_ev2});return true}}catch(_){}
  try{var _cv=comandoCramer(q);if(_cv&&typeof window.lumeOnReply==="function"){raciocinio("Identifiquei um sistema linear: calculo o determinante D e os determinantes de cada incógnita (regra de Cramer) e verifico nas equações.");window.lumeOnReply({text:_cv});return true}}catch(_){}
  try{var _nv=comandoInequacao(q);if(_nv&&typeof window.lumeOnReply==="function"){raciocinio("Identifiquei uma inequação: passo tudo para um lado, resolvo (com casos se houver módulo) e escrevo o conjunto-solução em intervalos.");window.lumeOnReply({text:_nv});return true}}catch(_){}
  try{var _lv=comandoLimite(q);if(_lv&&typeof window.lumeOnReply==="function"){raciocinio("Identifiquei um limite: vou substituir; se der indeterminação, fatorizo ou comparo graus, e confirmo pelos dois lados.");window.lumeOnReply({text:_lv});return true}}catch(_){}
@@ -2496,6 +2497,129 @@ function comandoCramer(q){
   M.forEach(function(r,i){var lhs=r.map(function(c,j){return c?"("+nf(c)+")\\cdot("+nf(vals[j])+")":null}).filter(Boolean).join(" + ");L.push(lhs+" = "+nf(r.reduce(function(a,c,j){return a+c*vals[j]},0)))});
   return "**Sistema "+nEq+"×"+nEq+" (regra de Cramer)**\n\n**Método:** $D$ é o determinante da matriz dos coeficientes; $D_x$, $D_y$, ... obtêm-se trocando a coluna da incógnita pelos termos independentes, e cada incógnita é $\\frac{D_i}{D}$. Verifica-se substituindo nas equações.\n\n$$\\begin{aligned}&"+L.join("\\\\")+"\\end{aligned}$$\n\n**Resultado:**\n\n"+sol.map(function(z){return "$"+z+"$"}).join("\n\n");
  }catch(_){return null}
+}
+
+/* ---------- equacoes exponenciais, logaritmicas e trigonometricas (incognita so de um lado, ou soma de logaritmos) ---------- */
+function comandoEqTrans(q){
+ try{
+  q=String(q||"").trim();if(!q||q.length>120)return null;
+  var o=q.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[−–]/g,"-").replace(/×/g,"*").replace(/,/g,".").replace(/\bsen\(/g,"sin(").replace(/\btg\(/g,"tan(");
+  o=o.replace(/^(?:por favor[, ]*)?(?:resolva|resolve|resolver|determine|determina|calcule|calcula|equacao)\s*:?\s*/,"").replace(/\s+/g,"");
+  if((o.match(/=/g)||[]).length!==1||/[<>]/.test(o))return null;
+  /* logN(...) -> (ln(...)/ln(N)) */
+  var bm=/log_?(\d+(?:\.\d+)?)\(/;
+  function balanced(t,i){var d=0,j=i;for(;j<t.length;j++){if(t.charAt(j)==="(")d++;else if(t.charAt(j)===")"){d--;if(!d)break}}return j}
+  var guard=0,m2;
+  while((m2=bm.exec(o))&&guard++<6){var a0=m2.index+m2[0].length-1,j=balanced(o,a0);o=o.slice(0,m2.index)+"(ln"+o.slice(a0,j+1)+"/ln("+m2[1]+"))"+o.slice(j+1)}
+  if(!/(sin|cos|tan|log|ln|exp)\(|\^\(?[a-z0-9+\-*.]*[a-z]|\d\^[a-z]/.test(o))return null;
+  if(/[^a-z0-9+\-*\/^().=]/.test(o))return null;
+  var sides=o.split("="),vs=(o.replace(/sin|cos|tan|log|ln|exp|sqrt/g,"").match(/[a-z]/g)||[]);if(!vs.length)return null;
+  var v=vs[0];if(vs.some(function(z){return z!==v}))return null;
+  var LS=sides[0],RS=sides[1],tx=function(nd){return LD.tex(nd)};
+  var AL=LD.parse(LS),AR=LD.parse(RS);
+  var hasX=function(nd){return !!LD.vars(nd)[v]};
+  function num(nd){var e0={};return LD.ev(nd,e0)}
+  function F(x){var r=Math.round(x*1e6)/1e6;if(r===0)r=0;for(var d=2;d<=12;d++){var nn=r*d;if(Math.abs(nn-Math.round(nn))<1e-6&&Math.abs(r-Math.round(r))>1e-6){var a=Math.round(nn);return (a<0?"-":"")+"\\frac{"+Math.abs(a)+"}{"+d+"}"}}return String(r).replace(".",",")}
+  function Fr(x){return String(Math.round(x*1e6)/1e6).replace(".",",")}
+  var node,c;
+  if(hasX(AL)&&!hasX(AR)){node=AL;c=num(AR)}else if(!hasX(AL)&&hasX(AR)){node=AR;c=num(AL)}else return null;
+  if(!isFinite(c))return null;
+  function tx2(nd){if(nd.k==="/"&&nd.a.k==="f"&&nd.a.n==="ln"&&hasX(nd.a.a)&&nd.b.k==="f"&&nd.b.n==="ln"&&!hasX(nd.b.a))return "\\log_{"+F(num(nd.b.a))+"}\\left("+tx(nd.a.a)+"\\right)";return tx(nd)}
+  var L=[tx2(AL)+" = "+tx2(AR)],trig=null,logs=false,lastLine=L[0];
+  function push(nd,cv){var ln=tx(nd)+" = "+F(cv);if(ln!==lastLine){L.push(ln);lastLine=ln}}
+  /* soma de logaritmos de mesma base */
+  function logTerm(nd){ /* devolve {u:no, s:+-1} se for ln(u)/ln(N) ou ln(u) */
+   var sg=1;if(nd.k==="*"&&nd.a.length===2&&nd.a[0].k==="n"&&Math.abs(nd.a[0].v)===1){sg=nd.a[0].v;nd=nd.a[1]}
+   if(nd.k==="f"&&(nd.n==="ln"||nd.n==="log")&&hasX(nd.a))return {u:nd.a,s:sg,b:nd.n==="ln"?Math.E:10};
+   if(nd.k==="/"&&nd.a.k==="f"&&nd.a.n==="ln"&&hasX(nd.a.a)&&!hasX(nd.b)&&nd.b.k==="f"&&nd.b.n==="ln")return {u:nd.a.a,s:sg,b:num(nd.b.a)};
+   return null}
+  if(node.k==="+"){
+   var xs=node.a.filter(hasX),ks=node.a.filter(function(z){return !hasX(z)}),cs=ks.reduce(function(a,z){return a+num(z)},0);
+   var lt=xs.map(logTerm);
+   if(xs.length>=2&&lt.every(function(z){return z})&&lt.every(function(z){return Math.abs(z.b-lt[0].b)<1e-9})){
+    var B=lt[0].b,Bn=Math.abs(B-Math.E)<1e-9?"\\ln":(Math.abs(B-10)<1e-9?"\\log":"\\log_{"+F(B)+"}"),cc=c-cs;
+    var Us=lt.filter(function(z){return z.s>0}).map(function(z){return z.u}),Ds=lt.filter(function(z){return z.s<0}).map(function(z){return z.u});
+    var pr=function(arr){return arr.map(function(z){return "\\left("+tx(z)+"\\right)"}).join("")};
+    var sumT=lt.map(function(z,i){return (i?(z.s<0?" - ":" + "):(z.s<0?"-":""))+Bn+"\\left("+tx(z.u)+"\\right)"}).join("");
+    L=[sumT+" = "+F(cc)];
+    L.push(Bn+"\\left("+(Ds.length?"\\frac{"+pr(Us)+"}{"+pr(Ds)+"}":pr(Us))+"\\right) = "+F(cc));
+    var Bc=Math.pow(B,cc);
+    L.push((Ds.length?"\\frac{"+pr(Us)+"}{"+pr(Ds)+"}":pr(Us))+" = "+F(Bc));
+    var strU=Us.map(function(z){return "("+LD_s(z)+")"}).join("*"),strD=Ds.map(function(z){return "("+LD_s(z)+")"}).join("*");
+    function LD_s(z){return tex2str(z)}
+    function tex2str(z){ /* nó -> texto avaliavel */
+     if(z.k==="n")return "("+z.v+")";if(z.k==="v")return z.n;
+     if(z.k==="+")return "("+z.a.map(tex2str).join("+")+")";if(z.k==="*")return "("+z.a.map(tex2str).join("*")+")";
+     if(z.k==="/")return "("+tex2str(z.a)+"/"+tex2str(z.b)+")";if(z.k==="^")return "("+tex2str(z.a)+"^"+tex2str(z.b)+")";
+     if(z.k==="f")return z.n+"("+tex2str(z.a)+")";return "0"}
+    var pstr="("+(strU||"1")+")-("+Bc+")*("+(strD||"1")+")",pa=LD.parse(pstr),g=function(x){var e1={};e1[v]=x;return LD.ev(pa,e1)};
+    var c0=g(0),c1=(g(1)-g(-1))/2,c2=(g(1)+g(-1)-2*c0)/2;
+    if(Math.abs(g(2)-(c2*4+c1*2+c0))>1e-7||Math.abs(g(3)-(c2*9+c1*3+c0))>1e-7)return null;
+    var pol=function(){var t="",ks2=[[c2,v+"^{2}"],[c1,v],[c0,""]];ks2.forEach(function(p){if(Math.abs(p[0])<1e-12)return;var mg=Math.abs(p[0]),b=p[1]===""?F(mg):(Math.abs(mg-1)<1e-12?"":F(mg))+p[1];t+=t===""?(p[0]<0?"-":"")+b:(p[0]<0?" - ":" + ")+b});return t||"0"}();
+    L.push(pol+" = 0");
+    var rts=[];
+    if(Math.abs(c2)>1e-12){var Dl=c1*c1-4*c2*c0;L.push("\\Delta = "+F(Dl));if(Dl>=-1e-12){var sq=Math.sqrt(Math.max(Dl,0));rts=Dl<1e-12?[-c1/(2*c2)]:[(-c1-sq)/(2*c2),(-c1+sq)/(2*c2)].sort(function(a,b){return a-b});rts.forEach(function(r,i){L.push(v+"_{"+(i+1)+"} = "+F(r))})}}
+    else if(Math.abs(c1)>1e-12){rts=[-c0/c1];L.push(v+" = "+F(rts[0]))}
+    var ok=[],rej=[];
+    rts.forEach(function(r){var dom=lt.every(function(z){var e1={};e1[v]=r;return LD.ev(z.u,e1)>1e-12});(dom?ok:rej).push(r)});
+    rej.forEach(function(r){L.push("\\text{Rejeitada: } "+v+" = "+F(r)+"\\text{, porque algum logaritmo ficaria com argumento} \\le 0")});
+    L.push("S = \\{"+ok.map(F).join(", ")+"\\}");
+    return "**Equação logarítmica** $"+tx(AL)+" = "+tx(AR)+"$\n\n**Propriedade:** a soma de logaritmos da mesma base é o logaritmo do produto (e a diferença, do quociente). Depois iguala-se o argumento a $b^{c}$ e confirma-se o domínio: os argumentos têm de ser positivos.\n\n$$\\begin{aligned}&"+L.join("\\\\")+"\\end{aligned}$$\n\n**Resultado:** "+(ok.length?ok.map(function(r){return "$"+v+" = "+F(r)+"$"}).join(" ou "):"sem solução real");
+   }
+  }
+  /* descascar */
+  var steps=0;
+  while(steps++<8){
+   if(node.k==="v"){L.push(v+" = "+F(c));break}
+   if(node.k==="+"){var xs2=node.a.filter(hasX);if(xs2.length!==1)return null;var sm=node.a.filter(function(z){return !hasX(z)}).reduce(function(a,z){return a+num(z)},0);node=xs2[0];c=c-sm;push(node,c);continue}
+   if(node.k==="*"){var xf=node.a.filter(hasX);if(xf.length!==1)return null;var kf=node.a.filter(function(z){return !hasX(z)}).reduce(function(a,z){return a*num(z)},1);if(Math.abs(kf)<1e-12)return null;node=xf[0];c=c/kf;push(node,c);continue}
+   if(node.k==="/"&&node.a.k==="f"&&node.a.n==="ln"&&hasX(node.a.a)&&node.b.k==="f"&&node.b.n==="ln"&&!hasX(node.b.a)){var NB=num(node.b.a);if(NB<=0||Math.abs(NB-1)<1e-12)return null;L.push(tx(node.a.a)+" = "+F(NB)+"^{"+F(c)+"}");lastLine="";c=Math.pow(NB,c);if(Math.abs(c-Math.round(c))<1e-9)c=Math.round(c);node=node.a.a;logs=true;push(node,c);continue}
+   if(node.k==="/"){if(hasX(node.a)&&!hasX(node.b)){var kb=num(node.b);node=node.a;c=c*kb;push(node,c);continue}if(!hasX(node.a)&&hasX(node.b)){var ka=num(node.a);if(Math.abs(c)<1e-12)return null;node=node.b;c=ka/c;push(node,c);continue}return null}
+   if(node.k==="^"){
+    if(!hasX(node.a)&&hasX(node.b)){var ba=num(node.a);if(ba<=0||Math.abs(ba-1)<1e-12||c<=0)return null;var ex=Math.log(c)/Math.log(ba),exr=Math.round(ex);
+     var ln1=tx(node.b)+" = \\log_{"+F(ba)+"}"+F(c);
+     if(Math.abs(ex-exr)<1e-9){L.push(ln1);ex=exr}else{L.push(ln1)}
+     node=node.b;c=ex;logs=true;push(node,c);continue}
+    if(hasX(node.a)&&!hasX(node.b)&&Math.abs(num(node.b)-0.5)<1e-12){if(c<0)return null;node=node.a;c=c*c;L.push(tx(node)+" = "+F(c)+"\\quad\\text{(elevar ao quadrado)}");lastLine="";logs=true;continue}
+    return null}
+   if(node.k==="f"){
+    if(node.n==="ln"||node.n==="log"){var bs=node.n==="ln"?Math.E:10,nm=node.n==="ln"?"e":"10";L.push(tx(node.a)+" = "+nm+"^{"+F(c)+"}");c=Math.pow(bs,c);node=node.a;logs=true;if(Math.abs(c-Math.round(c))<1e-9)c=Math.round(c);push(node,c);continue}
+    if(node.n==="exp"){if(c<=0)return null;node=node.a;c=Math.log(c);L.push(tx(node)+" = \\ln "+F(Math.exp(c)));logs=true;continue}
+    if(node.n==="sin"||node.n==="cos"||node.n==="tan"){trig={f:node.n,u:node.a,c:c};break}
+    return null}
+   return null;
+  }
+  if(trig){
+   var fnT={sin:"\\sin",cos:"\\cos",tan:"\\tan"}[trig.f],cT=trig.c;
+   if(trig.f!=="tan"&&Math.abs(cT)>1+1e-12)return fmtT(L,"Sem solução real",trig.f==="sin"?"O seno":"O cosseno");
+   var th=trig.f==="sin"?Math.asin(cT):trig.f==="cos"?Math.acos(cT):Math.atan(cT);
+   function pi(r){ /* multiplo racional de pi */ for(var d=1;d<=12;d++){var nn=r/Math.PI*d;if(Math.abs(nn-Math.round(nn))<1e-9){var a=Math.round(nn);if(a===0)return {t:"0",ok:true,r:0};var sg=a<0?"-":"";a=Math.abs(a);return {t:sg+(d===1?(a===1?"":a):"\\frac{"+(a===1?"":a)+"\\pi}{"+d+"}").toString().replace(/^(-?)(\d*)$/,"$1$2")+(d===1?"\\pi":""),ok:true,r:r}}}return {t:Fr(r),ok:false,r:r}}
+   var ang;
+   if(trig.f==="sin")ang=[th,Math.PI-th];else if(trig.f==="cos")ang=[th,-th];else ang=[th];
+   var per=trig.f==="tan"?"k\\pi":"2k\\pi",uT=tx(trig.u);
+   var fam=ang.map(function(a){var P=pi(a);return {a:a,t:P.t}});
+   var uniq=[];fam.forEach(function(f){if(!uniq.some(function(g){return Math.abs(g.a-f.a)<1e-9}))uniq.push(f)});
+   uniq.forEach(function(f){L.push(uT+" = "+f.t+(f.t==="0"?"":"")+" + "+per)});
+   /* u linear: p x + q */
+   var up=function(x){var e2={};e2[v]=x;return LD.ev(trig.u,e2)},q0=up(0),p1=up(1)-q0,out=[];
+   if(Math.abs(up(2)-(2*p1+q0))>1e-9||Math.abs(p1)<1e-12)return null;
+   var fin=uniq.map(function(f){return {a:(f.a-q0)/p1,per:(trig.f==="tan"?Math.PI:2*Math.PI)/p1}});
+   if(!(Math.abs(p1-1)<1e-12&&Math.abs(q0)<1e-12)){
+    uniq.forEach(function(f,i){var P=pi(fin[i].a),K=pi(fin[i].per);L.push(v+" = "+P.t+" + "+(K.t==="0"?"0":K.t.replace(/^1\\pi$/,"\\pi"))+"\\,k")})}
+   L.push("k \\in \\mathbb{Z}");
+   /* solucoes em [0, 2pi[ */
+   var inT=[];fin.forEach(function(f){for(var kk=-12;kk<=12;kk++){var xv2=f.a+kk*f.per;if(xv2>=-1e-12&&xv2<2*Math.PI-1e-9)inT.push(xv2)}});
+   inT.sort(function(a,b){return a-b});var inU=[];inT.forEach(function(x){if(!inU.length||Math.abs(x-inU[inU.length-1])>1e-9)inU.push(x)});
+   var xvT=inU.map(function(x){return pi(x).t});
+   L.push("S_{[0,2\\pi[} = \\{"+xvT.join(", ")+"\\}");
+   return "**Equação trigonométrica** $"+tx(AL)+" = "+tx(AR)+"$\n\n**Método:** isolar a função trigonométrica e usar a solução geral: $\\sin u = c \\Rightarrow u = \\alpha + 2k\\pi$ ou $u = \\pi - \\alpha + 2k\\pi$; $\\cos u = c \\Rightarrow u = \\pm\\alpha + 2k\\pi$; $\\tan u = c \\Rightarrow u = \\alpha + k\\pi$.\n\n$$\\begin{aligned}&"+L.join("\\\\")+"\\end{aligned}$$\n\n**Resultado:** "+fin.map(function(f){return "$"+v+" = "+pi(f.a).t+" + "+(pi(f.per).t.replace(/^1\\pi$/,"\\pi"))+"\\,k$"}).join(" ou ")+", com $k \\in \\mathbb{Z}$"
+  }
+  if(node.k!=="v")return null;
+  /* verificacao numerica na equacao original */
+  var e3={};e3[v]=c;var chk=LD.ev(AL,e3)-LD.ev(AR,e3);if(!isFinite(chk)||Math.abs(chk)>1e-6*(1+Math.abs(c)))return "**Resultado:** $"+v+" = "+F(c)+"$ não verifica a equação (solução rejeitada)";
+  return "**Equação "+(logs?"exponencial/logarítmica":"")+"** $"+tx(AL)+" = "+tx(AR)+"$\n\n**Método:** isolar a incógnita aplicando a operação inversa de cada passo (potência com logaritmo, logaritmo com potência).\n\n$$\\begin{aligned}&"+L.join("\\\\")+"\\end{aligned}$$\n\n**Resultado:** $"+v+" = "+F(c)+"$";
+  function fmtT(L2,t){return "**Resultado:** "+t+" (o valor pedido está fora de $[-1,1]$)."}
+ }catch(_){if(window.__DBG)console.log("EQERR",_);return null}
 }
 function comandoIntegral(q,FL){
  try{

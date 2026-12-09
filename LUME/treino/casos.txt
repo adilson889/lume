@@ -420,3 +420,11 @@ resolve x^2-4>0 | infty, -2
 resolve o sistema x+y+z=6, 2x-y+z=3, x+2y-z=2 | z = 3
 sistema: 2x+y-z=1; x-y+2z=5; 3x+2y+z=10 | y = 2
 x+y=5 e 2x-y=4 por cramer | D_\{x\}
+resolve 2^x=8 | x = 3
+resolve log2(x+1)=3 | x = 7
+resolve log2(x)+log2(x-2)=3 | x = 4
+resolve ln(x)+ln(x-1)=ln(6) | x = 3
+resolve 2*cos(x)-1=0 | pi\}\{3\}
+resolve tan(x)=1 | pi\}\{4\}
+resolve sin(x)=2 | fora de
+resolve log(x)=2 | x = 100
