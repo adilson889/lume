@@ -835,3 +835,7 @@ Lume - historico de versoes
 
 0.5.153
 - Equacoes exponenciais (2^x=8, 5^x=7), logaritmicas (log2(x+1)=3, soma de logaritmos com verificacao do dominio) e trigonometricas (sin, cos, tan, com solucao geral e solucoes em [0, 2pi[). Corrige "resolve log(x)=2" e "2*cos(x)-1=0", que eram lidos como contas e davam respostas erradas.
+
+0.5.154
+- Aviso no Discord (api/visita.js, funcao da Vercel, e LUME/visita.js), com dois eventos e so no site oficial: no mobile.html (a app) avisa quando alguem entra, uma vez por sessao; no index.html (o site) so avisa quando alguem clica em Baixar na janela "Lume para Android". O endereco do webhook fica so na variavel de ambiente DISCORD_WEBHOOK_URL da Vercel, nunca no codigo. Nao guarda IP, nomes nem conversas. Passos e privacidade em LUME/VISITAS.md.
+- Teste: node LUME/tests/visita.test.js (17 verificacoes, sem rede).

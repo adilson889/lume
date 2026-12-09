@@ -1217,7 +1217,7 @@ if(top+h>vh-12)top=Math.max(12,r.top-h-6);
 menu.style.left=left+'px';menu.style.top=top+'px'}
 var URL_APP_ANDROID="https://github.com/adilson889/lume/releases/latest";
 function abrirAppAndroid(){
-abrirModal('Lume para Android','','<button class="primario" onclick="window.open(URL_APP_ANDROID,\'_blank\',\'noopener\')"><span class="modal-icone">'+IC_CHECK+'</span>Baixar</button><button onclick="fecharModal()"><span class="modal-icone">'+IC_X+'</span>Fechar</button>');
+abrirModal('Lume para Android','','<button class="primario" onclick="window.lumeAvisarBaixar&&lumeAvisarBaixar();window.open(URL_APP_ANDROID,\'_blank\',\'noopener\')"><span class="modal-icone">'+IC_CHECK+'</span>Baixar</button><button onclick="fecharModal()"><span class="modal-icone">'+IC_X+'</span>Fechar</button>');
 const c=document.getElementById('modal-corpo');if(!c)return;
 const ul=document.createElement('ul');ul.style.cssText='margin:0;padding-left:18px;line-height:1.6;text-align:left';
 ['Tira foto a um exercício e o Lume lê-o no próprio telemóvel (OCR)','Widget no ecrã inicial, para perguntar de imediato','Partilha texto de outras apps diretamente para o Lume','Conversas e exercícios guardados no telemóvel, também offline','Atalhos no ícone: conversar por voz e nova conversa','Ditado por voz nativo','Notificações de treino'].forEach(function(t){const li=document.createElement('li');li.textContent=t;ul.appendChild(li)});
@@ -2543,7 +2543,7 @@ window.anexarFicheiro=function(){
 
 })()</script>
 <script src="LUME/formatador.js"></script><script src="LUME/dialogo.js"></script><script src="LUME/lingua/dados.js"></script><script src="LUME/lingua/gerar.js"></script><script src="LUME/lingua/lingua.js"></script><script src="LUME/opcoes.js"></script><script src="LUME/biblioteca.js"></script>
-<script src="LUME/fisica.js"></script><script src="LUME/vendor/xlang-codigo.js"></script><script src="LUME/codigo.js"></script><script src="LUME/projeto.js"></script><script src="LUME/despachante.js"></script><script src="LUME/pesquisa_palavras.js"></script><script src="LUME/embeddings.js"></script><script src="LUME/pesquisa_flash.js"></script>
+<script src="LUME/fisica.js"></script><script src="LUME/vendor/xlang-codigo.js"></script><script src="LUME/codigo.js"></script><script src="LUME/projeto.js"></script><script src="LUME/despachante.js"></script><script src="LUME/pesquisa_palavras.js"></script><script src="LUME/embeddings.js"></script><script src="LUME/pesquisa_flash.js"></script><script src="LUME/visita.js"></script>
 <script src="LUME/editor/lume-editor.js"></script>
 <script src="LUME/editor/lume-projeto.js"></script><script src="LUME/ensinar.js"></script><script src="LUME/partilha.js"></script><script src="LUME/leitor.js"></script>
 <!-- Definições carregadas de LUME/definicoes.html -->
