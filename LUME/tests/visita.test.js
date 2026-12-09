@@ -33,6 +33,8 @@ async function t(nome, f) { try { enviados.length = 0; await f(); console.log("o
   await t("falha do Discord nao estraga a resposta", async function () { var f = global.fetch; global.fetch = async function () { throw new Error("rede"); }; var r = await correr({ ip: "10.10.10.10" }); global.fetch = f; assert.strictEqual(r.statusCode, 204); });
   await t("servidor: clique em Baixar app tem mensagem propria", async function () { await correr({ ip: "11.11.11.11", body: { e: "baixar", p: "/index.html", w: 1280, l: "pt-PT" } }); assert.ok(/^Clicou em Baixar app/.test(enviados[0].body.content), enviados[0].body.content); });
   await t("servidor: entrar e clicar em Baixar seguidos avisam os dois", async function () { await correr({ ip: "12.12.12.12" }); await correr({ ip: "12.12.12.12", body: { e: "baixar", p: "/index.html" } }); assert.strictEqual(enviados.length, 2); });
+  await t("servidor: enviar mensagem tem aviso proprio e nunca leva o texto", async function () { await correr({ ip: "13.13.13.13", body: { e: "mensagem", p: "/mobile.html", w: 390, l: "pt-PT", texto: "segredo da conversa" } }); var c = enviados[0].body.content; assert.ok(/^Enviou mensagem/.test(c) && !/segredo/.test(c), c); });
+  await t("servidor: entrar e enviar mensagem seguidos avisam os dois", async function () { await correr({ ip: "14.14.14.14" }); await correr({ ip: "14.14.14.14", body: { e: "mensagem", p: "/" } }); assert.strictEqual(enviados.length, 2); });
   /* cliente */
   var src = fs.readFileSync(path.join(__dirname, "..", "visita.js"), "utf8");
   function cliente(o) {
@@ -54,6 +56,8 @@ async function t(nome, f) { try { enviados.length = 0; await f(); console.log("o
   await t("cliente (site): entrar fora do site oficial nao avisa", async function () { assert.strictEqual(cliente({ path: "/", host: "localhost" }).beacons.length, 0); });
   await t("cliente (site): o botao Baixar avisa (alem do aviso de entrada)", async function () { var c = cliente({ path: "/index.html" }); assert.strictEqual(c.beacons.length, 1); c.ctx.lumeAvisarBaixar(); assert.strictEqual(c.beacons.length, 2); });
   await t("cliente (site): o botao Baixar nao avisa fora do site oficial", async function () { var a = cliente({ path: "/index.html", host: "localhost" }); a.ctx.lumeAvisarBaixar(); assert.strictEqual(a.beacons.length, 0); });
+  await t("cliente: enviar mensagem avisa, mas so uma vez a cada 20 s", async function () { var c = cliente({ path: "/" }); assert.strictEqual(c.beacons.length, 1); c.ctx.lumeAvisarMensagem(); assert.strictEqual(c.beacons.length, 2); c.ctx.lumeAvisarMensagem(); c.ctx.lumeAvisarMensagem(); assert.strictEqual(c.beacons.length, 2); });
+  await t("cliente: enviar mensagem nao avisa fora do site oficial", async function () { var c = cliente({ path: "/", host: "localhost" }); c.ctx.lumeAvisarMensagem(); assert.strictEqual(c.beacons.length, 0); });
   console.log(falhas ? "\nFALHAS: " + falhas : "\nTUDO OK");
   process.exit(falhas ? 1 : 0);
 })();

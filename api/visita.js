@@ -1,5 +1,6 @@
-/* Aviso no Discord (Vercel serverless: /api/visita), com dois eventos:
-   "visita" (mobile.html: alguem entrou) e "baixar" (index.html: alguem clicou em Baixar app).
+/* Aviso no Discord (Vercel serverless: /api/visita), com tres eventos:
+   "visita" (alguem entrou no site ou na app), "baixar" (index.html: alguem clicou em Baixar app) e
+   "mensagem" (alguem tocou em enviar no chat; so o aviso, o texto da mensagem nunca sai do telemovel).
    O endereco do webhook fica so no servidor, na variavel de ambiente DISCORD_WEBHOOK_URL (Vercel > Settings > Environment Variables).
    Nao guarda nada: nao grava IP, nem nomes, nem conversas. Manda para o Discord uma linha com o pais, o tipo de aparelho e a pagina.
    VISITA_CIDADE=1 (opcional) acrescenta a cidade. Ver LUME/VISITAS.md. */
@@ -59,7 +60,7 @@ module.exports = async function handler(req, res) {
            /^https:\/\/chat-lume\.vercel\.app(\/|$)/.test(origem) &&
            !/bot|crawl|spider|headless|lighthouse|preview|monitor|vercel-screenshot/i.test(ua);
   if (ok) {
-    var chave = (String(h["x-forwarded-for"] || "").split(",")[0].trim() || "?") + ":" + (d.e === "baixar" ? "b" : "v"), agora = Date.now();
+    var chave = (String(h["x-forwarded-for"] || "").split(",")[0].trim() || "?") + ":" + (d.e === "baixar" ? "b" : d.e === "mensagem" ? "m" : "v"), agora = Date.now();
     if (agora - JANELA.t > 60000) { JANELA.t = agora; JANELA.n = 0; }
     if ((RECENTES.get(chave) || 0) > agora - POR_IP_MS || JANELA.n >= MAX_POR_MINUTO) ok = false;
     else {
@@ -68,7 +69,7 @@ module.exports = async function handler(req, res) {
     }
   }
   if (ok) {
-    var partes = [d.e === "baixar" ? "Clicou em Baixar app" : "Nova visita", limpo(h["x-vercel-ip-country"], 3) || "?"];
+    var partes = [d.e === "baixar" ? "Clicou em Baixar app" : d.e === "mensagem" ? "Enviou mensagem" : "Nova visita", limpo(h["x-vercel-ip-country"], 3) || "?"];
     if (process.env.VISITA_CIDADE === "1" && h["x-vercel-ip-city"]) partes.push(limpo(cidade(h["x-vercel-ip-city"]), 30));
     partes.push(d.app ? "app Android" : (d.t === "pwa" ? "PWA" : "navegador"));
     partes.push(limpo(d.p, 20) || "/");

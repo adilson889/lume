@@ -1,7 +1,8 @@
 # Aviso de visitas no Discord
 
-Dois avisos, no teu canal do Discord:
+Tres avisos, no teu canal do Discord:
 - **Entrar** (tanto no link normal, `index.html`, como na app, `mobile.html`): basta entrar, uma vez por sessao. Ex.: `Nova visita · AO · app Android · /mobile.html · 390px · pt-PT` ou `Nova visita · AO · navegador · / · 1280px · pt-PT`
+- **Enviar mensagem** (site e app): quando alguem toca no botao de enviar do chat, no maximo um aviso a cada 20 segundos por pessoa. Ex.: `Enviou mensagem · AO · app Android · /mobile.html · 390px · pt-PT`. O texto da mensagem nunca sai do telemovel.
 - **Baixar** (so no site): avisa quando alguem clica em **Baixar** na janela "Lume para Android". Ex.: `Clicou em Baixar app · AO · navegador · /index.html · 1280px · pt-PT`
 
 ## Como funciona

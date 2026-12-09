@@ -1,6 +1,7 @@
 /* Avisa o servidor (api/visita.js) de duas coisas, so no site oficial:
    - quando alguem entra, uma vez por sessao, tanto no link normal (index.html) como na app (mobile.html);
-   - quando alguem clica em "Baixar" na janela "Lume para Android" (index.html).
+   - quando alguem clica em "Baixar" na janela "Lume para Android" (index.html);
+   - quando alguem toca em enviar no chat (index.html e mobile.html), no maximo um aviso a cada 20 s.
    Nao envia mensagens, nomes nem conversas: so o evento, a pagina, a largura do ecra, a lingua e o tipo (navegador, PWA ou app). */
 (function () {
   "use strict";
@@ -23,6 +24,9 @@
   }
   /* chamado pelo botao "Baixar" do index.html */
   window.lumeAvisarBaixar = function () { if (oficial()) enviar("baixar"); };
+  /* chamado pelo botao de enviar do chat: so o aviso, nunca o texto da mensagem */
+  var _ultMsg = 0;
+  window.lumeAvisarMensagem = function () { var agora = Date.now(); if (agora - _ultMsg < 20000) return; _ultMsg = agora; if (oficial()) enviar("mensagem"); };
   /* index.html (link normal) e mobile.html (app): basta entrar, uma vez por sessao */
   if (!oficial()) return;
   try { if (sessionStorage.getItem("lume_visita")) return; sessionStorage.setItem("lume_visita", "1"); } catch (e) { return; }

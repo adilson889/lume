@@ -861,3 +861,7 @@ Lume - historico de versoes
 0.5.161
 - Aviso no Discord: o link normal (index.html) tambem avisa quando alguem entra, uma vez por sessao, como a app (mobile.html). O aviso de Baixar continua. So no site oficial e sem enviar mensagens, nomes nem conversas.
 - sw.js: nova VERSAO para os dispositivos receberem o visita.js novo.
+
+0.5.162
+- Aviso no Discord: tambem avisa quando alguem toca em enviar no chat (index.html e mobile.html), no maximo um aviso a cada 20 s. Sai so o aviso ("Enviou mensagem"), nunca o texto da conversa.
+- sw.js: nova VERSAO.
