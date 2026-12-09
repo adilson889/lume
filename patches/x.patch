@@ -1,0 +1,104 @@
+From a0f7302bb9bb624690d430d26a6792aa9093195e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 9 Dec 2026 08:48:56 +0100
+Subject: [PATCH] 0.5.159: aviso no Discord sem marca de dono (avisa sempre)
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BKWX9f8Z67t4UkvZ5Fxa5b
+---
+ LUME/CHANGELOG.txt        | 3 +++
+ LUME/VERSION              | 2 +-
+ LUME/VISITAS.md           | 4 ++--
+ LUME/tests/visita.test.js | 6 +++---
+ LUME/visita.js            | 2 +-
+ sw.js                     | 2 +-
+ 6 files changed, 11 insertions(+), 8 deletions(-)
+
+diff --git a/LUME/CHANGELOG.txt b/LUME/CHANGELOG.txt
+index e977b15..79f823e 100644
+--- a/LUME/CHANGELOG.txt
++++ b/LUME/CHANGELOG.txt
+@@ -851,3 +851,6 @@ Lume - historico de versoes
+ 
+ 0.5.158
+ - Limites: entende como as pessoas escrevem. Raiz com o simbolo √ (com ou sem parenteses, ex.: √2x, √(x+4)), colchetes lim [x->0], lim(x->2)(...), infinito escrito como ∞, inf, infinito, oo ou 00, x² e π. A raiz aparece desenhada como raiz no resultado. "raiz de x+9" sem parenteses e ambiguo: o Lume faz uma sondagem com as duas leituras, raiz de (x+9) ou raiz de x mais 9, e resolve a que escolheres. 7 casos novos (427/427).
++
++0.5.159
++- Aviso no Discord: removida a marca de dono (lume_dono). Agora avisa sempre, tambem quando es tu a entrar (continua sem avisar em localhost, previews e automatismos).
+diff --git a/LUME/VERSION b/LUME/VERSION
+index 439ed20..7948d08 100644
+--- a/LUME/VERSION
++++ b/LUME/VERSION
+@@ -1 +1 @@
+-0.5.158
++0.5.159
+diff --git a/LUME/VISITAS.md b/LUME/VISITAS.md
+index bdff3e9..668d399 100644
+--- a/LUME/VISITAS.md
++++ b/LUME/VISITAS.md
+@@ -17,8 +17,8 @@ Dois avisos, no teu canal do Discord:
+ 
+ Nao partilhes o URL do webhook (nem no chat, nem no GitHub). Se vazar, apaga o webhook no Discord e cria outro.
+ 
+-## Nao te avisar das tuas visitas
+-No navegador do teu telemovel, na consola, ou numa pagina de teste: `localStorage.setItem("lume_dono","1")`.
++## As tuas visitas
++Avisa sempre, inclusive quando es tu a entrar (so nao avisa em localhost, previews e automatismos). Nao ha marca de dono.
+ 
+ ## Limites
+ - So conta quem abre o site oficial. O GitHub Pages de teste, o localhost e as previews da Vercel nao contam.
+diff --git a/LUME/tests/visita.test.js b/LUME/tests/visita.test.js
+index a8eadcd..a55d4cf 100644
+--- a/LUME/tests/visita.test.js
++++ b/LUME/tests/visita.test.js
+@@ -33,7 +33,7 @@ async function t(nome, f) { try { enviados.length = 0; await f(); console.log("o
+     var beacons = [], sess = {};
+     var ctx = { location: { hostname: o.host || "chat-lume.vercel.app", pathname: o.path || "/mobile.html" },
+       navigator: { userAgent: o.ua || "Mozilla/5.0 (Linux; Android 14; wv)", language: "pt-PT", webdriver: !!o.webdriver, sendBeacon: function (u, b) { beacons.push(u); return true; } },
+-      localStorage: { getItem: function (k) { return o.dono && k === "lume_dono" ? "1" : null; } },
++      localStorage: { getItem: function () { return null; } },
+       sessionStorage: { getItem: function (k) { return sess[k] || null; }, setItem: function (k, v) { sess[k] = v; } },
+       screen: { width: 390 }, window: {}, matchMedia: function () { return { matches: false }; }, Blob: function () {}, fetch: function () { return { catch: function () {} }; } };
+     ctx.window = ctx;
+@@ -43,10 +43,10 @@ async function t(nome, f) { try { enviados.length = 0; await f(); console.log("o
+   }
+   await t("cliente (mobile): avisa uma vez por sessao", async function () { var c = cliente({}); assert.strictEqual(c.beacons.length, 1); assert.strictEqual(c.de().length, 1); });
+   await t("cliente: nao avisa fora do site oficial", async function () { assert.strictEqual(cliente({ host: "localhost" }).beacons.length, 0); assert.strictEqual(cliente({ host: "adilson889.github.io" }).beacons.length, 0); });
+-  await t("cliente: nao avisa para o dono nem para automatismos", async function () { assert.strictEqual(cliente({ dono: true }).beacons.length, 0); assert.strictEqual(cliente({ webdriver: true }).beacons.length, 0); });
++  await t("cliente: avisa sempre (tambem o dono) e nao avisa para automatismos", async function () { assert.strictEqual(cliente({ dono: true }).beacons.length, 1); assert.strictEqual(cliente({ webdriver: true }).beacons.length, 0); });
+   await t("cliente (site): entrar no index.html nao avisa", async function () { assert.strictEqual(cliente({ path: "/index.html" }).beacons.length, 0); assert.strictEqual(cliente({ path: "/" }).beacons.length, 0); });
+   await t("cliente (site): o botao Baixar avisa", async function () { var c = cliente({ path: "/index.html" }); c.ctx.lumeAvisarBaixar(); assert.strictEqual(c.beacons.length, 1); });
+-  await t("cliente (site): o botao Baixar nao avisa fora do site oficial nem para o dono", async function () { var a = cliente({ path: "/index.html", host: "localhost" }); a.ctx.lumeAvisarBaixar(); var b = cliente({ path: "/index.html", dono: true }); b.ctx.lumeAvisarBaixar(); assert.strictEqual(a.beacons.length + b.beacons.length, 0); });
++  await t("cliente (site): o botao Baixar nao avisa fora do site oficial", async function () { var a = cliente({ path: "/index.html", host: "localhost" }); a.ctx.lumeAvisarBaixar(); assert.strictEqual(a.beacons.length, 0); });
+   console.log(falhas ? "\nFALHAS: " + falhas : "\nTUDO OK");
+   process.exit(falhas ? 1 : 0);
+ })();
+diff --git a/LUME/visita.js b/LUME/visita.js
+index 010e107..d0f05fb 100644
+--- a/LUME/visita.js
++++ b/LUME/visita.js
+@@ -5,7 +5,7 @@
+ (function () {
+   "use strict";
+   function oficial() {
+-    try { return location.hostname === "chat-lume.vercel.app" && !navigator.webdriver && localStorage.getItem("lume_dono") !== "1"; }
++    try { return location.hostname === "chat-lume.vercel.app" && !navigator.webdriver; }
+     catch (e) { return false; }
+   }
+   function enviar(evento) {
+diff --git a/sw.js b/sw.js
+index cd98130..25a5230 100644
+--- a/sw.js
++++ b/sw.js
+@@ -11,7 +11,7 @@
+    antigas de uma vez, mudar VERSAO. Os ficheiros do bot sao descobertos sozinhos em LUME/bot/arquivos.json. */
+ "use strict";
+ 
+-var VERSAO = "0.5.158";
++var VERSAO = "0.5.159";
+ var P = "lume-";
+ var C_SHELL = P + "shell-" + VERSAO;
+ var C_DADOS = P + "dados-" + VERSAO;
+-- 
+2.43.0
+
