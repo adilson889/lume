@@ -17,6 +17,11 @@ Dois avisos, no teu canal do Discord:
 
 Nao partilhes o URL do webhook (nem no chat, nem no GitHub). Se vazar, apaga o webhook no Discord e cria outro.
 
+## Se nao aparece nada no Discord
+1. Abre `https://chat-lume.vercel.app/api/visita` no navegador. Se aparecer `{"funcao":"ok","webhook":"configurado"}`, a funcao esta no ar e o webhook chegou. Se aparecer "em falta", a variavel nao chegou a este deploy: confirma o nome exato `DISCORD_WEBHOOK_URL`, que esta marcada para **Production**, e faz **Redeploy**.
+2. Abre `https://chat-lume.vercel.app/api/visita?testar=1`: manda uma mensagem de teste ao Discord e diz o que o Discord respondeu (204 = enviado; 404 = o webhook foi apagado ou o URL esta errado; 401 = URL incompleto).
+3. Se o teste chega mas as visitas nao: o `index.html` so avisa ao clicar em **Baixar** (menu "App Android"), e o `mobile.html` so avisa uma vez por sessao (fecha e abre de novo). Abre o site duas vezes se o service worker ainda tiver a versao antiga.
+
 ## As tuas visitas
 Avisa sempre, inclusive quando es tu a entrar (so nao avisa em localhost, previews e automatismos). Nao ha marca de dono.
 

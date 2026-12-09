@@ -13,17 +13,49 @@ function limpo(v, max) {
 }
 function cidade(v) { try { return decodeURIComponent(String(v || "")); } catch (e) { return ""; } }
 
+var FORMATO = /^https:\/\/(discord|discordapp)\.com\/api\/webhooks\//;
+/* tolera espacos e aspas que sobram quando se cola o URL na Vercel */
+function webhook() { return String(process.env.DISCORD_WEBHOOK_URL || "").trim().replace(/^["']+|["']+$/g, "").trim(); }
+
+/* GET /api/visita            -> diz se a funcao esta no ar e se o webhook chegou (sem mostrar o URL)
+   GET /api/visita?testar=1   -> manda uma mensagem de teste ao Discord e diz o que o Discord respondeu */
+async function diagnostico(req, res) {
+  var url = webhook(), q = String(req.url || "").split("?")[1] || "", out = { funcao: "ok" };
+  out.webhook = !url ? "em falta: a variavel DISCORD_WEBHOOK_URL nao chegou a este deploy (cria-a para Production e faz Redeploy)"
+    : (FORMATO.test(url) ? "configurado" : "formato invalido: tem de comecar por https://discord.com/api/webhooks/");
+  if (/(^|&)testar=1(&|$)/.test(q) && out.webhook === "configurado") {
+    var agora = Date.now();
+    if ((RECENTES.get("teste") || 0) > agora - 10000) out.discord = "espera 10 segundos entre testes";
+    else {
+      RECENTES.set("teste", agora);
+      try {
+        var r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username: "Lume", content: "Teste do Lume: o aviso de visitas esta a funcionar.", allowed_mentions: { parse: [] } }) });
+        out.discord = r.status;
+        out.significa = (r.status === 204 || r.status === 200) ? "enviado: ve o canal do Discord"
+          : r.status === 404 ? "o webhook nao existe (foi apagado ou o URL esta errado): cria outro no Discord"
+          : r.status === 401 ? "o webhook e invalido (token errado): copia o URL outra vez"
+          : r.status === 429 ? "o Discord limitou os pedidos: tenta daqui a um minuto"
+          : "resposta inesperada do Discord";
+      } catch (e) { out.discord = "sem ligacao ao Discord"; }
+    }
+  }
+  res.statusCode = 200; res.setHeader("Content-Type", "application/json; charset=utf-8");
+  res.end(JSON.stringify(out));
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
+  if (req.method === "GET") return diagnostico(req, res);
   if (req.method !== "POST") { res.statusCode = 405; return res.end(); }
-  var url = process.env.DISCORD_WEBHOOK_URL || "";
+  var url = webhook();
   var h = req.headers || {};
   var origem = String(h.origin || h.referer || "");
   var ua = String(h["user-agent"] || "");
   var d = req.body;
   if (typeof d === "string") { try { d = JSON.parse(d); } catch (e) { d = {}; } }
   d = d || {};
-  var ok = /^https:\/\/(discord|discordapp)\.com\/api\/webhooks\//.test(url) &&
+  var ok = FORMATO.test(url) &&
            /^https:\/\/chat-lume\.vercel\.app(\/|$)/.test(origem) &&
            !/bot|crawl|spider|headless|lighthouse|preview|monitor|vercel-screenshot/i.test(ua);
   if (ok) {

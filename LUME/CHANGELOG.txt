@@ -854,3 +854,6 @@ Lume - historico de versoes
 
 0.5.159
 - Aviso no Discord: removida a marca de dono (lume_dono). Agora avisa sempre, tambem quando es tu a entrar (continua sem avisar em localhost, previews e automatismos).
+
+0.5.160
+- Aviso no Discord: endereco de diagnostico. GET /api/visita diz se a funcao esta no ar e se o webhook chegou (sem mostrar o URL); GET /api/visita?testar=1 manda uma mensagem de teste ao Discord e diz o que ele respondeu (204, 404, 401...). O URL do webhook tolera espacos e aspas coladas na Vercel. Passos em LUME/VISITAS.md.
