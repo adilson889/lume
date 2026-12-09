@@ -904,6 +904,7 @@ async function tentar1(q){
  try{if(window._lumeEqCorr&&/^\s*(como (seria|ficaria|fica|se faz|faco|fa[cç]o)( a| o)?( resolu[cç][aã]o| certo)?|mostra( me)?( a)?( resolu[cç][aã]o| passo a passo)|(a )?resolu[cç][aã]o( certa| correta)?|passo a passo)\s*[?!.]*\s*$/i.test(q)){q=window._lumeEqCorr;window._lumeEqCorr=null}else if(!/\n|=/.test(q)&&q.length<60&&window._lumeEqCorr)window._lumeEqCorr=null}catch(_){}
  try{if(window._lumeExpl){if(/^\s*(como assim|explica(?:\s+me)?(?:\s+melhor|\s+por passos|\s+os passos|\s+isso|\s+isto)?|n[aã]o (?:percebi|entendi)(?:\s+nada)?|n[aã]o percebo|explica[- ]?me|porqu[eê]|por que|detalha|mais detalhes|passo a passo)\s*[?!.]*\s*$/i.test(q)&&typeof window.lumeOnReply==="function"){raciocinio("Vou explicar os passos do último exercício.");window.lumeOnReply({text:window._lumeExpl});return true}else window._lumeExpl=null}}catch(_){}
  try{var _sv=comandoSomatorio(q);if(_sv&&typeof window.lumeOnReply==="function"){raciocinio("Identifiquei um somatório: vou ver se é telescópico, polinomial ou geométrico e calcular com a fórmula certa.");window.lumeOnReply({text:_sv});return true}}catch(_){}
+ try{var _nv=comandoInequacao(q);if(_nv&&typeof window.lumeOnReply==="function"){raciocinio("Identifiquei uma inequação: passo tudo para um lado, resolvo (com casos se houver módulo) e escrevo o conjunto-solução em intervalos.");window.lumeOnReply({text:_nv});return true}}catch(_){}
  try{var _lv=comandoLimite(q);if(_lv&&typeof window.lumeOnReply==="function"){raciocinio("Identifiquei um limite: vou substituir; se der indeterminação, fatorizo ou comparo graus, e confirmo pelos dois lados.");window.lumeOnReply({text:_lv});return true}}catch(_){}
  try{var _iv=comandoIntegral(q,FL);if(_iv&&typeof window.lumeOnReply==="function"){raciocinio("Vou escolher o método de integração (imediata, substituição ou por partes) e verificar derivando o resultado.");window.lumeOnReply({text:_iv});return true}}catch(_){}
  try{var _dv=comandoDerivada(q,FL);if(_dv&&typeof window.lumeOnReply==="function"){raciocinio("Vou identificar as regras de derivação e aplicá-las passo a passo.");window.lumeOnReply({text:_dv});return true}}catch(_){}
@@ -1505,7 +1506,7 @@ function corrigirComSubst(ls,pede,FL){
 /* Corrige a resolucao de uma equacao escrita pelo aluno (polinomial, uma incognita): verifica cada passo */
 /* ===== Derivadas simbolicas com passos (regras: constante, potencia, soma, produto, quociente, cadeia, logaritmica, tabela) ===== */
 var LD=(function(){
- var FNS={sen:"sin",sin:"sin",cos:"cos",tg:"tan",tan:"tan",cotg:"cot",cot:"cot",sec:"sec",cosec:"csc",csc:"csc",arcsen:"asin",asin:"asin",arcsin:"asin",arccos:"acos",acos:"acos",arctg:"atan",arctan:"atan",atan:"atan",senh:"sinh",sinh:"sinh",cosh:"cosh",tgh:"tanh",tanh:"tanh",ln:"ln",log:"log",exp:"exp",sqrt:"sqrt",raiz:"sqrt"};
+ var FNS={sen:"sin",sin:"sin",cos:"cos",tg:"tan",tan:"tan",cotg:"cot",cot:"cot",sec:"sec",cosec:"csc",csc:"csc",arcsen:"asin",asin:"asin",arcsin:"asin",arccos:"acos",acos:"acos",arctg:"atan",arctan:"atan",atan:"atan",senh:"sinh",sinh:"sinh",cosh:"cosh",tgh:"tanh",tanh:"tanh",ln:"ln",log:"log",exp:"exp",sqrt:"sqrt",raiz:"sqrt",abs:"abs"};
  var NOMES=Object.keys(FNS).sort(function(a,b){return b.length-a.length});
  var OKL="xyztuvwekn";
  function N(v){return {k:"n",v:v}}
@@ -1782,7 +1783,7 @@ var LD=(function(){
    cur=fin}
   return L}
  /* ---------- avaliacao numerica (para verificar) ---------- */
- var EV={sin:Math.sin,cos:Math.cos,tan:Math.tan,cot:function(x){return 1/Math.tan(x)},sec:function(x){return 1/Math.cos(x)},csc:function(x){return 1/Math.sin(x)},asin:Math.asin,acos:Math.acos,atan:Math.atan,sinh:Math.sinh,cosh:Math.cosh,tanh:Math.tanh,ln:Math.log,lnabs:function(x){return Math.log(Math.abs(x))},log:Math.log10,exp:Math.exp};
+ var EV={abs:Math.abs,sin:Math.sin,cos:Math.cos,tan:Math.tan,cot:function(x){return 1/Math.tan(x)},sec:function(x){return 1/Math.cos(x)},csc:function(x){return 1/Math.sin(x)},asin:Math.asin,acos:Math.acos,atan:Math.atan,sinh:Math.sinh,cosh:Math.cosh,tanh:Math.tanh,ln:Math.log,lnabs:function(x){return Math.log(Math.abs(x))},log:Math.log10,exp:Math.exp};
  function ev(e,env){
   switch(e.k){
    case"n":return e.v;
@@ -2272,6 +2273,128 @@ function comandoLimite(q){
   L=["L = "+lim+" "+tx].concat(pts.map(function(z){return z.replace(/\\/g,"\\\\")}).map(function(z){return z}),["L \\approx "+rr]);
   return fmtLim(L,"\\approx "+rr,"**Método:** aproximação numérica, calculando a função cada vez mais perto de $"+v+" = "+at+"$.");
   function fmtLim(L,r,met){return "**Limite** $"+lim+" "+tx+"$\n\n"+met+"\n\n$$\\begin{aligned}&"+L.join("\\\\")+"\\end{aligned}$$\n\n**Resultado:** $L"+(/^\\approx/.test(r)?" "+r:" = "+r)+"$"}
+ }catch(_){return null}
+}
+
+/* ---------- inequacoes (polinomiais ate grau 2, com um modulo) ---------- */
+function comandoInequacao(q){
+ try{
+  q=String(q||"").trim();if(!q||q.length>120)return null;
+  var n=q.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/≥/g,">=").replace(/≤/g,"<=").replace(/=>/g,">=").replace(/=</g,"<=").replace(/,/g,".").replace(/[−–]/g,"-").replace(/×/g,"*").replace(/²/g,"^2");
+  n=n.replace(/^(?:por favor[, ]*)?(?:resolva|resolve|resolver|determine|determina|calcule|calcula|inequacao|inequacoes|qual (?:e )?o conjunto[- ]solucao de|conjunto[- ]solucao de)\s*:?\s*/,"").replace(/\s+/g,"");
+  var mo=/^(.+?)(>=|<=|>|<)(.+)$/.exec(n);if(!mo)return null;
+  if(/[<>=]/.test(mo[3]))return null;
+  var Ls=mo[1],op=mo[2],Rs=mo[3];
+  if(/[^a-z0-9+\-*\/^().|]/.test(Ls+Rs))return null;
+  var vs=(Ls+Rs).replace(/abs|sqrt|sin|cos|tan|log|ln|exp/g,"").match(/[a-z]/g);if(!vs)return null;
+  var v=vs[0];if(vs.some(function(z){return z!==v}))return null;
+  function nb(t){var o=t.replace(/\|([^|]+)\|/g,"abs($1)");return o}
+  Ls=nb(Ls);Rs=nb(Rs);
+  /* modulo: argumento do primeiro abs( ... ) */
+  var tot=Ls+"@"+Rs,ia=tot.indexOf("abs(");
+  if(tot.indexOf("abs(",ia+1)>=0&&tot.indexOf("abs(",ia+4)>=0)return null; /* so um modulo */
+  var arg=null,pre=null;
+  if(ia>=0){var d=0,k;for(k=ia+3;k<tot.length;k++){if(tot.charAt(k)==="(")d++;else if(tot.charAt(k)===")"){d--;if(!d)break}}arg=tot.slice(ia+4,k)}
+  function mk(rep){var t=ia>=0?tot.slice(0,ia)+rep+tot.slice(k+1):tot;var pp=t.split("@");return "("+pp[0]+")-("+pp[1]+")"}
+  function fit(str){
+   var ast=LD.parse(str),vv=Object.keys(LD.vars(ast));if(vv.some(function(z){return z!==v}))return null;
+   var g=function(x){var o={};o[v]=x;return LD.ev(ast,o)},y={};[-2,-1,0,1,2,3].forEach(function(x){y[x]=g(x)});
+   if(Object.keys(y).some(function(k){return !isFinite(y[k])}))return null;
+   var c0=y[0],c1=(y[1]-y[-1])/2,c2=(y[1]+y[-1]-2*y[0])/2;
+   [2,3,-2].forEach(function(x){if(Math.abs(c2*x*x+c1*x+c0-y[x])>1e-7*(1+Math.abs(y[x])))c2=NaN});
+   return isNaN(c2)?null:[c0,c1,c2];
+  }
+  function nf(x){var r=Math.round(x*1e6)/1e6;for(var d=1;d<=12;d++){var nn=r*d;if(Math.abs(nn-Math.round(nn))<1e-6){var a=Math.round(nn);return d===1?String(a):(a<0?"-":"")+"\\frac{"+Math.abs(a)+"}{"+d+"}"}}return String(r).replace(".",",")}
+  function pt(c){var o="";for(var k2=2;k2>=0;k2--){var z=c[k2];if(Math.abs(z)<1e-12)continue;var m=Math.abs(z),b=k2===0?nf(m):(Math.abs(m-1)<1e-12?"":nf(m))+v+(k2>1?"^{2}":"");o+=o===""?(z<0?"-":"")+b:(z<0?" - ":" + ")+b}return o||"0"}
+  var TOP={">=":"\\ge","<=":"\\le",">":">","<":"<"};
+  var INV={">=":"<=","<=":">=",">":"<","<":">"};
+  var inclu=op===">="||op==="<=",pos=op===">="||op===">";
+  /* conjunto = lista de intervalos [lo,hi,loFechado,hiFechado] */
+  function resolver(c){
+   var a=c[2],b=c[1],cc=c[0],rts=[];
+   if(Math.abs(a)>1e-12){var D=b*b-4*a*cc;if(Math.abs(D)<1e-12)D=0;if(D>=0){var sD=Math.sqrt(D);rts=D===0?[-b/(2*a)]:[(-b-sD)/(2*a),(-b+sD)/(2*a)].sort(function(x,y){return x-y})}}
+   else if(Math.abs(b)>1e-12)rts=[-cc/b];
+   var pts=[-Infinity].concat(rts,[Infinity]),out=[];
+   for(var i=0;i<pts.length-1;i++){
+    var lo=pts[i],hi=pts[i+1],mid=isFinite(lo)&&isFinite(hi)?(lo+hi)/2:isFinite(lo)?lo+1:isFinite(hi)?hi-1:0,val=(a*mid+b)*mid+cc;
+    if(pos?val>0:val<0)out.push([lo,hi,isFinite(lo)&&inclu,isFinite(hi)&&inclu]);
+   }
+   rts.forEach(function(r){if(inclu&&!out.some(function(iv){return (iv[0]<=r&&r<=iv[1])}))out.push([r,r,true,true])});
+   return uniao(out);
+  }
+  function uniao(L){
+   L=L.slice().sort(function(x,y){return x[0]-y[0]||(y[2]?1:0)-(x[2]?1:0)});var o=[];
+   L.forEach(function(iv){var u=o[o.length-1];if(u&&(iv[0]<u[1]||(iv[0]===u[1]&&(iv[2]||u[3])))){if(iv[1]>u[1]||(iv[1]===u[1]&&iv[3])){u[1]=iv[1];u[3]=iv[3]}}else o.push(iv.slice())});return o;
+  }
+  function inter(A,B2){var o=[];A.forEach(function(x){B2.forEach(function(y){var lo=Math.max(x[0],y[0]),hi=Math.min(x[1],y[1]);
+   var lc=x[0]>y[0]?x[2]:x[0]<y[0]?y[2]:x[2]&&y[2],hc=x[1]<y[1]?x[3]:x[1]>y[1]?y[3]:x[3]&&y[3];
+   if(lo<hi||(lo===hi&&lc&&hc))o.push([lo,hi,lc,hc])})});return uniao(o)}
+  function numT(x){return nf(x)}
+  function fmtI(L){if(!L.length)return "\\emptyset";return L.map(function(iv){
+   if(iv[0]===iv[1])return "\\{"+numT(iv[0])+"\\}";
+   return (iv[2]?"[":"]")+(isFinite(iv[0])?numT(iv[0]):"-\\infty")+", "+(isFinite(iv[1])?numT(iv[1]):"+\\infty")+(iv[3]?"]":"[")}).join(" \\cup ")}
+  function descr(L){ /* x >= 2, etc. quando for um so intervalo semi-infinito */
+   if(L.length!==1)return null;var iv=L[0];
+   if(!isFinite(iv[0])&&isFinite(iv[1]))return v+(iv[3]?" \\le ":" < ")+numT(iv[1]);
+   if(isFinite(iv[0])&&!isFinite(iv[1]))return v+(iv[2]?" \\ge ":" > ")+numT(iv[0]);
+   return null}
+  var L=[],res,vt=v;
+  var txL=LD.tex(LD.parse(Ls.replace(/abs\(/g,"abs(")));
+  function tx(str){var t=LD.tex(LD.parse(str)),key="\\operatorname{abs}(",i=t.indexOf(key);
+   while(i>=0){var d=0,j=i+key.length-1;for(;j<t.length;j++){if(t.charAt(j)==="(")d++;else if(t.charAt(j)===")"){d--;if(!d)break}}
+    t=t.slice(0,i)+"\\left|"+t.slice(i+key.length,j)+"\\right|"+t.slice(j+1);i=t.indexOf(key)}return t}
+  var enun=tx(Ls)+" "+TOP[op]+" "+tx(Rs);
+  function passoLinear(c,opx){ /* devolve linhas para resolver c0+c1 x (op) 0 */
+   var o=[];var b=c[1],cc=c[0],opt=TOP[opx];
+   o.push(pt(c)+" "+opt+" 0");
+   if(Math.abs(c[2])<1e-12&&Math.abs(b)>1e-12){
+    var rhs=-cc,mv=Math.abs(b)<1e-12?0:1;
+    if(Math.abs(cc)>1e-12){o.push(pt([0,b,0])+" "+opt+" "+nf(rhs))}
+    var val=rhs/b,fl=b<0,ox=fl?INV[opx]:opx;
+    if(Math.abs(b-1)>1e-12)o.push(v+" "+TOP[ox]+" "+nf(val));
+   }
+   return o}
+  var solT;
+  if(arg===null){
+   var c=fit(mk(""));if(!c)return null;
+   var sol=resolver(c);
+   L=[enun];if(pt(c)+" "+TOP[op]+" 0"!==enun)L.push(pt(c)+" "+TOP[op]+" 0");
+   if(Math.abs(c[2])>1e-12){var D2=c[1]*c[1]-4*c[2]*c[0];L.push("\\Delta = b^2 - 4ac");L.push("\\Delta = "+nf(D2));
+    if(D2>=0){var sq=Math.sqrt(D2);L.push(v+"_1 = "+nf((-c[1]-sq)/(2*c[2])));L.push(v+"_2 = "+nf((-c[1]+sq)/(2*c[2])))}}
+   else if(Math.abs(c[1])>1e-12){var rr=-c[0]/c[1];if(Math.abs(c[0])>1e-12)L.push(pt([0,c[1],0])+" "+TOP[op]+" "+nf(-c[0]));if(Math.abs(c[1]-1)>1e-12||c[1]<0)L.push(v+" "+TOP[c[1]<0?INV[op]:op]+" "+nf(rr))}
+   var dd=descr(sol);L.push("S = "+fmtI(sol));
+   var met=Math.abs(c[2])>1e-12?"Estudo do sinal da função quadrática: as raízes dividem o eixo em intervalos e o sinal de $a$ diz onde ela é positiva ou negativa.":"Isolamos a incógnita; ao multiplicar ou dividir por um número negativo, o sentido da desigualdade inverte-se.";
+   return "**Inequação** $"+enun+"$\n\n"+met+"\n\n$$\\begin{aligned}&"+L.join("\\\\")+"\\end{aligned}$$\n\n**Resultado:** $S = "+fmtI(sol)+"$";
+  }
+  /* com modulo: u = arg deve ser linear */
+  var u=fit("("+arg+")");if(!u||Math.abs(u[2])>1e-12||Math.abs(u[1])<1e-12)return null;
+  var uT=pt(u),raiz=-u[0]/u[1];
+  var ca=fit(mk("("+arg+")")),cb=fit(mk("(-("+arg+"))"));if(!ca||!cb)return null;
+  var c1set=u[1]>0?[[raiz,Infinity,true,false]]:[[-Infinity,raiz,false,true]];
+  var c2set=u[1]>0?[[-Infinity,raiz,false,false]]:[[raiz,Infinity,false,false]];
+  var s1=inter(resolver(ca),c1set),s2=inter(resolver(cb),c2set),fin=uniao(s1.concat(s2));
+  function cond(ge){var o=ge?(u[1]>0?"\\ge":"\\le"):(u[1]>0?"<":">");return v+" "+o+" "+nf(raiz)}
+  function enun2(ge){return tx(mk(ge?"("+arg+")":"(-("+arg+"))").replace(/^\((.*)\)-\((.*)\)$/,"$1")+"@")}
+  function ladoCaso(sg){var ph=v==="k"?"j":"k",pp=(tot.slice(0,ia)+ph+tot.slice(k+1)).split("@"),rx=new RegExp("(^|[^a-zA-Z\\\\])"+ph+"(?![a-zA-Z])","g"),rep=sg>0?uT:"-\\left("+uT+"\\right)";
+   function um(z){return tx(z).replace(rx,function(m,a){return a+rep})}
+   return um(pp[0])+" "+TOP[op]+" "+um(pp[1])}
+  var Lc=[
+   enun,
+   "\\text{Caso 1: } "+uT+" \\ge 0 \\Rightarrow "+cond(true),
+   "\\left|"+uT+"\\right| = "+uT,
+   ladoCaso(1)];
+  Lc=Lc.concat(passoLinear(ca,op).slice(0),[
+   "S_1 = \\left("+cond(true)+"\\right) \\cap \\left("+(descr(resolver(ca))||fmtI(resolver(ca)))+"\\right)",
+   "S_1 = "+fmtI(s1),
+   "\\text{Caso 2: } "+uT+" < 0 \\Rightarrow "+cond(false),
+   "\\left|"+uT+"\\right| = -\\left("+uT+"\\right)",
+   ladoCaso(-1)]);
+  Lc=Lc.concat(passoLinear(cb,op),[
+   "S_2 = \\left("+cond(false)+"\\right) \\cap \\left("+(descr(resolver(cb))||fmtI(resolver(cb)))+"\\right)",
+   "S_2 = "+fmtI(s2),
+   "S = S_1 \\cup S_2",
+   "S = "+fmtI(fin)]);
+  return "**Inequação com módulo** $"+enun+"$\n\n**Definição:** $|u| = u$ se $u \\ge 0$ e $|u| = -u$ se $u < 0$. Resolve-se cada caso e une-se as soluções.\n\n$$\\begin{aligned}&"+Lc.join("\\\\")+"\\end{aligned}$$\n\n**Resultado:** $S = "+fmtI(fin)+"$";
  }catch(_){return null}
 }
 function comandoIntegral(q,FL){

@@ -823,3 +823,6 @@ Lume - historico de versoes
 
 0.5.149
 - Botao "App Android" do index (topo e item do +) comentado por agora.
+
+0.5.150
+- Inequacoes: lineares e quadraticas com conjunto-solucao em intervalos, e inequacoes com modulo resolvidas por casos (|x-1| >= 2x+1 da ]-inf, 0]). A funcao abs passa a ser aceite nas expressoes.
