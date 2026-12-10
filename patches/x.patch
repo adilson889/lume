@@ -1,0 +1,218 @@
+From 332004383af72d5a9bfdfb947c006d876e59fa0b Mon Sep 17 00:00:00 2001
+From: adilson889 <adilson889@users.noreply.github.com>
+Date: Thu, 10 Dec 2026 01:14:27 +0100
+Subject: [PATCH] Modo bot: lume.config por bot (0.5.166)
+
+Um bot aberto por ?id= passa a ter a sua configuracao (lume.config nos
+ficheiros do bot): usar_lume, ordem, fallback_se e cor. Por omissao o
+bot responde so com as suas regras; com usar_lume o Lume entra como
+reserva. O Lume normal fica igual.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_013mpj8CHR2KQ5eHquWJURHh
+---
+ LUME/CHANGELOG.txt |  3 ++
+ LUME/MODO_BOT.md   | 27 ++++++++++++++
+ LUME/VERSION       |  2 +-
+ LUME/modobot.js    | 87 ++++++++++++++++++++++++++++++++++++++++++++++
+ index.html         |  2 +-
+ mobile.html        |  2 +-
+ sw.js              |  3 +-
+ 7 files changed, 122 insertions(+), 4 deletions(-)
+ create mode 100644 LUME/MODO_BOT.md
+ create mode 100644 LUME/modobot.js
+
+diff --git a/LUME/CHANGELOG.txt b/LUME/CHANGELOG.txt
+index fd533f8..550a01d 100644
+--- a/LUME/CHANGELOG.txt
++++ b/LUME/CHANGELOG.txt
+@@ -873,3 +873,6 @@ Lume - historico de versoes
+ 
+ 0.5.165
+ - Formulas ensinadas: simbolos com varias letras (v0, Ek, s0), escritos com indices (v_0, E_k)
++
++0.5.166
++- Modo bot (?id=): cada bot traz o seu lume.config (usar_lume, ordem, fallback_se, cor). Por omissao o bot responde so com as suas regras.
+diff --git a/LUME/MODO_BOT.md b/LUME/MODO_BOT.md
+new file mode 100644
+index 0000000..9e0ad64
+--- /dev/null
++++ b/LUME/MODO_BOT.md
+@@ -0,0 +1,27 @@
++# Modo bot: cada bot com a sua configuracao
++
++Um bot aberto por `?id=` (ou `?bot=`) usa o mesmo motor do Lume, mas so o que o dono ligou.
++A configuracao e um ficheiro `lume.config` (JSON) dentro dos ficheiros do proprio bot, por isso
++nao e preciso mexer na API.
++
++```
++{
++  "ordem": "bot-primeiro",
++  "usar_lume": true,
++  "fallback_se": ["nao sei", "nao percebi"],
++  "cor": "#8B0000"
++}
++```
++
++- `usar_lume` (por omissao `false`): se `false`, o bot responde so com as suas regras.
++- `ordem`: `bot-primeiro` (por omissao) ou `lume-primeiro`.
++- `fallback_se`: frases do bot (sem acentos, em minusculas) que contam como "nao sei"; nesse caso o Lume tenta.
++  Sem esta lista, o Lume so entra quando o bot nao responde nada.
++- `cor`: cor do tema do bot.
++
++Com `usar_lume`, os ficheiros de dados do Lume (LUME/bot/) ficam por baixo dos do bot para o despachante;
++os ficheiros do bot ganham sempre. O Lume normal (sem `?id=`) nao tem `lume.config` e fica igual.
++Codigo: LUME/modobot.js. Teste manual: abrir `index.html?id=<bot>`.
++
++Por fazer: ligar/desligar capacidades uma a uma (matematica, programacao, pesquisa...). O despachante
++tem muitas capacidades fixas no codigo, por isso isso precisa de ser feito por partes.
+diff --git a/LUME/VERSION b/LUME/VERSION
+index d5958c2..1cd5e89 100644
+--- a/LUME/VERSION
++++ b/LUME/VERSION
+@@ -1 +1 @@
+-0.5.165
++0.5.166
+diff --git a/LUME/modobot.js b/LUME/modobot.js
+new file mode 100644
+index 0000000..2c601c5
+--- /dev/null
++++ b/LUME/modobot.js
+@@ -0,0 +1,87 @@
++/* Lume - modo bot (?id= e ?bot=): cada bot traz o seu ficheiro lume.config e so usa o que o dono ligou.
++   O Lume normal (sem ?id=) nao tem lume.config e fica exatamente como era.
++   lume.config (JSON, nos ficheiros do bot):
++     ordem        "bot-primeiro" (por omissao) | "lume-primeiro"
++     usar_lume    true | false (por omissao false: o bot responde so com as suas regras)
++     fallback_se  frases do bot que contam como "nao sei" e deixam o Lume tentar
++     cor          cor do tema (ex.: "#8B0000")
++   Sem lume.config: bot-primeiro e usar_lume=false. */
++(function () {
++  "use strict";
++  var cfg = null, guardado = window.arquivosBot, baseLume = null;
++  var BASE = new URL("./bot/", document.currentScript ? document.currentScript.src : location.href).href; /* .../LUME/bot/ */
++
++  /* Os ficheiros de dados do Lume (capacidades, palavras, calculo...). O despachante le-os de window.arquivosBot,
++     por isso um bot que usa o Lume precisa deles por baixo dos seus. Os ficheiros do bot ganham sempre. */
++  function carregarBase() {
++    if (baseLume) return baseLume;
++    baseLume = (async function () {
++      var lista = await (await fetch(BASE + "arquivos.json")).json(), r = {};
++      await Promise.all(lista.filter(function (n) { return n !== "main.sql" }).map(async function (n) {
++        var x = await fetch(BASE + n); if (x.ok) r[n] = await x.text();
++      }));
++      return r;
++    })().catch(function () { baseLume = null; return {} });
++    return baseLume;
++  }
++
++  function norm(t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim() }
++  function ehLumeNormal() { try { return typeof MODO_REPO !== "undefined" && MODO_REPO } catch (e) { return false } }
++
++  function ler(arquivos) {
++    if (ehLumeNormal()) return null;
++    var c = { ordem: "bot-primeiro", usar_lume: false, fallback_se: [] }, txt = arquivos && arquivos["lume.config"];
++    if (txt) {
++      try {
++        var j = JSON.parse(txt);
++        if (j.ordem === "lume-primeiro" || j.ordem === "bot-primeiro") c.ordem = j.ordem;
++        c.usar_lume = j.usar_lume === true;
++        if (Array.isArray(j.fallback_se)) c.fallback_se = j.fallback_se.map(norm).filter(Boolean);
++        if (typeof j.cor === "string" && /^#[0-9a-f]{3,8}$/i.test(j.cor)) c.cor = j.cor;
++      } catch (e) { try { console.warn("[modobot] lume.config invalido:", e.message) } catch (_) {} }
++    }
++    return c;
++  }
++  function aplicarTema(c) {
++    try { if (c && c.cor) { document.documentElement.style.setProperty("--r", c.cor); document.documentElement.style.setProperty("--r2", c.cor) } } catch (e) {}
++  }
++
++  /* correrBotComDados faz window.arquivosBot = ...: aproveita-se isso para ler a configuracao do bot */
++  Object.defineProperty(window, "arquivosBot", {
++    configurable: true, enumerable: true,
++    get: function () { return guardado },
++    set: function (v) {
++      guardado = v; cfg = ler(v); window.lumeConfig = cfg; aplicarTema(cfg);
++      if (cfg && cfg.usar_lume) carregarBase().then(function (b) { if (guardado === v) guardado = Object.assign({}, b, v) });
++    }
++  });
++
++  function semResposta() {
++    var g = (typeof grupoRespostas !== "undefined" && grupoRespostas) || [];
++    if (!g.length) return true;
++    var f = cfg.fallback_se;
++    if (!f.length) return false;
++    return g.every(function (r) { var t = norm(r && r.text); return t && f.some(function (x) { return t.indexOf(x) >= 0 }) });
++  }
++  async function aoBot(q) { await botInstancia.receiveMessage(CLIENTE, tirarEnvoltorio(q)) }
++
++  function ligar() {
++    var D = window.LumeDespachante;
++    if (!D || typeof D.tentar !== "function" || D._modobot) return false;
++    var original = D.tentar; D._modobot = true;
++    D.tentar = async function (q) {
++      if (!cfg) return original.apply(this, arguments);       /* Lume normal: igual a antes */
++      var self = this, args = arguments;
++      if (cfg.ordem === "lume-primeiro" && cfg.usar_lume && await original.apply(self, args)) return true;
++      await aoBot(q);
++      if (cfg.ordem === "bot-primeiro" && cfg.usar_lume && semResposta()) {
++        var g = grupoRespostas, guardadas = g.slice(); g.length = 0;
++        if (!(await original.apply(self, args))) g.push.apply(g, guardadas);
++      }
++      return true;                                              /* o chat nao volta a perguntar ao bot */
++    };
++    return true;
++  }
++  if (!ligar()) window.addEventListener("load", ligar);
++  window.lumeConfigBot = { ler: ler, atual: function () { return cfg } };
++})();
+diff --git a/index.html b/index.html
+index 4f4d7e5..cd4ff9e 100644
+--- a/index.html
++++ b/index.html
+@@ -2543,7 +2543,7 @@ window.anexarFicheiro=function(){
+ 
+ })()</script>
+ <script src="LUME/formatador.js"></script><script src="LUME/dialogo.js"></script><script src="LUME/lingua/dados.js"></script><script src="LUME/lingua/gerar.js"></script><script src="LUME/lingua/lingua.js"></script><script src="LUME/opcoes.js"></script><script src="LUME/biblioteca.js"></script><script src="LUME/formulas.js"></script>
+-<script src="LUME/fisica.js"></script><script src="LUME/vendor/xlang-codigo.js"></script><script src="LUME/codigo.js"></script><script src="LUME/projeto.js"></script><script src="LUME/despachante.js"></script><script src="LUME/limites.js"></script><script src="LUME/pesquisa_palavras.js"></script><script src="LUME/embeddings.js"></script><script src="LUME/pesquisa_flash.js"></script><script src="LUME/visita.js"></script>
++<script src="LUME/fisica.js"></script><script src="LUME/vendor/xlang-codigo.js"></script><script src="LUME/codigo.js"></script><script src="LUME/projeto.js"></script><script src="LUME/despachante.js"></script><script src="LUME/limites.js"></script><script src="LUME/pesquisa_palavras.js"></script><script src="LUME/embeddings.js"></script><script src="LUME/pesquisa_flash.js"></script><script src="LUME/modobot.js"></script><script src="LUME/visita.js"></script>
+ <script src="LUME/editor/lume-editor.js"></script>
+ <script src="LUME/editor/lume-projeto.js"></script><script src="LUME/ensinar.js"></script><script src="LUME/partilha.js"></script><script src="LUME/leitor.js"></script>
+ <!-- Definições carregadas de LUME/definicoes.html -->
+diff --git a/mobile.html b/mobile.html
+index bc5f229..8cf5872 100644
+--- a/mobile.html
++++ b/mobile.html
+@@ -2561,7 +2561,7 @@ window.anexarFicheiro=function(){
+ };
+ })()</script>
+ <script src="LUME/formatador.js"></script><script src="LUME/dialogo.js"></script><script src="LUME/lingua/dados.js"></script><script src="LUME/lingua/gerar.js"></script><script src="LUME/lingua/lingua.js"></script><script src="LUME/opcoes.js"></script><script src="LUME/biblioteca.js"></script><script src="LUME/formulas.js"></script>
+-<script src="LUME/fisica.js"></script><script src="LUME/vendor/xlang-codigo.js"></script><script src="LUME/codigo.js"></script><script src="LUME/projeto.js"></script><script src="LUME/despachante.js"></script><script src="LUME/limites.js"></script><script src="LUME/pesquisa_palavras.js"></script><script src="LUME/embeddings.js"></script><script src="LUME/pesquisa_flash.js"></script><script src="LUME/visita.js"></script>
++<script src="LUME/fisica.js"></script><script src="LUME/vendor/xlang-codigo.js"></script><script src="LUME/codigo.js"></script><script src="LUME/projeto.js"></script><script src="LUME/despachante.js"></script><script src="LUME/limites.js"></script><script src="LUME/pesquisa_palavras.js"></script><script src="LUME/embeddings.js"></script><script src="LUME/pesquisa_flash.js"></script><script src="LUME/modobot.js"></script><script src="LUME/visita.js"></script>
+ <script src="LUME/editor/lume-editor.js"></script>
+ <script src="LUME/editor/lume-projeto.js"></script><script src="LUME/voltar.js"></script><script src="LUME/versao.js"></script><script src="LUME/ensinar.js"></script><script src="LUME/partilha.js"></script><script src="LUME/leitor.js"></script><script src="LUME/avisos.js"></script>
+ <!-- Definições carregadas de LUME/definicoes.html -->
+diff --git a/sw.js b/sw.js
+index 51e4ff7..9f36eec 100644
+--- a/sw.js
++++ b/sw.js
+@@ -11,7 +11,7 @@
+    antigas de uma vez, mudar VERSAO. Os ficheiros do bot sao descobertos sozinhos em LUME/bot/arquivos.json. */
+ "use strict";
+ 
+-var VERSAO = "0.5.165";
++var VERSAO = "0.5.166";
+ var P = "lume-";
+ var C_SHELL = P + "shell-" + VERSAO;
+ var C_DADOS = P + "dados-" + VERSAO;
+@@ -68,6 +68,7 @@ var OPCIONAL = [
+   "LUME/embeddings.js",
+   "LUME/pesquisa_palavras.js",
+   "LUME/pesquisa_flash.js",
++  "LUME/modobot.js",
+   "LUME/visita.js",
+   "LUME/VERSION",
+   "LUME/vendor/katex/fonts/KaTeX_AMS-Regular.woff2",
+-- 
+2.43.0
+
