@@ -873,3 +873,6 @@ Lume - historico de versoes
 
 0.5.165
 - Formulas ensinadas: simbolos com varias letras (v0, Ek, s0), escritos com indices (v_0, E_k)
+
+0.5.166
+- Modo bot (?id=): cada bot traz o seu lume.config (usar_lume, ordem, fallback_se, cor). Por omissao o bot responde so com as suas regras.
