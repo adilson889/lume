@@ -879,3 +879,6 @@ Lume - historico de versoes
 
 0.5.167
 - Modo bot: le lume.config.txt (nome que o editor da ao ficheiro), com ou sem pasta.
+
+0.5.168
+- Modo bot: respostas do bot com lume.config ja nao perdem o prefixo "Titulo:" (ex. "Tenis: 25.000 Kz").
