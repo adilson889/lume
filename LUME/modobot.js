@@ -5,7 +5,7 @@
      usar_lume    true | false (por omissao false: o bot responde so com as suas regras)
      fallback_se  frases do bot que contam como "nao sei" e deixam o Lume tentar
      cor          cor do tema (ex.: "#8B0000")
-   Sem lume.config: bot-primeiro e usar_lume=false. */
+   O ficheiro chama-se lume.config ou lume.config.txt. Sem ele: bot-primeiro e usar_lume=false. */
 (function () {
   "use strict";
   var cfg = null, guardado = window.arquivosBot, baseLume = null;
@@ -28,9 +28,15 @@
   function norm(t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim() }
   function ehLumeNormal() { try { return typeof MODO_REPO !== "undefined" && MODO_REPO } catch (e) { return false } }
 
+  /* o editor guarda o ficheiro como lume.config.txt (ou com a pasta do bot antes do nome) */
+  function procurar(arquivos) {
+    if (!arquivos) return "";
+    var k = Object.keys(arquivos).filter(function (n) { return /(^|\/)lume\.config(\.txt)?$/i.test(n) });
+    return k.length ? arquivos[k[0]] : "";
+  }
   function ler(arquivos) {
     if (ehLumeNormal()) return null;
-    var c = { ordem: "bot-primeiro", usar_lume: false, fallback_se: [] }, txt = arquivos && arquivos["lume.config"];
+    var c = { ordem: "bot-primeiro", usar_lume: false, fallback_se: [] }, txt = procurar(arquivos);
     if (txt) {
       try {
         var j = JSON.parse(txt);

@@ -876,3 +876,6 @@ Lume - historico de versoes
 
 0.5.166
 - Modo bot (?id=): cada bot traz o seu lume.config (usar_lume, ordem, fallback_se, cor). Por omissao o bot responde so com as suas regras.
+
+0.5.167
+- Modo bot: le lume.config.txt (nome que o editor da ao ficheiro), com ou sem pasta.

@@ -1,7 +1,7 @@
 # Modo bot: cada bot com a sua configuracao
 
 Um bot aberto por `?id=` (ou `?bot=`) usa o mesmo motor do Lume, mas so o que o dono ligou.
-A configuracao e um ficheiro `lume.config` (JSON) dentro dos ficheiros do proprio bot, por isso
+A configuracao e um ficheiro `lume.config` ou `lume.config.txt` (JSON; o editor cria-o pelo painel "Inteligencia Lume") dentro dos ficheiros do proprio bot, por isso
 nao e preciso mexer na API.
 
 ```
