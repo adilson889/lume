@@ -925,3 +925,6 @@ Lume - historico de versoes
 0.5.181
 - botql.vercel.app/<slug>: o slug do caminho passa a valer como ?id= (modo bot + minimo).
 - Modo bot: le o lume.config mesmo se o bot carregar antes do modobot.js (antes perdia a config).
+
+0.5.182
+- Modo bot com negocio: cartao de abertura no topo da conversa (nome, estado, promocao, atalhos, WhatsApp); nome do negocio na barra. negocio.atalhos=[{texto,msg}] personaliza os atalhos.

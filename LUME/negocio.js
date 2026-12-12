@@ -65,6 +65,7 @@
     o.redes = (Array.isArray(n.redes) ? n.redes : []).map(function (r) { return r && { nome: s(r.nome, 20), url: url(r.url) } }).filter(function (r) { return r && r.nome && r.url }).slice(0, 6);
     o.catalogo = s(n.catalogo, 60) || "catalogo.txt";
     o.ocultar = Array.isArray(n.ocultar) ? n.ocultar : [];
+    o.atalhos = (Array.isArray(n.atalhos) ? n.atalhos : []).map(function (a) { return a && { texto: s(a.texto, 24), msg: s(a.msg || a.texto, 80) } }).filter(function (a) { return a && a.texto }).slice(0, 8);
     return o;
   }
 
@@ -229,6 +230,50 @@
     c.appendChild(el("div", "neg-rod", "Feito com Lume"));
   }
 
+
+  /* Cartao de abertura no topo da conversa: negocio, estado, promocao e atalhos. Some quando o cliente escreve. */
+  var CSS_AB = ".neg-ab{margin:4px 0 14px;padding:16px;border:1px solid var(--border);border-radius:18px;background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.06)}" +
+    ".neg-ab-cab{display:flex;align-items:center;gap:12px}.neg-ab .neg-logo{width:52px;height:52px;border-radius:16px}" +
+    ".neg-ab-t{font-weight:700;font-size:18px;color:var(--text);line-height:1.2}.neg-ab-s{font-size:14px;color:var(--muted);margin-top:2px}" +
+    ".neg-ab .neg-estado{margin-top:6px}.neg-ab-p{margin-top:12px}.neg-ab-q{margin:12px 0 8px;font-size:13px;color:var(--muted)}" +
+    ".neg-ab-at{display:flex;flex-wrap:wrap;gap:8px}.neg-ab-at button,.neg-ab-at a{font:inherit;font-size:14px;font-weight:600;border:1px solid var(--r);color:var(--r);background:transparent;border-radius:999px;padding:8px 14px;cursor:pointer;text-decoration:none}" +
+    ".neg-ab-at .pri{background:var(--r);color:#fff}.neg-ab-at button:active{background:var(--bg3)}";
+  function atalhosPadrao(n, cats) {
+    var v = function (id) { return n.ocultar.indexOf(id) < 0 }, a = [];
+    if (v("catalogo") && cats.length) a.push({ texto: "Ver catálogo", msg: "Ver catálogo" });
+    if (v("promocao") && n.promocao) a.push({ texto: "Promoções", msg: "Há promoção?" });
+    if (v("sobre") && (n.horario || n.horarioTexto)) a.push({ texto: "Horário", msg: "Qual é o horário?" });
+    if (v("entrega") && n.entrega) a.push({ texto: "Entrega", msg: "Fazem entrega?" });
+    if (v("pagamento") && n.pagamentos.length) a.push({ texto: "Pagamento", msg: "Como posso pagar?" });
+    return a;
+  }
+  function abertura(n, cats) {
+    var chat = $("chat"); if (!chat || n.ocultar.indexOf("abertura") >= 0) return;
+    if (!$("lume-negocio-ab-css")) { var st = el("style"); st.id = "lume-negocio-ab-css"; st.textContent = CSS_AB; document.head.appendChild(st) }
+    var card = el("div", "neg-ab"); card.id = "neg-abertura";
+    var cab = el("div", "neg-ab-cab"), lg = el("div", "neg-logo");
+    if (n.logo) { var im = el("img"); im.src = n.logo; im.alt = ""; im.referrerPolicy = "no-referrer"; lg.appendChild(im) } else lg.textContent = (n.nome || "L").charAt(0).toUpperCase();
+    var tx = el("div"); tx.appendChild(el("div", "neg-ab-t", n.nome || document.title));
+    if (n.slogan) tx.appendChild(el("div", "neg-ab-s", n.slogan));
+    var ab = aberto(n.horario);
+    if (ab) { var es = el("div", "neg-estado" + (ab.on ? " on" : "")); es.appendChild(el("i")); es.appendChild(document.createTextNode(ab.txt)); tx.appendChild(es) }
+    cab.appendChild(lg); cab.appendChild(tx); card.appendChild(cab);
+    if (n.promocao && n.ocultar.indexOf("promocao") < 0) card.appendChild(el("div", "neg-promo neg-ab-p", "🏷️ " + n.promocao));
+    var at = n.atalhos.length ? n.atalhos : atalhosPadrao(n, cats), bx = el("div", "neg-ab-at");
+    if (at.length || n.whatsapp) card.appendChild(el("div", "neg-ab-q", "Como posso ajudar?"));
+    at.forEach(function (a) { var b = el("button", null, a.texto); b.type = "button"; b.onclick = function () { enviar(a.msg) }; bx.appendChild(b) });
+    if (n.whatsapp) bx.appendChild(botao("WhatsApp", "https://wa.me/" + n.whatsapp + "?text=" + encodeURIComponent(n.whatsappMsg || ("Olá! Vim pelo chat" + (n.nome ? " da " + n.nome : "") + ".")), true));
+    if (bx.children.length) card.appendChild(bx);
+    function pr() {
+      var tem = !!chat.querySelector(".msg.usuario");
+      if (tem) { if (card.parentNode) card.parentNode.removeChild(card); return }
+      if (card.parentNode !== chat || chat.firstChild !== card) chat.insertBefore(card, chat.firstChild);
+    }
+    pr(); new MutationObserver(pr).observe(chat, { childList: true });
+    var nomeBarra = function () { var tt = document.querySelector("#statusbar .titulo"); if (tt && n.nome) tt.textContent = n.nome; if (n.nome) document.title = n.nome };
+    nomeBarra(); [400, 1500, 4000].forEach(function (t) { setTimeout(nomeBarra, t) });
+  }
+
   function iniciar() {
     var cfg = window.lumeConfig, bruto = cfg && cfg.negocio;
     if (!bruto || typeof bruto !== "object" || bruto.ativo === false) return;
@@ -238,6 +283,7 @@
     document.documentElement.classList.add("neg-on");
     var bm = $("btn-menu"); if (bm) { bm.style.removeProperty("display"); var sb = $("statusbar"); if (sb && bm.parentNode !== sb) sb.appendChild(bm) }
     montar(n, cats);
+    abertura(n, cats);
   }
   document.addEventListener("lume-config", iniciar);
   if (window.lumeConfig) iniciar();
