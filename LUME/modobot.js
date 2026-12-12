@@ -43,6 +43,7 @@
         if (j.ordem === "lume-primeiro" || j.ordem === "bot-primeiro") c.ordem = j.ordem;
         c.usar_lume = j.usar_lume === true;
         if (Array.isArray(j.fallback_se)) c.fallback_se = j.fallback_se.map(norm).filter(Boolean);
+        if (j.negocio && typeof j.negocio === "object") c.negocio = j.negocio;
         if (typeof j.cor === "string" && /^#[0-9a-f]{3,8}$/i.test(j.cor)) c.cor = j.cor;
       } catch (e) { try { console.warn("[modobot] lume.config invalido:", e.message) } catch (_) {} }
     }
@@ -58,6 +59,7 @@
     get: function () { return guardado },
     set: function (v) {
       guardado = v; cfg = ler(v); window.lumeConfig = cfg; aplicarTema(cfg);
+      try { setTimeout(function () { document.dispatchEvent(new Event("lume-config")) }, 0) } catch (e) {}
       if (cfg && cfg.usar_lume) carregarBase().then(function (b) { if (guardado === v) guardado = Object.assign({}, b, v) });
     }
   });
@@ -95,15 +97,16 @@
     var qs = new URLSearchParams(location.search);
     if (qs.get("id") && qs.get("min") === "1") {
       var st = document.createElement("style");
-      st.textContent = "html body #btn-menu#btn-menu,html body #btn-nova#btn-nova,html body #btn-topo#btn-topo," +
+      st.textContent = "html:not(.neg-on) body #btn-menu#btn-menu,html body #btn-nova#btn-nova,html body #btn-topo#btn-topo," +
         "html body #btn-pensar#btn-pensar,html body #btn-modelo#btn-modelo,html body #btn-voz-modo#btn-voz-modo," +
-        "html body #sidebar#sidebar,html body #sidebar-overlay#sidebar-overlay,html body #sug-chips#sug-chips," +
+        "html:not(.neg-on) body #sidebar#sidebar,html:not(.neg-on) body #sidebar-overlay#sidebar-overlay,html body #sug-chips#sug-chips," +
         "html body #input-area#input-area [onclick^='anexarFicheiro']{display:none!important}" +
         "html body #statusbar{height:52px;background:var(--r,#15803d);border-bottom:0;padding:0 16px;display:flex;align-items:center}" +
         "html body #statusbar .titulo{display:block;color:#fff;font-weight:700;font-size:17px;letter-spacing:.3px}";
       document.head.appendChild(st);
       var esc = function () {
         ["btn-modelo", "btn-voz-modo", "btn-pensar", "btn-menu", "btn-nova"].forEach(function (i) {
+          if (i === "btn-menu" && document.documentElement.classList.contains("neg-on")) return;
           var e = document.getElementById(i);
           if (e) e.style.setProperty("display", "none", "important");
         });

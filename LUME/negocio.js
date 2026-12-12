@@ -1,0 +1,154 @@
+/* Lume - sidebar do negocio (so em modo bot, ?id=).
+   Le o bloco "negocio" do lume.config e o catalogo (catalogo.txt) e mostra, no lugar da lista de conversas:
+   promocao, catalogo, pagamento, entrega e trocas, sobre, contacto e confianca.
+   Tudo o que vem do config e' texto: nada e' inserido como HTML. Links so http(s), tel: e wa.me. */
+(function () {
+  "use strict";
+  var SECOES = ["promocao", "catalogo", "pagamento", "entrega", "sobre", "contacto", "confianca"];
+
+  function $(i) { return document.getElementById(i) }
+  function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e }
+  function s(v, max) { return typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max || 300) : "" }
+  function url(v) { v = s(v, 500); return /^https:\/\//i.test(v) ? v : "" }
+  function digitos(v) { return String(v || "").replace(/\D/g, "").slice(0, 15) }
+
+  function ler(n) {
+    var o = {};
+    o.nome = s(n.nome, 40); o.slogan = s(n.slogan, 80); o.logo = url(n.logo);
+    o.sobre = s(n.sobre, 600); o.morada = s(n.morada, 160); o.mapa = url(n.mapa);
+    o.horarioTexto = s(n.horarioTexto, 120);
+    var h = n.horario && typeof n.horario === "object" ? n.horario : null;
+    o.horario = h && /^\d{1,2}:\d{2}$/.test(h.abre || "") && /^\d{1,2}:\d{2}$/.test(h.fecha || "") ? { abre: h.abre, fecha: h.fecha, dias: Array.isArray(h.dias) ? h.dias.filter(function (d) { return d >= 0 && d <= 6 }) : [1, 2, 3, 4, 5, 6] } : null;
+    o.telefone = digitos(n.telefone); o.whatsapp = digitos(n.whatsapp);
+    o.promocao = s(n.promocao, 200); o.entrega = s(n.entrega, 300); o.trocas = s(n.trocas, 300); o.nif = s(n.nif, 30);
+    o.pagamentos = (Array.isArray(n.pagamentos) ? n.pagamentos : []).map(function (x) { return s(x, 30) }).filter(Boolean).slice(0, 10);
+    o.redes = (Array.isArray(n.redes) ? n.redes : []).map(function (r) { return r && { nome: s(r.nome, 20), url: url(r.url) } }).filter(function (r) { return r && r.nome && r.url }).slice(0, 6);
+    o.catalogo = s(n.catalogo, 60) || "catalogo.txt";
+    o.ocultar = Array.isArray(n.ocultar) ? n.ocultar : [];
+    return o;
+  }
+
+  /* catalogo.txt:  Categoria { ITEM "Nome" PRICE "5 Kz" COLOR "#fff" IMAGE "https://..." } */
+  function lerCatalogo(txt) {
+    var cats = [], re = /([^{}]+?)\{([^}]*)\}/g, m;
+    while ((m = re.exec(txt || ""))) {
+      var nome = s(m[1], 40), itens = [], ri = /ITEM\s+"([^"]*)"((?:\s+(?:PRICE|COLOR|IMAGE)\s+"[^"]*")*)/g, x;
+      while ((x = ri.exec(m[2]))) {
+        var it = { nome: s(x[1], 60) }, rm = /(PRICE|COLOR|IMAGE)\s+"([^"]*)"/g, y;
+        while ((y = rm.exec(x[2]))) {
+          if (y[1] === "PRICE") it.preco = s(y[2], 30);
+          if (y[1] === "COLOR" && /^#[0-9a-f]{3,8}$/i.test(y[2])) it.cor = y[2];
+          if (y[1] === "IMAGE") it.img = url(y[2]);
+        }
+        if (it.nome) itens.push(it);
+      }
+      if (nome && itens.length) cats.push({ nome: nome, itens: itens });
+    }
+    return cats;
+  }
+
+  function aberto(h) {
+    if (!h) return null;
+    var d = new Date(), p = function (t) { var a = t.split(":"); return +a[0] * 60 + +a[1] };
+    var agora = d.getHours() * 60 + d.getMinutes();
+    if (h.dias.indexOf(d.getDay()) < 0) return { on: false, txt: "Fechado hoje" };
+    if (agora >= p(h.abre) && agora < p(h.fecha)) return { on: true, txt: "Aberto até às " + h.fecha };
+    return { on: false, txt: agora < p(h.abre) ? "Abre às " + h.abre : "Fechado agora" };
+  }
+
+  function enviar(txt) {
+    try { if (typeof fecharSidebar === "function") fecharSidebar() } catch (e) {}
+    var i = $("chat-input"), b = $("btn-enviar-chat");
+    if (i && b) { i.value = txt; i.dispatchEvent(new Event("input", { bubbles: true })); b.click() }
+  }
+
+  var CSS = ".neg-cab{display:flex;align-items:center;gap:12px;padding:4px 2px 14px}" +
+    ".neg-logo{width:48px;height:48px;border-radius:14px;background:var(--r);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px;flex:none;overflow:hidden}" +
+    ".neg-logo img{width:100%;height:100%;object-fit:cover}.neg-nome{font-weight:700;font-size:16px;color:var(--text)}" +
+    ".neg-slogan{font-size:13px;color:var(--muted)}.neg-estado{display:inline-flex;align-items:center;gap:6px;font-size:12px;margin-top:4px;color:var(--muted)}" +
+    ".neg-estado i{width:8px;height:8px;border-radius:50%;background:#9ca3af}.neg-estado.on i{background:#16a34a}" +
+    ".neg-sec{padding:12px 0;border-top:1px solid var(--border)}.neg-tit{font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);margin-bottom:8px}" +
+    ".neg-txt{font-size:14px;line-height:1.45;color:var(--text)}.neg-promo{background:var(--bg3);border-left:3px solid var(--r);border-radius:10px;padding:10px 12px;font-size:14px;color:var(--text)}" +
+    ".neg-cat{font-size:13px;font-weight:600;color:var(--text);margin:10px 0 6px}" +
+    ".neg-it{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:8px 10px;margin-bottom:6px;cursor:pointer;color:var(--text);font:inherit}" +
+    ".neg-it:active{background:var(--bg3)}.neg-sw{width:32px;height:32px;border-radius:8px;background:var(--bg3);flex:none;overflow:hidden}.neg-sw img{width:100%;height:100%;object-fit:cover}" +
+    ".neg-it b{display:block;font-size:14px;font-weight:600}.neg-it span{font-size:13px;color:var(--muted)}" +
+    ".neg-chips{display:flex;flex-wrap:wrap;gap:6px}.neg-chip{background:var(--bg3);border-radius:999px;padding:5px 11px;font-size:13px;color:var(--text)}" +
+    ".neg-bt{display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:12px;padding:9px 12px;font-size:14px;font-weight:600;text-decoration:none;cursor:pointer;font-family:inherit;flex:1;min-width:110px}" +
+    ".neg-bt.pri{background:var(--r);border-color:var(--r);color:#fff}.neg-bts{display:flex;flex-wrap:wrap;gap:8px}" +
+    ".neg-rod{padding:12px 0 4px;text-align:center;font-size:11px;color:var(--muted)}" +
+    "html.neg-on #sidebar-fixo,html.neg-on #sidebar-defs{display:none!important}html.neg-on #sidebar-cabecalho{display:none}" +
+    "html.neg-on #statusbar{padding-left:60px!important}";
+
+  function secao(tit) { var d = el("div", "neg-sec"); if (tit) d.appendChild(el("div", "neg-tit", tit)); return d }
+  function botao(txt, href, pri) { var a = el("a", "neg-bt" + (pri ? " pri" : ""), txt); a.href = href; a.target = "_blank"; a.rel = "noopener noreferrer"; return a }
+
+  function montar(n, cats) {
+    var c = $("sidebar-conteudo"); if (!c) return;
+    c.textContent = "";
+    var vis = function (id) { return n.ocultar.indexOf(id) < 0 };
+    var cab = el("div", "neg-cab"), lg = el("div", "neg-logo");
+    if (n.logo) { var im = el("img"); im.src = n.logo; im.alt = ""; im.referrerPolicy = "no-referrer"; lg.appendChild(im) } else lg.textContent = (n.nome || "L").charAt(0).toUpperCase();
+    cab.appendChild(lg);
+    var tx = el("div"); tx.appendChild(el("div", "neg-nome", n.nome || document.title));
+    if (n.slogan) tx.appendChild(el("div", "neg-slogan", n.slogan));
+    var ab = aberto(n.horario);
+    if (ab) { var st = el("div", "neg-estado" + (ab.on ? " on" : "")); st.appendChild(el("i")); st.appendChild(document.createTextNode(ab.txt)); tx.appendChild(st) }
+    cab.appendChild(tx); c.appendChild(cab);
+
+    if (vis("promocao") && n.promocao) { var sp = secao("Promoção"); sp.appendChild(el("div", "neg-promo", n.promocao)); c.appendChild(sp) }
+    if (vis("catalogo") && cats.length) {
+      var sc = secao("Catálogo");
+      cats.forEach(function (k) {
+        sc.appendChild(el("div", "neg-cat", k.nome));
+        k.itens.forEach(function (it) {
+          var b = el("button", "neg-it"), sw = el("div", "neg-sw");
+          if (it.img) { var i2 = el("img"); i2.src = it.img; i2.alt = ""; i2.referrerPolicy = "no-referrer"; sw.appendChild(i2) } else if (it.cor) sw.style.background = it.cor;
+          var t = el("div"); t.appendChild(el("b", null, it.nome)); if (it.preco) t.appendChild(el("span", null, it.preco));
+          b.appendChild(sw); b.appendChild(t); b.type = "button";
+          b.onclick = function () { enviar("Quero comprar: " + it.nome) };
+          sc.appendChild(b);
+        });
+      });
+      c.appendChild(sc);
+    }
+    if (vis("pagamento") && n.pagamentos.length) { var sg = secao("Pagamento"), ch = el("div", "neg-chips"); n.pagamentos.forEach(function (p) { ch.appendChild(el("span", "neg-chip", p)) }); sg.appendChild(ch); c.appendChild(sg) }
+    if (vis("entrega") && (n.entrega || n.trocas)) {
+      var se = secao("Entrega e trocas");
+      if (n.entrega) se.appendChild(el("div", "neg-txt", n.entrega));
+      if (n.trocas) { var t2 = el("div", "neg-txt", n.trocas); t2.style.marginTop = "6px"; se.appendChild(t2) }
+      c.appendChild(se);
+    }
+    if (vis("sobre") && (n.sobre || n.morada || n.horarioTexto)) {
+      var ss = secao("Sobre nós");
+      if (n.sobre) ss.appendChild(el("div", "neg-txt", n.sobre));
+      if (n.horarioTexto) { var h2 = el("div", "neg-txt", "🕒 " + n.horarioTexto); h2.style.marginTop = "6px"; ss.appendChild(h2) }
+      if (n.morada) { var m2 = el("div", "neg-txt", "📍 " + n.morada); m2.style.marginTop = "6px"; ss.appendChild(m2);
+        var bts = el("div", "neg-bts"); bts.style.marginTop = "8px"; bts.appendChild(botao("Ver no mapa", n.mapa || "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(n.morada))); ss.appendChild(bts) }
+      c.appendChild(ss);
+    }
+    if (vis("contacto") && (n.whatsapp || n.telefone || n.redes.length)) {
+      var sk = secao("Contacto"), bs = el("div", "neg-bts");
+      if (n.whatsapp) bs.appendChild(botao("WhatsApp", "https://wa.me/" + n.whatsapp, true));
+      if (n.telefone) bs.appendChild(botao("Ligar", "tel:+" + n.telefone));
+      n.redes.forEach(function (r) { bs.appendChild(botao(r.nome, r.url)) });
+      sk.appendChild(bs); c.appendChild(sk);
+    }
+    if (vis("confianca") && n.nif) { var sf = secao("Confiança"); sf.appendChild(el("div", "neg-txt", "NIF " + n.nif)); c.appendChild(sf) }
+    var sa = secao(); var ba = el("button", "neg-bt"); ba.type = "button"; ba.textContent = "Falar com atendente"; ba.onclick = function () { enviar("Quero falar com um atendente") }; sa.appendChild(ba); c.appendChild(sa);
+    c.appendChild(el("div", "neg-rod", "Feito com Lume"));
+  }
+
+  function iniciar() {
+    var cfg = window.lumeConfig, bruto = cfg && cfg.negocio;
+    if (!bruto || typeof bruto !== "object" || bruto.ativo === false) return;
+    var n = ler(bruto), ar = window.arquivosBot || {}, k = Object.keys(ar).filter(function (x) { return x.split("/").pop() === n.catalogo })[0];
+    var cats = lerCatalogo(k ? ar[k] : "");
+    if (!$("lume-negocio-css")) { var st = el("style"); st.id = "lume-negocio-css"; st.textContent = CSS; document.head.appendChild(st) }
+    document.documentElement.classList.add("neg-on");
+    var bm = $("btn-menu"); if (bm) bm.style.removeProperty("display");
+    montar(n, cats);
+  }
+  document.addEventListener("lume-config", iniciar);
+  window.lumeNegocio = { ler: ler, lerCatalogo: lerCatalogo, aberto: aberto };
+})();

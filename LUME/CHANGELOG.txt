@@ -886,3 +886,6 @@ Lume - historico de versoes
 0.5.169
 - ?id=&min=1: versao minima do chat (so titulo, conversa e caixa de texto).
 - Modo bot: o nome do bot ja nao e substituido por "Lume" pelas definicoes.
+
+0.5.170
+- Modo bot: sidebar do negocio (bloco "negocio" do lume.config + catalogo.txt): promocao, catalogo, pagamento, entrega, sobre, contacto.
