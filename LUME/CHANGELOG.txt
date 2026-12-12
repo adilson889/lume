@@ -900,3 +900,6 @@ Lume - historico de versoes
 - Modo bot (?id=...&min=1): o Pensar fica desligado, por isso o cliente nao espera pelas etapas nem ve "Pensou por...".
 - Sidebar do negocio: o horario e a morada usam icones do Lume em vez de emojis.
 - sw.js: nova VERSAO.
+
+0.5.174
+- Negocio: tocar num produto do catalogo abre um modal pequeno com a foto, nome, preco, categoria, pagamento, entrega e trocas; so o botao "Quero comprar" envia a mensagem (antes enviava logo ao tocar). Fecha com Fechar, tocando fora, Esc e o botao Voltar da app.

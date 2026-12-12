@@ -90,10 +90,55 @@
     ".neg-bt{display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:12px;padding:9px 12px;font-size:14px;font-weight:600;text-decoration:none;cursor:pointer;font-family:inherit;flex:1;min-width:110px}" +
     ".neg-bt.pri{background:var(--r);border-color:var(--r);color:#fff}.neg-bts{display:flex;flex-wrap:wrap;gap:8px}" +
     ".neg-rod{padding:12px 0 4px;text-align:center;font-size:11px;color:var(--muted)}" +
+    ".neg-mo{position:fixed;top:0;right:0;bottom:0;left:0;z-index:99999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px}" +
+    ".neg-mc{width:100%;max-width:340px;max-height:86vh;overflow:auto;background:var(--bg2,var(--card));border:1px solid var(--border);border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.45);padding:12px;color:var(--text)}" +
+    ".neg-mf{width:100%;aspect-ratio:4/3;border-radius:12px;background:var(--bg3);overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:700;color:var(--muted)}.neg-mf img{width:100%;height:100%;object-fit:cover}" +
+    ".neg-mn{font-size:18px;font-weight:700;margin:12px 2px 2px;overflow-wrap:anywhere}.neg-mp{font-size:17px;font-weight:700;color:var(--r);margin:0 2px}.neg-mk{font-size:12px;color:var(--muted);margin:2px 2px 0}" +
+    ".neg-md{margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}.neg-md .neg-tit{margin-bottom:6px}" +
+    ".neg-mb{display:flex;gap:8px;margin-top:14px}.neg-mb .neg-bt{flex:1}" +
     "html.neg-on #sidebar-fixo,html.neg-on #sidebar-defs{display:none!important}html.neg-on #sidebar-cabecalho{display:none}" +
     "html.neg-on #statusbar{padding-left:64px!important}" +
     "html.neg-on #btn-menu{top:calc(var(--vvt,0px) + 4px)!important;left:8px!important;width:44px!important;height:44px!important;padding:9px!important;background:rgba(255,255,255,.2)!important;border:0!important;box-shadow:none!important;z-index:30}" +
     "html.neg-on #btn-menu svg{width:100%;height:100%}html.neg-on #btn-menu svg path,html.neg-on #btn-menu svg line,html.neg-on #btn-menu svg rect{stroke:#fff!important}";
+
+  /* Modal pequeno com os detalhes do produto. Tocar no cartao abre-o; so o botao "Quero comprar" envia a mensagem.
+     Fecham-no: Fechar, tocar fora, Esc e o botao Voltar da app (window.lumeNegocioFechar, ver voltar.js).
+     Tudo entra por textContent; a imagem so se for https (url()). */
+  var modal = null, tecla = null;
+  function fecharDetalhe() {
+    if (!modal) return false;
+    var m = modal; modal = null;
+    if (tecla) { document.removeEventListener("keydown", tecla); tecla = null }
+    if (m.parentNode) m.parentNode.removeChild(m);
+    return true;
+  }
+  function abrirDetalhe(it, categoria, n) {
+    fecharDetalhe();
+    var vis = function (id) { return n.ocultar.indexOf(id) < 0 };
+    var mo = el("div", "neg-mo"), mc = el("div", "neg-mc"), f = el("div", "neg-mf");
+    mc.setAttribute("role", "dialog"); mc.setAttribute("aria-modal", "true"); mc.setAttribute("aria-label", it.nome);
+    if (it.img) { var im = el("img"); im.src = it.img; im.alt = ""; im.referrerPolicy = "no-referrer"; f.appendChild(im) }
+    else if (it.cor) f.style.background = it.cor;
+    else f.textContent = it.nome.charAt(0).toUpperCase();
+    mc.appendChild(f);
+    mc.appendChild(el("div", "neg-mn", it.nome));
+    if (it.preco) mc.appendChild(el("div", "neg-mp", it.preco));
+    if (categoria) mc.appendChild(el("div", "neg-mk", categoria));
+    var det = function (tit, corpo) { var d = el("div", "neg-md"); d.appendChild(el("div", "neg-tit", tit)); d.appendChild(corpo); mc.appendChild(d) };
+    if (vis("pagamento") && n.pagamentos.length) { var ch = el("div", "neg-chips"); n.pagamentos.forEach(function (p) { ch.appendChild(el("span", "neg-chip", p)) }); det("Pagamento", ch) }
+    if (vis("entrega") && n.entrega) det("Entrega", el("div", "neg-txt", n.entrega));
+    if (vis("entrega") && n.trocas) det("Trocas", el("div", "neg-txt", n.trocas));
+    var bs = el("div", "neg-mb"), cf = el("button", "neg-bt", "Fechar"), cp = el("button", "neg-bt pri", "Quero comprar");
+    cf.type = "button"; cp.type = "button";
+    cf.onclick = fecharDetalhe;
+    cp.onclick = function () { fecharDetalhe(); enviar("Quero comprar: " + it.nome) };
+    bs.appendChild(cf); bs.appendChild(cp); mc.appendChild(bs); mo.appendChild(mc);
+    mo.onclick = function (e) { if (e.target === mo) fecharDetalhe() };
+    tecla = function (e) { if (e.key === "Escape") fecharDetalhe() };
+    document.addEventListener("keydown", tecla);
+    document.body.appendChild(mo); modal = mo;
+    try { cp.focus() } catch (e) {}
+  }
 
   function secao(tit) { var d = el("div", "neg-sec"); if (tit) d.appendChild(el("div", "neg-tit", tit)); return d }
   function botao(txt, href, pri) { var a = el("a", "neg-bt" + (pri ? " pri" : ""), txt); a.href = href; a.target = "_blank"; a.rel = "noopener noreferrer"; return a }
@@ -122,7 +167,7 @@
           if (it.img) { var i2 = el("img"); i2.src = it.img; i2.alt = ""; i2.referrerPolicy = "no-referrer"; sw.appendChild(i2) } else if (it.cor) sw.style.background = it.cor;
           var t = el("div"); t.appendChild(el("b", null, it.nome)); if (it.preco) t.appendChild(el("span", null, it.preco));
           b.appendChild(sw); b.appendChild(t); b.type = "button";
-          b.onclick = function () { enviar("Quero comprar: " + it.nome) };
+          b.onclick = function () { abrirDetalhe(it, k.nome, n) };
           gr.appendChild(b);
         });
       });
@@ -167,5 +212,6 @@
     montar(n, cats);
   }
   document.addEventListener("lume-config", iniciar);
-  window.lumeNegocio = { ler: ler, lerCatalogo: lerCatalogo, aberto: aberto };
+  window.lumeNegocioFechar = fecharDetalhe;
+  window.lumeNegocio = { ler: ler, lerCatalogo: lerCatalogo, aberto: aberto, detalhe: abrirDetalhe };
 })();

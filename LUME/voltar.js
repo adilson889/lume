@@ -10,6 +10,7 @@ function el(i){return document.getElementById(i)}
 function aberta(i){var e=el(i);return!!(e&&e.classList.contains("aberta"))}
 
 var camadas=[
+ function(){return!!(window.lumeNegocioFechar&&window.lumeNegocioFechar())},
  /* Biblioteca (item aberto e depois a propria Biblioteca) */
  function(){return!!(window.lumeBibliotecaFechar&&window.lumeBibliotecaFechar())},
  /* editor de projetos e resultado de um ficheiro .xl */
