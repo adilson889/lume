@@ -2148,7 +2148,7 @@ function guardarImagem(fmt){
  img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(new XMLSerializer().serializeToString(s));
 }
 var ITENS=[
- ["Ensinar correção",IC_LAPIS,ensinar],
+ ["Ensinar correção",IC_LAPIS,ensinar,function(){return typeof MODO_REPO!=="undefined"&&!!MODO_REPO}],
  ["Repetir resposta",SVG_REPETIR,function(){repetir(A)}],
  ["Partilhar",SVG_PARTILHAR,function(){partilharConversa()}],
  ["Guardar como PNG",IC_IMG,function(){guardarImagem("png")},temDesenho],

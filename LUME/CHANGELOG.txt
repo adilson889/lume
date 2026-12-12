@@ -915,3 +915,6 @@ Lume - historico de versoes
 
 0.5.178
 - Modo bot: o menu dos tres pontinhos de cada resposta ja nao mostra "Ensinar correcao" (so existe no Lume)
+
+0.5.179
+- Modo bot (mobile.html): tambem sem "Ensinar correcao" no menu dos tres pontinhos
