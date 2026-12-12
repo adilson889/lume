@@ -29,6 +29,11 @@
     box.textContent = it.nome.charAt(0).toUpperCase();
   }
   function imgProduto(img, link, kb) {
+    if (/^data:image\//.test(link)) {
+      img.alt = ""; img.decoding = "async";
+      img.onerror = function () { img.onerror = null; if (img.parentNode) img.parentNode.removeChild(img) };
+      img.src = link; return;
+    }
     var api = typeof URL_API_BOTQL === "string" ? URL_API_BOTQL.replace(/\/+$/, "") : "", directo = false;
     img.alt = ""; img.referrerPolicy = "no-referrer"; img.loading = "lazy"; img.decoding = "async";
     img.onerror = function () {
@@ -36,6 +41,13 @@
       img.onerror = null; if (img.parentNode) img.parentNode.removeChild(img);
     };
     img.src = api ? api + "/api/botql/imagem?kb=" + kb + "&u=" + encodeURIComponent(link) : link;
+  }
+  /* foto enviada pelo dono: ficheiro de texto do proprio bot com um data URI (webp/jpeg/png) */
+  function foto(nome, ar) {
+    nome = s(nome, 80); if (!nome || !ar) return "";
+    var k = Object.keys(ar).filter(function (x) { return x.split("/").pop() === nome })[0];
+    var v = k && typeof ar[k] === "string" ? ar[k].trim() : "";
+    return /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+\/=]+$/.test(v) && v.length < 200000 ? v : "";
   }
   function url(v) { v = s(v, 500); return /^https:\/\//i.test(v) ? v : "" }
   function digitos(v) { return String(v || "").replace(/\D/g, "").slice(0, 15) }
@@ -57,7 +69,7 @@
   }
 
   /* catalogo.txt:  Categoria { ITEM "Nome" PRICE "5 Kz" COLOR "#fff" IMAGE "https://..." } */
-  function lerCatalogo(txt) {
+  function lerCatalogo(txt, ar) {
     var cats = [], re = /([^{}]+?)\{([^}]*)\}/g, m;
     while ((m = re.exec(txt || ""))) {
       var nome = s(m[1], 40), itens = [], ri = /ITEM\s+"([^"]*)"((?:\s+(?:PRICE|COLOR|IMAGE)\s+"[^"]*")*)/g, x;
@@ -66,7 +78,7 @@
         while ((y = rm.exec(x[2]))) {
           if (y[1] === "PRICE") it.preco = s(y[2], 30);
           if (y[1] === "COLOR" && /^#[0-9a-f]{3,8}$/i.test(y[2])) it.cor = y[2];
-          if (y[1] === "IMAGE") it.img = url(y[2]);
+          if (y[1] === "IMAGE") it.img = url(y[2]) || foto(y[2], ar);
         }
         if (it.nome) itens.push(it);
       }
@@ -221,7 +233,7 @@
     var cfg = window.lumeConfig, bruto = cfg && cfg.negocio;
     if (!bruto || typeof bruto !== "object" || bruto.ativo === false) return;
     var n = ler(bruto), ar = window.arquivosBot || {}, k = Object.keys(ar).filter(function (x) { return x.split("/").pop() === n.catalogo })[0];
-    var cats = lerCatalogo(k ? ar[k] : "");
+    var cats = lerCatalogo(k ? ar[k] : "", ar);
     if (!$("lume-negocio-css")) { var st = el("style"); st.id = "lume-negocio-css"; st.textContent = CSS; document.head.appendChild(st) }
     document.documentElement.classList.add("neg-on");
     var bm = $("btn-menu"); if (bm) { bm.style.removeProperty("display"); var sb = $("statusbar"); if (sb && bm.parentNode !== sb) sb.appendChild(bm) }

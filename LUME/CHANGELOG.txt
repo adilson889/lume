@@ -918,3 +918,6 @@ Lume - historico de versoes
 
 0.5.179
 - Modo bot (mobile.html): tambem sem "Ensinar correcao" no menu dos tres pontinhos
+
+0.5.180
+- Negocio: fotos de produtos enviadas pelo dono (IMAGE "foto-xxx.txt" aponta para um ficheiro do bot com a imagem em data URI, so webp/jpeg/png)
