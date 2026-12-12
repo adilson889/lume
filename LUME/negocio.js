@@ -20,7 +20,7 @@
     var h = n.horario && typeof n.horario === "object" ? n.horario : null;
     o.horario = h && /^\d{1,2}:\d{2}$/.test(h.abre || "") && /^\d{1,2}:\d{2}$/.test(h.fecha || "") ? { abre: h.abre, fecha: h.fecha, dias: Array.isArray(h.dias) ? h.dias.filter(function (d) { return d >= 0 && d <= 6 }) : [1, 2, 3, 4, 5, 6] } : null;
     o.telefone = digitos(n.telefone); o.whatsapp = digitos(n.whatsapp);
-    o.promocao = s(n.promocao, 200); o.entrega = s(n.entrega, 300); o.trocas = s(n.trocas, 300); o.nif = s(n.nif, 30);
+    o.promocao = s(n.promocao, 200); o.entrega = s(n.entrega, 300); o.trocas = s(n.trocas, 300); o.nif = s(n.nif, 30); o.mostrarContacto = n.mostrarContacto === true; o.whatsappMsg = s(n.whatsappMsg, 160);
     o.pagamentos = (Array.isArray(n.pagamentos) ? n.pagamentos : []).map(function (x) { return s(x, 30) }).filter(Boolean).slice(0, 10);
     o.redes = (Array.isArray(n.redes) ? n.redes : []).map(function (r) { return r && { nome: s(r.nome, 20), url: url(r.url) } }).filter(function (r) { return r && r.nome && r.url }).slice(0, 6);
     o.catalogo = s(n.catalogo, 60) || "catalogo.txt";
@@ -79,7 +79,9 @@
     ".neg-bt.pri{background:var(--r);border-color:var(--r);color:#fff}.neg-bts{display:flex;flex-wrap:wrap;gap:8px}" +
     ".neg-rod{padding:12px 0 4px;text-align:center;font-size:11px;color:var(--muted)}" +
     "html.neg-on #sidebar-fixo,html.neg-on #sidebar-defs{display:none!important}html.neg-on #sidebar-cabecalho{display:none}" +
-    "html.neg-on #statusbar{padding-left:60px!important}";
+    "html.neg-on #statusbar{padding-left:64px!important}" +
+    "html.neg-on #btn-menu{top:calc(var(--vvt,0px) + 4px)!important;left:8px!important;width:44px!important;height:44px!important;padding:9px!important;background:rgba(255,255,255,.2)!important;border:0!important;box-shadow:none!important;z-index:30}" +
+    "html.neg-on #btn-menu svg{width:100%;height:100%}html.neg-on #btn-menu svg path,html.neg-on #btn-menu svg line,html.neg-on #btn-menu svg rect{stroke:#fff!important}";
 
   function secao(tit) { var d = el("div", "neg-sec"); if (tit) d.appendChild(el("div", "neg-tit", tit)); return d }
   function botao(txt, href, pri) { var a = el("a", "neg-bt" + (pri ? " pri" : ""), txt); a.href = href; a.target = "_blank"; a.rel = "noopener noreferrer"; return a }
@@ -131,8 +133,9 @@
     }
     if (vis("contacto") && (n.whatsapp || n.telefone || n.redes.length)) {
       var sk = secao("Contacto"), bs = el("div", "neg-bts");
-      if (n.whatsapp) bs.appendChild(botao("WhatsApp", "https://wa.me/" + n.whatsapp, true));
-      if (n.telefone) bs.appendChild(botao("Ligar", "tel:+" + n.telefone));
+      var msgWa = n.whatsappMsg || ("Olá! Vim pelo chat" + (n.nome ? " da " + n.nome : "") + ".");
+      if (n.whatsapp) bs.appendChild(botao(n.mostrarContacto ? "WhatsApp +" + n.whatsapp : "Falar no WhatsApp", "https://wa.me/" + n.whatsapp + "?text=" + encodeURIComponent(msgWa), true));
+      if (n.telefone) bs.appendChild(botao(n.mostrarContacto ? "Ligar +" + n.telefone : "Ligar", "tel:+" + n.telefone));
       n.redes.forEach(function (r) { bs.appendChild(botao(r.nome, r.url)) });
       sk.appendChild(bs); c.appendChild(sk);
     }

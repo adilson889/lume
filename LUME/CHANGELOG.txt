@@ -892,3 +892,6 @@ Lume - historico de versoes
 
 0.5.171
 - Sidebar do negocio: catalogo em grade que se ajusta a largura.
+
+0.5.172
+- Sidebar do negocio: botao de menu visivel e maior; WhatsApp e Ligar abrem a app sem mostrar o numero (negocio.mostrarContacto=true mostra).
