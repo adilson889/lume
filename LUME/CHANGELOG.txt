@@ -909,3 +909,6 @@ Lume - historico de versoes
 
 0.5.176
 - Negocio: quando a imagem de um produto nao abre, o cartao mostra a cor e a inicial do produto (antes ficava uma caixa vazia e torta). A cor e a inicial ficam por baixo da imagem e a imagem cobre-os quando carrega. Vale para a grade do catalogo e para o modal.
+
+0.5.177
+- Modo bot: o botao do menu passa a viver dentro da barra do topo (posicao fixa a ela), por isso deixa de descer para fora da barra em alguns navegadores

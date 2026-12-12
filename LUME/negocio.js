@@ -114,7 +114,7 @@
     ".neg-mb{display:flex;gap:8px;margin-top:14px}.neg-mb .neg-bt{flex:1}" +
     "html.neg-on #sidebar-fixo,html.neg-on #sidebar-defs{display:none!important}html.neg-on #sidebar-cabecalho{display:none}" +
     "html.neg-on #statusbar{padding-left:64px!important}" +
-    "html.neg-on #btn-menu{top:calc(var(--vvt,0px) + 4px)!important;left:8px!important;width:44px!important;height:44px!important;padding:9px!important;background:rgba(255,255,255,.2)!important;border:0!important;box-shadow:none!important;z-index:30}" +
+    "html.neg-on #btn-menu{position:absolute!important;top:6px!important;left:8px!important;width:44px!important;height:44px!important;padding:9px!important;background:rgba(255,255,255,.2)!important;border:0!important;box-shadow:none!important;z-index:30}" +
     "html.neg-on #btn-menu svg{width:100%;height:100%}html.neg-on #btn-menu svg path,html.neg-on #btn-menu svg line,html.neg-on #btn-menu svg rect{stroke:#fff!important}";
 
   /* Modal pequeno com os detalhes do produto. Tocar no cartao abre-o; so o botao "Quero comprar" envia a mensagem.
@@ -224,7 +224,7 @@
     var cats = lerCatalogo(k ? ar[k] : "");
     if (!$("lume-negocio-css")) { var st = el("style"); st.id = "lume-negocio-css"; st.textContent = CSS; document.head.appendChild(st) }
     document.documentElement.classList.add("neg-on");
-    var bm = $("btn-menu"); if (bm) bm.style.removeProperty("display");
+    var bm = $("btn-menu"); if (bm) { bm.style.removeProperty("display"); var sb = $("statusbar"); if (sb && bm.parentNode !== sb) sb.appendChild(bm) }
     montar(n, cats);
   }
   document.addEventListener("lume-config", iniciar);
