@@ -906,3 +906,6 @@ Lume - historico de versoes
 
 0.5.175
 - Negocio: imagens de produto por link. O catalogo aceita IMAGE "https://..." e o servidor (rota /api/botql/imagem, ficheiro botql-imagem.js) vai buscar a imagem, reduz e comprime em WebP para ficar pequena (20 KB nos cartoes, 40 KB no modal) e guarda em cache. Nada vai para o repositorio. Se o servidor nao responder, o Lume tenta o link directo; se tambem falhar, fica a cor ou a inicial do produto.
+
+0.5.176
+- Negocio: quando a imagem de um produto nao abre, o cartao mostra a cor e a inicial do produto (antes ficava uma caixa vazia e torta). A cor e a inicial ficam por baixo da imagem e a imagem cobre-os quando carrega. Vale para a grade do catalogo e para o modal.

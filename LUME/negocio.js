@@ -23,6 +23,11 @@
   function s(v, max) { return typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max || 300) : "" }
   /* Imagem de produto: passa pelo servidor, que vai buscar o link e o comprime (ate 20/40 KB). Se o servidor nao
      responder, tenta o link directo; se tambem falhar, a imagem sai e fica a cor ou a inicial. */
+  /* fundo do produto: a cor e a inicial ficam por baixo; a imagem (se houver) cobre-os, e se falhar eles aparecem */
+  function fundo(box, it) {
+    if (it.cor) { box.style.background = it.cor; box.style.color = "#fff" }
+    box.textContent = it.nome.charAt(0).toUpperCase();
+  }
   function imgProduto(img, link, kb) {
     var api = typeof URL_API_BOTQL === "string" ? URL_API_BOTQL.replace(/\/+$/, "") : "", directo = false;
     img.alt = ""; img.referrerPolicy = "no-referrer"; img.loading = "lazy"; img.decoding = "async";
@@ -95,7 +100,7 @@
     ".neg-cat{font-size:13px;font-weight:600;color:var(--text);margin:10px 0 6px}" +
     ".neg-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}" +
     ".neg-it{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:6px;cursor:pointer;color:var(--text);font:inherit;min-width:0}" +
-    ".neg-it:active{background:var(--bg3)}.neg-sw{width:100%;aspect-ratio:4/3;border-radius:8px;background:var(--bg3);overflow:hidden}.neg-sw img{width:100%;height:100%;object-fit:cover}" +
+    ".neg-it:active{background:var(--bg3)}.neg-sw{position:relative;width:100%;aspect-ratio:4/3;border-radius:8px;background:var(--bg3);overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;color:var(--muted)}.neg-sw img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}" +
     ".neg-it b{display:block;font-size:13px;font-weight:600;line-height:1.2;overflow-wrap:anywhere}.neg-it span{font-size:12px;color:var(--muted)}" +
     ".neg-chips{display:flex;flex-wrap:wrap;gap:6px}.neg-chip{background:var(--bg3);border-radius:999px;padding:5px 11px;font-size:13px;color:var(--text)}" +
     ".neg-bt{display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:12px;padding:9px 12px;font-size:14px;font-weight:600;text-decoration:none;cursor:pointer;font-family:inherit;flex:1;min-width:110px}" +
@@ -103,7 +108,7 @@
     ".neg-rod{padding:12px 0 4px;text-align:center;font-size:11px;color:var(--muted)}" +
     ".neg-mo{position:fixed;top:0;right:0;bottom:0;left:0;z-index:99999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px}" +
     ".neg-mc{width:100%;max-width:340px;max-height:86vh;overflow:auto;background:var(--bg2,var(--card));border:1px solid var(--border);border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.45);padding:12px;color:var(--text)}" +
-    ".neg-mf{width:100%;aspect-ratio:4/3;border-radius:12px;background:var(--bg3);overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:700;color:var(--muted)}.neg-mf img{width:100%;height:100%;object-fit:cover}" +
+    ".neg-mf{position:relative;width:100%;aspect-ratio:4/3;border-radius:12px;background:var(--bg3);overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:700;color:var(--muted)}.neg-mf img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}" +
     ".neg-mn{font-size:18px;font-weight:700;margin:12px 2px 2px;overflow-wrap:anywhere}.neg-mp{font-size:17px;font-weight:700;color:var(--r);margin:0 2px}.neg-mk{font-size:12px;color:var(--muted);margin:2px 2px 0}" +
     ".neg-md{margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}.neg-md .neg-tit{margin-bottom:6px}" +
     ".neg-mb{display:flex;gap:8px;margin-top:14px}.neg-mb .neg-bt{flex:1}" +
@@ -128,9 +133,8 @@
     var vis = function (id) { return n.ocultar.indexOf(id) < 0 };
     var mo = el("div", "neg-mo"), mc = el("div", "neg-mc"), f = el("div", "neg-mf");
     mc.setAttribute("role", "dialog"); mc.setAttribute("aria-modal", "true"); mc.setAttribute("aria-label", it.nome);
+    fundo(f, it);
     if (it.img) { var im = el("img"); imgProduto(im, it.img, 40); f.appendChild(im) }
-    else if (it.cor) f.style.background = it.cor;
-    else f.textContent = it.nome.charAt(0).toUpperCase();
     mc.appendChild(f);
     mc.appendChild(el("div", "neg-mn", it.nome));
     if (it.preco) mc.appendChild(el("div", "neg-mp", it.preco));
@@ -175,7 +179,8 @@
         var gr = el("div", "neg-grade"); sc.appendChild(gr);
         k.itens.forEach(function (it) {
           var b = el("button", "neg-it"), sw = el("div", "neg-sw");
-          if (it.img) { var i2 = el("img"); imgProduto(i2, it.img, 20); sw.appendChild(i2) } else if (it.cor) sw.style.background = it.cor;
+          fundo(sw, it);
+          if (it.img) { var i2 = el("img"); imgProduto(i2, it.img, 20); sw.appendChild(i2) }
           var t = el("div"); t.appendChild(el("b", null, it.nome)); if (it.preco) t.appendChild(el("span", null, it.preco));
           b.appendChild(sw); b.appendChild(t); b.type = "button";
           b.onclick = function () { abrirDetalhe(it, k.nome, n) };
