@@ -1,6 +1,12 @@
 <!doctype html>
 <html lang=pt>
 <head>
+<script>/* Lume em botql.vercel.app/<slug>: o endereco nao leva ?id=, por isso o slug do caminho passa a valer como id (e modo minimo). */
+(function(){try{var m=/^\/([a-z0-9]{6,12})\/?$/i.exec(location.pathname);
+if(!m||/^(offline|mobile|manifest|index)$/i.test(m[1])||/[?&]id=/.test(location.search))return;
+window.LUME_SLUG=m[1];var U=window.URLSearchParams;
+function P(i){var u=new U(i);if(typeof i==="string"&&i===location.search){u.set("id",m[1]);if(!u.get("min"))u.set("min","1")}return u}
+P.prototype=U.prototype;window.URLSearchParams=P}catch(e){}})();</script>
 <meta charset=UTF-8>
 <meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no,interactive-widget=resizes-content">
 <title>Lume</title>

@@ -240,6 +240,7 @@
     montar(n, cats);
   }
   document.addEventListener("lume-config", iniciar);
+  if (window.lumeConfig) iniciar();
   window.lumeNegocioFechar = fecharDetalhe;
   window.lumeNegocio = { ler: ler, lerCatalogo: lerCatalogo, aberto: aberto, detalhe: abrirDetalhe };
 })();

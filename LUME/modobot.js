@@ -64,6 +64,9 @@
     }
   });
 
+  /* o chat pode ter carregado o bot antes deste ficheiro (rede rapida ou em cache): le a config agora */
+  if (guardado && typeof guardado === "object" && Object.keys(guardado).length) window.arquivosBot = guardado;
+
   function semResposta() {
     var g = (typeof grupoRespostas !== "undefined" && grupoRespostas) || [];
     if (!g.length) return true;

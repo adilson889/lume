@@ -921,3 +921,7 @@ Lume - historico de versoes
 
 0.5.180
 - Negocio: fotos de produtos enviadas pelo dono (IMAGE "foto-xxx.txt" aponta para um ficheiro do bot com a imagem em data URI, so webp/jpeg/png)
+
+0.5.181
+- botql.vercel.app/<slug>: o slug do caminho passa a valer como ?id= (modo bot + minimo).
+- Modo bot: le o lume.config mesmo se o bot carregar antes do modobot.js (antes perdia a config).
