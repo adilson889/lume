@@ -109,7 +109,7 @@
     ".neg-slogan{font-size:13px;color:var(--muted)}.neg-estado{display:inline-flex;align-items:center;gap:6px;font-size:12px;margin-top:4px;color:var(--muted)}" +
     ".neg-estado i{width:8px;height:8px;border-radius:50%;background:#9ca3af}.neg-estado.on i{background:#16a34a}" +
     ".neg-sec{padding:12px 0;border-top:1px solid var(--border)}.neg-tit{font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);margin-bottom:8px}" +
-    ".neg-txt{font-size:14px;line-height:1.45;color:var(--text)}.neg-promo{background:var(--bg3);border-left:3px solid var(--r);border-radius:10px;padding:10px 12px;font-size:14px;color:var(--text)}" +
+    ".neg-txt{font-size:14px;line-height:1.45;color:var(--text)}.neg-promo{background:var(--bg3);border-radius:12px;padding:12px 14px;font-weight:600;font-size:14px;color:var(--text)}" +
     ".neg-cat{font-size:13px;font-weight:600;color:var(--text);margin:10px 0 6px}" +
     ".neg-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}" +
     ".neg-it{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:6px;cursor:pointer;color:var(--text);font:inherit;min-width:0}" +
@@ -232,10 +232,15 @@
 
 
   /* Cartao de abertura no topo da conversa: negocio, estado, promocao e atalhos. Some quando o cliente escreve. */
-  var CSS_AB = ".neg-ab{margin:4px 0 14px;padding:16px;border:1px solid var(--border);border-radius:18px;background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.06)}" +
-    ".neg-ab-cab{display:flex;align-items:center;gap:12px}.neg-ab .neg-logo{width:52px;height:52px;border-radius:16px}" +
-    ".neg-ab-t{font-weight:700;font-size:18px;color:var(--text);line-height:1.2}.neg-ab-s{font-size:14px;color:var(--muted);margin-top:2px}" +
-    ".neg-ab .neg-estado{margin-top:6px}.neg-ab-p{margin-top:12px}.neg-ab-q{margin:12px 0 8px;font-size:13px;color:var(--muted)}" +
+  var CSS_AB = ".neg-ab{margin:2px 0 16px}" +
+    ".neg-ab-banner{background:var(--r);background:linear-gradient(135deg,var(--r),color-mix(in srgb,var(--r) 62%,#000));color:#fff;border-radius:22px;padding:20px 18px}" +
+    ".neg-ab-cab{display:flex;align-items:center;gap:14px}" +
+    ".neg-ab .neg-logo{width:56px;height:56px;border-radius:16px;background:#fff;color:var(--r);font-size:24px}" +
+    ".neg-ab-t{font-weight:800;font-size:22px;line-height:1.15;color:#fff}.neg-ab-s{font-size:14px;margin-top:3px;color:rgba(255,255,255,.85)}" +
+    ".neg-ab .neg-estado{margin-top:8px;color:#fff;font-weight:600}.neg-ab .neg-estado i{background:rgba(255,255,255,.55)}.neg-ab .neg-estado.on i{background:#86efac}" +
+    ".neg-ab-p{margin-top:16px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.16);font-size:15px;font-weight:600;line-height:1.35}" +
+    ".neg-ab-p small{display:block;font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;opacity:.8;margin-bottom:2px}" +
+    ".neg-ab-q{margin:16px 2px 8px;font-size:13px;color:var(--muted)}" +
     ".neg-ab-at{display:flex;flex-wrap:wrap;gap:8px}.neg-ab-at button,.neg-ab-at a{font:inherit;font-size:14px;font-weight:600;border:1px solid var(--r);color:var(--r);background:transparent;border-radius:999px;padding:8px 14px;cursor:pointer;text-decoration:none}" +
     ".neg-ab-at .pri{background:var(--r);color:#fff}.neg-ab-at button:active{background:var(--bg3)}";
   function atalhosPadrao(n, cats) {
@@ -251,14 +256,14 @@
     var chat = $("chat"); if (!chat || n.ocultar.indexOf("abertura") >= 0) return;
     if (!$("lume-negocio-ab-css")) { var st = el("style"); st.id = "lume-negocio-ab-css"; st.textContent = CSS_AB; document.head.appendChild(st) }
     var card = el("div", "neg-ab"); card.id = "neg-abertura";
-    var cab = el("div", "neg-ab-cab"), lg = el("div", "neg-logo");
+    var banner = el("div", "neg-ab-banner"), cab = el("div", "neg-ab-cab"), lg = el("div", "neg-logo");
     if (n.logo) { var im = el("img"); im.src = n.logo; im.alt = ""; im.referrerPolicy = "no-referrer"; lg.appendChild(im) } else lg.textContent = (n.nome || "L").charAt(0).toUpperCase();
     var tx = el("div"); tx.appendChild(el("div", "neg-ab-t", n.nome || document.title));
     if (n.slogan) tx.appendChild(el("div", "neg-ab-s", n.slogan));
     var ab = aberto(n.horario);
     if (ab) { var es = el("div", "neg-estado" + (ab.on ? " on" : "")); es.appendChild(el("i")); es.appendChild(document.createTextNode(ab.txt)); tx.appendChild(es) }
-    cab.appendChild(lg); cab.appendChild(tx); card.appendChild(cab);
-    if (n.promocao && n.ocultar.indexOf("promocao") < 0) card.appendChild(el("div", "neg-promo neg-ab-p", "🏷️ " + n.promocao));
+    cab.appendChild(lg); cab.appendChild(tx); banner.appendChild(cab); card.appendChild(banner);
+    if (n.promocao && n.ocultar.indexOf("promocao") < 0) { var pm = el("div", "neg-ab-p"); pm.appendChild(el("small", null, "Promoção")); pm.appendChild(document.createTextNode(n.promocao)); banner.appendChild(pm) }
     var at = n.atalhos.length ? n.atalhos : atalhosPadrao(n, cats), bx = el("div", "neg-ab-at");
     if (at.length || n.whatsapp) card.appendChild(el("div", "neg-ab-q", "Como posso ajudar?"));
     at.forEach(function (a) { var b = el("button", null, a.texto); b.type = "button"; b.onclick = function () { enviar(a.msg) }; bx.appendChild(b) });

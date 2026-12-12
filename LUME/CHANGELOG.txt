@@ -928,3 +928,6 @@ Lume - historico de versoes
 
 0.5.182
 - Modo bot com negocio: cartao de abertura no topo da conversa (nome, estado, promocao, atalhos, WhatsApp); nome do negocio na barra. negocio.atalhos=[{texto,msg}] personaliza os atalhos.
+
+0.5.183
+- Abertura passa a banner na cor do negocio (sem cartao, sem emojis); promocao do sidebar sem barra lateral.
