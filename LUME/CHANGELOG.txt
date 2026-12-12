@@ -912,3 +912,6 @@ Lume - historico de versoes
 
 0.5.177
 - Modo bot: o botao do menu passa a viver dentro da barra do topo (posicao fixa a ela), por isso deixa de descer para fora da barra em alguns navegadores
+
+0.5.178
+- Modo bot: o menu dos tres pontinhos de cada resposta ja nao mostra "Ensinar correcao" (so existe no Lume)
