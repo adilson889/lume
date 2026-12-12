@@ -21,6 +21,17 @@
 
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e }
   function s(v, max) { return typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max || 300) : "" }
+  /* Imagem de produto: passa pelo servidor, que vai buscar o link e o comprime (ate 20/40 KB). Se o servidor nao
+     responder, tenta o link directo; se tambem falhar, a imagem sai e fica a cor ou a inicial. */
+  function imgProduto(img, link, kb) {
+    var api = typeof URL_API_BOTQL === "string" ? URL_API_BOTQL.replace(/\/+$/, "") : "", directo = false;
+    img.alt = ""; img.referrerPolicy = "no-referrer"; img.loading = "lazy"; img.decoding = "async";
+    img.onerror = function () {
+      if (!directo && api) { directo = true; img.src = link; return }
+      img.onerror = null; if (img.parentNode) img.parentNode.removeChild(img);
+    };
+    img.src = api ? api + "/api/botql/imagem?kb=" + kb + "&u=" + encodeURIComponent(link) : link;
+  }
   function url(v) { v = s(v, 500); return /^https:\/\//i.test(v) ? v : "" }
   function digitos(v) { return String(v || "").replace(/\D/g, "").slice(0, 15) }
 
@@ -117,7 +128,7 @@
     var vis = function (id) { return n.ocultar.indexOf(id) < 0 };
     var mo = el("div", "neg-mo"), mc = el("div", "neg-mc"), f = el("div", "neg-mf");
     mc.setAttribute("role", "dialog"); mc.setAttribute("aria-modal", "true"); mc.setAttribute("aria-label", it.nome);
-    if (it.img) { var im = el("img"); im.src = it.img; im.alt = ""; im.referrerPolicy = "no-referrer"; f.appendChild(im) }
+    if (it.img) { var im = el("img"); imgProduto(im, it.img, 40); f.appendChild(im) }
     else if (it.cor) f.style.background = it.cor;
     else f.textContent = it.nome.charAt(0).toUpperCase();
     mc.appendChild(f);
@@ -164,7 +175,7 @@
         var gr = el("div", "neg-grade"); sc.appendChild(gr);
         k.itens.forEach(function (it) {
           var b = el("button", "neg-it"), sw = el("div", "neg-sw");
-          if (it.img) { var i2 = el("img"); i2.src = it.img; i2.alt = ""; i2.referrerPolicy = "no-referrer"; sw.appendChild(i2) } else if (it.cor) sw.style.background = it.cor;
+          if (it.img) { var i2 = el("img"); imgProduto(i2, it.img, 20); sw.appendChild(i2) } else if (it.cor) sw.style.background = it.cor;
           var t = el("div"); t.appendChild(el("b", null, it.nome)); if (it.preco) t.appendChild(el("span", null, it.preco));
           b.appendChild(sw); b.appendChild(t); b.type = "button";
           b.onclick = function () { abrirDetalhe(it, k.nome, n) };

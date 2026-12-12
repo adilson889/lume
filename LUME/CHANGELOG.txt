@@ -903,3 +903,6 @@ Lume - historico de versoes
 
 0.5.174
 - Negocio: tocar num produto do catalogo abre um modal pequeno com a foto, nome, preco, categoria, pagamento, entrega e trocas; so o botao "Quero comprar" envia a mensagem (antes enviava logo ao tocar). Fecha com Fechar, tocando fora, Esc e o botao Voltar da app.
+
+0.5.175
+- Negocio: imagens de produto por link. O catalogo aceita IMAGE "https://..." e o servidor (rota /api/botql/imagem, ficheiro botql-imagem.js) vai buscar a imagem, reduz e comprime em WebP para ficar pequena (20 KB nos cartoes, 40 KB no modal) e guarda em cache. Nada vai para o repositorio. Se o servidor nao responder, o Lume tenta o link directo; se tambem falhar, fica a cor ou a inicial do produto.
