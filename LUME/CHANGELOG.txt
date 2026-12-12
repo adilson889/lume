@@ -895,3 +895,8 @@ Lume - historico de versoes
 
 0.5.172
 - Sidebar do negocio: botao de menu visivel e maior; WhatsApp e Ligar abrem a app sem mostrar o numero (negocio.mostrarContacto=true mostra).
+
+0.5.173
+- Modo bot (?id=...&min=1): o Pensar fica desligado, por isso o cliente nao espera pelas etapas nem ve "Pensou por...".
+- Sidebar do negocio: o horario e a morada usam icones do Lume em vez de emojis.
+- sw.js: nova VERSAO.

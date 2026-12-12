@@ -7,6 +7,18 @@
   var SECOES = ["promocao", "catalogo", "pagamento", "entrega", "sobre", "contacto", "confianca"];
 
   function $(i) { return document.getElementById(i) }
+
+  /* icones do menu (so desenhos fixos; o texto entra sempre por textContent) */
+  var ICONES = {
+    relogio: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--r)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="var(--bg3)"/><path d="M12 7v5l3 2"/></svg>',
+    pin: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--r)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z" fill="var(--bg3)"/><circle cx="12" cy="10" r="2.5"/></svg>'
+  };
+  function linhaIcone(tipo, texto) {
+    var d = el("div", "neg-txt", ""); d.style.display = "flex"; d.style.alignItems = "center"; d.style.gap = "8px";
+    var i = document.createElement("span"); i.style.display = "flex"; i.style.flex = "none"; i.innerHTML = ICONES[tipo] || ""; d.appendChild(i);
+    var t = document.createElement("span"); t.textContent = texto; d.appendChild(t); return d;
+  }
+
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e }
   function s(v, max) { return typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max || 300) : "" }
   function url(v) { v = s(v, 500); return /^https:\/\//i.test(v) ? v : "" }
@@ -126,8 +138,8 @@
     if (vis("sobre") && (n.sobre || n.morada || n.horarioTexto)) {
       var ss = secao("Sobre nós");
       if (n.sobre) ss.appendChild(el("div", "neg-txt", n.sobre));
-      if (n.horarioTexto) { var h2 = el("div", "neg-txt", "🕒 " + n.horarioTexto); h2.style.marginTop = "6px"; ss.appendChild(h2) }
-      if (n.morada) { var m2 = el("div", "neg-txt", "📍 " + n.morada); m2.style.marginTop = "6px"; ss.appendChild(m2);
+      if (n.horarioTexto) { var h2 = linhaIcone("relogio", n.horarioTexto); h2.style.marginTop = "6px"; ss.appendChild(h2) }
+      if (n.morada) { var m2 = linhaIcone("pin", n.morada); m2.style.marginTop = "6px"; ss.appendChild(m2);
         var bts = el("div", "neg-bts"); bts.style.marginTop = "8px"; bts.appendChild(botao("Ver no mapa", n.mapa || "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(n.morada))); ss.appendChild(bts) }
       c.appendChild(ss);
     }

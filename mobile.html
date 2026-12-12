@@ -1727,7 +1727,7 @@ async function trocarModelo(id){
  }finally{btnEnviar.disabled=false}
 }
 /* ===== Botao "Pensar": liga/desliga o painel de Atividade e as pausas entre etapas ===== */
-function pensarLigado(){try{return localStorage.getItem("lume_pensar")!=="0"}catch(e){return true}}
+function pensarLigado(){if(window.lumeModoMin)return false;try{return localStorage.getItem("lume_pensar")!=="0"}catch(e){return true}}
 function aplicarPensar(){var on=pensarLigado();document.documentElement.classList.toggle("sem-pensar",!on);var b=document.getElementById("btn-pensar");if(b)b.setAttribute("aria-pressed",String(on));if(typeof atualizarPensarUI==="function")atualizarPensarUI()}
 function alternarPensar(){var on=!pensarLigado();try{localStorage.setItem("lume_pensar",on?"1":"0")}catch(e){}aplicarPensar();mostrarToast(on?"Pensar ligado":"Pensar desligado: respostas mais rápidas")}
 aplicarPensar();aplicarModelo();

@@ -96,6 +96,8 @@
   try {
     var qs = new URLSearchParams(location.search);
     if (qs.get("id") && qs.get("min") === "1") {
+      window.lumeModoMin = true; /* sem painel de Atividade nem pausas entre etapas */
+      if (typeof window.aplicarPensar === "function") window.aplicarPensar();
       var st = document.createElement("style");
       st.textContent = "html:not(.neg-on) body #btn-menu#btn-menu,html body #btn-nova#btn-nova,html body #btn-topo#btn-topo," +
         "html body #btn-pensar#btn-pensar,html body #btn-modelo#btn-modelo,html body #btn-voz-modo#btn-voz-modo," +
