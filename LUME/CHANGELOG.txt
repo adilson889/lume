@@ -889,3 +889,6 @@ Lume - historico de versoes
 
 0.5.170
 - Modo bot: sidebar do negocio (bloco "negocio" do lume.config + catalogo.txt): promocao, catalogo, pagamento, entrega, sobre, contacto.
+
+0.5.171
+- Sidebar do negocio: catalogo em grade que se ajusta a largura.
