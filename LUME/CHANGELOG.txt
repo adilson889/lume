@@ -882,3 +882,7 @@ Lume - historico de versoes
 
 0.5.168
 - Modo bot: respostas do bot com lume.config ja nao perdem o prefixo "Titulo:" (ex. "Tenis: 25.000 Kz").
+
+0.5.169
+- ?id=&min=1: versao minima do chat (so titulo, conversa e caixa de texto).
+- Modo bot: o nome do bot ja nao e substituido por "Lume" pelas definicoes.

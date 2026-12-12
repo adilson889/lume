@@ -91,7 +91,7 @@ alerta:'<svg viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=1.8 
 codigo:'<svg viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=1.8 stroke-linecap=round stroke-linejoin=round><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5.5l-3 13" /></svg>'};
 
 /* ---- aplicar as definições ---- */
-function aplicarNome(){var n=String(D.nome||'').trim(),a=$('sidebar-cabecalho'),t=$('titulo');
+function aplicarNome(){if(/[?&]id=/.test(location.search))return;var n=String(D.nome||'').trim(),a=$('sidebar-cabecalho'),t=$('titulo');
 if(n){if(a)a.textContent=n;if(t)t.textContent=n;document.title=n;['avatar','sug-avatar'].forEach(function(i){var e=$(i);if(e)e.textContent=n.charAt(0).toUpperCase()})}
 else{if(a&&ORIG.cab)a.textContent=ORIG.cab;if(t&&ORIG.tit)t.textContent=ORIG.tit;if(ORIG.pag)document.title=ORIG.pag;['avatar','sug-avatar'].forEach(function(i){var e=$(i);if(e)e.textContent=ORIG.av||'L'})}}
 function aplicarAcento(){var s=$('lume-acento');if(!s){s=document.createElement('style');s.id='lume-acento';document.body.appendChild(s)}
