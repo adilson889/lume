@@ -83,6 +83,8 @@
     D.tentar = async function (q) {
       if (!cfg) return original.apply(this, arguments);       /* Lume normal: igual a antes */
       var self = this, args = arguments;
+      try { var lj = cfg.negocio && window.lumeLojaResolver && window.lumeLojaResolver(q);
+        if (lj && typeof window.lumeOnReply === "function") { window.lumeOnReply({ text: lj }); return true } } catch (e) {}
       if (cfg.ordem === "lume-primeiro" && cfg.usar_lume && await original.apply(self, args)) return true;
       await aoBot(q);
       if (cfg.ordem === "bot-primeiro" && cfg.usar_lume && semResposta()) {

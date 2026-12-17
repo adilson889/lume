@@ -11,7 +11,7 @@
    antigas de uma vez, mudar VERSAO. Os ficheiros do bot sao descobertos sozinhos em LUME/bot/arquivos.json. */
 "use strict";
 
-var VERSAO = "0.5.185";
+var VERSAO = "0.5.186";
 var P = "lume-";
 var C_SHELL = P + "shell-" + VERSAO;
 var C_DADOS = P + "dados-" + VERSAO;
@@ -70,6 +70,7 @@ var OPCIONAL = [
   "LUME/pesquisa_flash.js",
   "LUME/modobot.js",
   "LUME/negocio.js",
+  "LUME/loja.js",
   "LUME/visita.js",
   "LUME/VERSION",
   "LUME/vendor/katex/fonts/KaTeX_AMS-Regular.woff2",

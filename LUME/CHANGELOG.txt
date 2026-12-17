@@ -937,3 +937,6 @@ Lume - historico de versoes
 
 0.5.185
 - Modo comercio com visual sobrio: fundo limpo, bordas finas, cantos pequenos, cabecalho branco, uma so cor (do negocio) em botoes e precos.
+
+0.5.186
+- Loja no modo bot (LUME/loja.js): tabela de precos, mais barato/mais caro, ate X Kz, preco de um produto e pedido com total, promocao e envio por WhatsApp. Desligar com negocio.loja=false.
