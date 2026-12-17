@@ -958,3 +958,6 @@ Lume - historico de versoes
 
 0.5.192
 - Loja: o pedido enviado pelo WhatsApp e registado no servidor (soma por produto e por dia) para o painel do dono.
+
+0.5.193
+- Loja: formas de pagamento como cartoes (pagamentos.txt): ao tocar o bot responde com os dados e pede o comprovativo.

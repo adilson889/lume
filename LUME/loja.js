@@ -19,7 +19,9 @@
     var n = N.ler(b), ar = window.arquivosBot || {}, k = Object.keys(ar).filter(function (x) { return x.split("/").pop() === n.catalogo })[0];
     var cats = N.lerCatalogo(k ? ar[k] : "", ar), itens = [];
     cats.forEach(function (c) { c.itens.forEach(function (it) { itens.push({ nome: it.nome, cat: c.nome, preco: it.preco || "", v: numero(it.preco), n: norm(it.nome), desc: it.desc || "", ref: it }) }) });
-    return itens.length ? { n: n, cats: cats, itens: itens } : null;
+    var kp = Object.keys(ar).filter(function (x) { return x.split("/").pop() === (b.pagamentosArquivo || "pagamentos.txt") })[0], pag = [];
+    if (kp) N.lerCatalogo(ar[kp], ar).forEach(function (c) { c.itens.forEach(function (it) { pag.push({ nome: it.nome, desc: it.desc || "", n: norm(it.nome) }) }) });
+    return itens.length || pag.length ? { n: n, cats: cats, itens: itens, pag: pag } : null;
   }
   function tabela(itens, titulo) {
     var l = [];
@@ -98,15 +100,53 @@
   function vista(D, it) {
     return persuadir(D, it) + "\n\n| Produto | Preço |\n|---|---:|\n| " + it.nome.replace(/\|/g, "/") + " | " + (it.preco || "Sob consulta") + " |";
   }
+
+  /* formas de pagamento: cartoes clicaveis; ao tocar, o bot responde com os dados e lembra o comprovativo */
+  function anexarPag(D) {
+    var chat = document.getElementById("chat"), N = window.lumeNegocio; if (!chat || !N || !N.enviar) return;
+    var obs = new MutationObserver(function (ms) {
+      for (var i = 0; i < ms.length; i++) for (var j = 0; j < ms[i].addedNodes.length; j++) {
+        var nd = ms[i].addedNodes[j];
+        if (nd.nodeType === 1 && nd.classList && nd.classList.contains("msg") && !nd.classList.contains("user")) {
+          obs.disconnect();
+          var g = document.createElement("div"); g.style.cssText = "display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px;max-width:440px";
+          D.pag.slice(0, 8).forEach(function (p) {
+            var b = document.createElement("button"); b.type = "button"; b.className = "neg-it"; b.style.cssText = "text-align:left;cursor:pointer";
+            var t = document.createElement("div"), bn = document.createElement("b"); bn.textContent = p.nome; t.appendChild(bn);
+            var sp = document.createElement("span"); sp.textContent = "Ver dados"; t.appendChild(sp); b.appendChild(t);
+            b.onclick = function () { N.enviar("Quero pagar por " + p.nome) }; g.appendChild(b);
+          });
+          nd.appendChild(g); return;
+        }
+      }
+    });
+    obs.observe(chat, { childList: true }); setTimeout(function () { obs.disconnect() }, 10000);
+  }
+  function respostaPagamento(D, p) {
+    var o = ["**Pagamento por " + p.nome + "**", ""];
+    if (p.desc) o.push(frase(p.desc), "");
+    o.push("Após efetuar o pagamento, solicitamos que envie o **comprovativo** para confirmarmos o seu pedido. O comprovativo é importante: é com ele que validamos o pagamento e garantimos a segurança de ambas as partes.");
+    if (D.n.whatsapp) o.push("", "[Enviar comprovativo no WhatsApp](https://wa.me/" + D.n.whatsapp + "?text=" + encodeURIComponent("Olá! Segue o comprovativo de pagamento (" + p.nome + ").") + ")");
+    return o.join("\n");
+  }
   function resolver(q) {
     var D; try { D = dados() } catch (e) { return null } if (!D) return null;
     var cartoes = [], r0 = resolver1(q, D, cartoes);
+    if (r0 && D.pag && D.pag.length && /^\*\*Pagamento\*\*|^Pode pagar por/.test(r0)) anexarPag(D);
     if (r0 && cartoes.length) anexar(cartoes, D);
     return r0;
   }
   function resolver1(q, D, cartoes) {
     var qn = norm(q).replace(/[?!.]+$/, ""), cat;
     if (qn.length > 200) return null;
+    /* pagamento com cartoes: metodo concreto ou pergunta geral */
+    if (D.pag && D.pag.length && /\b(pagar|pago|pagamento|pagamentos|iban|multicaixa|express|transferencia|unitel|dinheiro|cash|formas de pagamento)\b/.test(qn)) {
+      var pm0 = D.pag.filter(function (p) { return p.n && new RegExp("(^|[^a-z0-9])" + p.n.replace(/[^a-z0-9 ]/g, ".") + "($|[^a-z0-9])").test(qn) })[0]
+        || (function () { var ks = ["iban", "express", "unitel", "multicaixa", "transferencia", "dinheiro", "cash"].filter(function (k) { return qn.indexOf(k) >= 0 });
+          var c = D.pag.filter(function (p) { var b = norm(p.nome + " " + p.desc); return ks.some(function (k) { return b.indexOf(k) >= 0 }) }); return c.length === 1 ? c[0] : null })();
+      if (pm0) return respostaPagamento(D, pm0);
+      return "Pode pagar por: " + D.pag.map(function (p) { return "**" + p.nome + "**" }).join(", ") + ".\n\nToque numa forma de pagamento para ver os dados.";
+    }
     /* informacao do negocio (os atalhos da abertura): so dados do dono */
     var n0 = D.n, hj = null; try { hj = window.lumeNegocio.aberto(n0.horario) } catch (e) {}
     if (/\b(promocao|promocoes|desconto|descontos|oferta|ofertas)\b/.test(qn))
@@ -140,6 +180,7 @@
         var pm = /(\d{1,2})\s*%[^\d]*?(?:acima|superior|mais)\s+de\s+([\d.\s]+)/i.exec(pr || "");
         if (pm && !sem && tot >= numero(pm[2])) { desc = tot * (+pm[1] / 100); out.push("Desconto da promoção (" + pm[1] + "%): -" + kz(desc), "") }
         out.push("**Total: " + kz(tot - desc) + "**" + (sem ? " (sem os itens sob consulta)" : ""));
+        if (D.pag && D.pag.length) out.push("", "Para pagar, escreva «como pagar».");
         if (D.n.whatsapp) {
           var msg = "Olá! Quero fazer este pedido:\n" + L.map(function (l) { return "- " + l.q + " x " + l.it.nome }).join("\n") + "\nTotal: " + kz(tot - desc);
           out.push("", "[Enviar pedido no WhatsApp](https://wa.me/" + D.n.whatsapp + "?text=" + encodeURIComponent(msg) + ")");

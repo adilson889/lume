@@ -323,5 +323,5 @@
   document.addEventListener("lume-config", iniciar);
   if (window.lumeConfig) iniciar();
   window.lumeNegocioFechar = fecharDetalhe;
-  window.lumeNegocio = { cartao: cartao, ler: ler, lerCatalogo: lerCatalogo, aberto: aberto, detalhe: abrirDetalhe };
+  window.lumeNegocio = { enviar: enviar, cartao: cartao, ler: ler, lerCatalogo: lerCatalogo, aberto: aberto, detalhe: abrirDetalhe };
 })();
