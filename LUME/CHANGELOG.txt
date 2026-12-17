@@ -940,3 +940,6 @@ Lume - historico de versoes
 
 0.5.186
 - Loja no modo bot (LUME/loja.js): tabela de precos, mais barato/mais caro, ate X Kz, preco de um produto e pedido com total, promocao e envio por WhatsApp. Desligar com negocio.loja=false.
+
+0.5.187
+- Loja: "mostra X"/"quero X"/so o nome do produto mostram o cartao clicavel (igual ao do menu), a tabela e frases de venda feitas com os dados do dono; catalogo aceita DESC "descricao" por produto (aparece no detalhe).

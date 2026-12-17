@@ -73,11 +73,11 @@
   function lerCatalogo(txt, ar) {
     var cats = [], re = /([^{}]+?)\{([^}]*)\}/g, m;
     while ((m = re.exec(txt || ""))) {
-      var nome = s(m[1], 40), itens = [], ri = /ITEM\s+"([^"]*)"((?:\s+(?:PRICE|COLOR|IMAGE)\s+"[^"]*")*)/g, x;
+      var nome = s(m[1], 40), itens = [], ri = /ITEM\s+"([^"]*)"((?:\s+(?:PRICE|COLOR|IMAGE|DESC)\s+"[^"]*")*)/g, x;
       while ((x = ri.exec(m[2]))) {
-        var it = { nome: s(x[1], 60) }, rm = /(PRICE|COLOR|IMAGE)\s+"([^"]*)"/g, y;
+        var it = { nome: s(x[1], 60) }, rm = /(PRICE|COLOR|IMAGE|DESC)\s+"([^"]*)"/g, y;
         while ((y = rm.exec(x[2]))) {
-          if (y[1] === "PRICE") it.preco = s(y[2], 30);
+          if (y[1] === "PRICE") it.preco = s(y[2], 30); if (y[1] === "DESC") it.desc = s(y[2], 300);
           if (y[1] === "COLOR" && /^#[0-9a-f]{3,8}$/i.test(y[2])) it.cor = y[2];
           if (y[1] === "IMAGE") it.img = url(y[2]) || foto(y[2], ar);
         }
@@ -177,6 +177,7 @@
     mc.appendChild(el("div", "neg-mn", it.nome));
     if (it.preco) mc.appendChild(el("div", "neg-mp", it.preco));
     if (categoria) mc.appendChild(el("div", "neg-mk", categoria));
+    if (it.desc) mc.appendChild(el("div", "neg-txt", it.desc)).style.margin = "8px 2px 0";
     var det = function (tit, corpo) { var d = el("div", "neg-md"); d.appendChild(el("div", "neg-tit", tit)); d.appendChild(corpo); mc.appendChild(d) };
     if (vis("pagamento") && n.pagamentos.length) { var ch = el("div", "neg-chips"); n.pagamentos.forEach(function (p) { ch.appendChild(el("span", "neg-chip", p)) }); det("Pagamento", ch) }
     if (vis("entrega") && n.entrega) det("Entrega", el("div", "neg-txt", n.entrega));
@@ -191,6 +192,16 @@
     document.addEventListener("keydown", tecla);
     document.body.appendChild(mo); modal = mo;
     try { cp.focus() } catch (e) {}
+  }
+
+  function cartao(it, catNome, n) {
+    var b = el("button", "neg-it"), sw = el("div", "neg-sw");
+    fundo(sw, it);
+    if (it.img) { var i2 = el("img"); imgProduto(i2, it.img, 20); sw.appendChild(i2) }
+    var t = el("div"); t.appendChild(el("b", null, it.nome)); if (it.preco) t.appendChild(el("span", null, it.preco));
+    b.appendChild(sw); b.appendChild(t); b.type = "button";
+    b.onclick = function () { abrirDetalhe(it, catNome, n) };
+    return b;
   }
 
   function secao(tit) { var d = el("div", "neg-sec"); if (tit) d.appendChild(el("div", "neg-tit", tit)); return d }
@@ -215,15 +226,7 @@
       cats.forEach(function (k) {
         sc.appendChild(el("div", "neg-cat", k.nome));
         var gr = el("div", "neg-grade"); sc.appendChild(gr);
-        k.itens.forEach(function (it) {
-          var b = el("button", "neg-it"), sw = el("div", "neg-sw");
-          fundo(sw, it);
-          if (it.img) { var i2 = el("img"); imgProduto(i2, it.img, 20); sw.appendChild(i2) }
-          var t = el("div"); t.appendChild(el("b", null, it.nome)); if (it.preco) t.appendChild(el("span", null, it.preco));
-          b.appendChild(sw); b.appendChild(t); b.type = "button";
-          b.onclick = function () { abrirDetalhe(it, k.nome, n) };
-          gr.appendChild(b);
-        });
+        k.itens.forEach(function (it) { gr.appendChild(cartao(it, k.nome, n)) });
       });
       c.appendChild(sc);
     }
@@ -318,5 +321,5 @@
   document.addEventListener("lume-config", iniciar);
   if (window.lumeConfig) iniciar();
   window.lumeNegocioFechar = fecharDetalhe;
-  window.lumeNegocio = { ler: ler, lerCatalogo: lerCatalogo, aberto: aberto, detalhe: abrirDetalhe };
+  window.lumeNegocio = { cartao: cartao, ler: ler, lerCatalogo: lerCatalogo, aberto: aberto, detalhe: abrirDetalhe };
 })();

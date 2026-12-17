@@ -18,7 +18,7 @@
     if (!N || !b || typeof b !== "object" || b.ativo === false || b.loja === false) return null;
     var n = N.ler(b), ar = window.arquivosBot || {}, k = Object.keys(ar).filter(function (x) { return x.split("/").pop() === n.catalogo })[0];
     var cats = N.lerCatalogo(k ? ar[k] : "", ar), itens = [];
-    cats.forEach(function (c) { c.itens.forEach(function (it) { itens.push({ nome: it.nome, cat: c.nome, preco: it.preco || "", v: numero(it.preco), n: norm(it.nome) }) }) });
+    cats.forEach(function (c) { c.itens.forEach(function (it) { itens.push({ nome: it.nome, cat: c.nome, preco: it.preco || "", v: numero(it.preco), n: norm(it.nome), desc: it.desc || "", ref: it }) }) });
     return itens.length ? { n: n, cats: cats, itens: itens } : null;
   }
   function tabela(itens, titulo) {
@@ -49,14 +49,57 @@
     });
     return linhas.filter(function (l) { return l.q > 0 && l.q < 1000 });
   }
+
+  /* cartoes clicaveis (os mesmos do menu lateral) por baixo da resposta do bot */
+  function anexar(lista, D) {
+    var chat = document.getElementById("chat"), N = window.lumeNegocio; if (!chat || !N || !N.cartao || !lista.length) return;
+    var obs = new MutationObserver(function (ms) {
+      for (var i = 0; i < ms.length; i++) for (var j = 0; j < ms[i].addedNodes.length; j++) {
+        var nd = ms[i].addedNodes[j];
+        if (nd.nodeType === 1 && nd.classList && nd.classList.contains("msg") && !nd.classList.contains("user")) {
+          obs.disconnect();
+          var g = document.createElement("div"); g.style.cssText = "display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:10px;max-width:420px";
+          lista.slice(0, 6).forEach(function (it) { g.appendChild(N.cartao(it.ref, it.cat, D.n)) });
+          nd.appendChild(g); return;
+        }
+      }
+    });
+    obs.observe(chat, { childList: true }); setTimeout(function () { obs.disconnect() }, 10000);
+  }
+  /* frases de venda: so com dados do dono (nome, descricao, categoria, preco, entrega, pagamento, promocao, trocas). Nada inventado. */
+  function esc1(a) { return a[Math.floor(Math.random() * a.length)] }
+  function frase(s) { s = String(s || "").trim(); return s && !/[.!?]$/.test(s) ? s + "." : s }
+  function persuadir(D, it) {
+    var n = D.n, p = [];
+    p.push(esc1(["Boa escolha!", "Ótima escolha!", "Temos mesmo o que procuras.", "Sim, temos."]) + " " + "**" + it.nome + "**" + (it.cat ? " (" + it.cat + ")" : "") + " está disponível.");
+    if (it.desc) p.push(frase(it.desc));
+    if (it.preco) p.push(esc1(["Fica por", "O preço é", "Custa apenas"]) + " **" + it.preco + "**.");
+    var ex = [];
+    if (n.promocao) ex.push("Promoção: " + frase(n.promocao));
+    if (n.entrega) ex.push("Entrega: " + frase(n.entrega));
+    if (n.pagamentos && n.pagamentos.length) ex.push("Pagas por " + n.pagamentos.join(", ") + ".");
+    if (n.trocas) ex.push("Trocas: " + frase(n.trocas));
+    if (ex.length) p.push(ex.slice(0, 2).join(" "));
+    p.push(esc1(["Queres levar? Diz a quantidade, por exemplo: «quero 2 de " + it.nome + "»", "Para pedir, escreve por exemplo «quero 1 de " + it.nome + "»"]) + ".");
+    return p.join("\n\n");
+  }
+  function vista(D, it) {
+    return persuadir(D, it) + "\n\n| Produto | Preço |\n|---|---:|\n| " + it.nome.replace(/\|/g, "/") + " | " + (it.preco || "Sob consulta") + " |";
+  }
   function resolver(q) {
     var D; try { D = dados() } catch (e) { return null } if (!D) return null;
+    var cartoes = [], r0 = resolver1(q, D, cartoes);
+    if (r0 && cartoes.length) anexar(cartoes, D);
+    return r0;
+  }
+  function resolver1(q, D, cartoes) {
     var qn = norm(q).replace(/[?!.]+$/, ""), cat;
     if (qn.length > 200) return null;
     /* pedido: "quero 3 camisas e 2 bones" / "Quero comprar: Camisa" */
     if (/\b(quero|queria|gostava|vou (querer|levar)|comprar|levar|encomendar|pedido|ponha|poe)\b/.test(qn)) {
       var L = pedido(D, q);
       if (L.length) {
+        L.forEach(function (l) { cartoes.push(l.it) });
         var tot = 0, sem = false, t = ["| Produto | Qtd | Subtotal |", "|---|---:|---:|"];
         L.forEach(function (l) { var s = l.it.v == null ? null : l.it.v * l.q; if (s == null) sem = true; else tot += s; t.push("| " + l.it.nome + " | " + l.q + " | " + (s == null ? "Sob consulta" : kz(s)) + " |") });
         var out = ["**O teu pedido**", "", t.join("\n"), ""], pr = D.n.promocao, desc = 0;
@@ -70,6 +113,9 @@
         return out.join("\n");
       }
     }
+    /* mostra X / tens X / so o nome do produto */
+    var it0 = achar(D, q);
+    if (it0 && (/\b(mostra|mostre|mostrar|ver|tem|tens|ha|fala|sobre|detalhes|foto|imagem)\b/.test(qn) || qn.length <= it0.n.length + 12)) { cartoes.push(it0); return vista(D, it0) }
     /* ate X Kz */
     var ate = /\b(?:ate|menos de|abaixo de|no maximo|max(?:imo)?)\s+([\d.]+(?:,\d+)?|\d+(?:\s\d{3})*)\s*(?:kz|kwanzas?)?\b/.exec(qn);
     if (ate && /\b(tem|ha|mostra|quero|produtos?|algo|opcoes|ver)\b/.test(qn)) {
@@ -84,7 +130,7 @@
     }
     /* preco de um produto */
     if (/\b(quanto (custa|e|esta|fica)|preco d[oa]s?|valor d[oa]s?|qual (e )?o preco)\b/.test(qn)) {
-      var it = achar(D, q); if (it) return "**" + it.nome + "**: " + (it.preco || "preço sob consulta") + (it.cat ? " (" + it.cat + ")" : "");
+      var it = achar(D, q); if (it) { cartoes.push(it); return vista(D, it) }
     }
     /* tabela de precos / catalogo */
     if (/\b(tabela de precos?|lista de precos?|lista de produtos|todos os precos|ver catalogo|catalogo|que produtos|o que (tem|vendem|vende))\b/.test(qn)) {
