@@ -955,3 +955,6 @@ Lume - historico de versoes
 
 0.5.191
 - Fundo do chat: o liso passa a ser o padrao. Quem nunca mudou esta definicao fica com o fundo liso; os rabiscos continuam em Definicoes > Fundo do chat > Com rabiscos. No index.html e no mobile.html o CSS base deixou de ter a imagem de rabiscos: ela so aparece com a classe fundo-rabiscos (posta por LUME/definicoes.html), por isso o liso ja nao pisca com rabiscos ao abrir. Quem ja tinha guardado "Com rabiscos" mantem a sua escolha.
+
+0.5.192
+- Loja: o pedido enviado pelo WhatsApp e registado no servidor (soma por produto e por dia) para o painel do dono.
