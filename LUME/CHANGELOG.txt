@@ -949,3 +949,6 @@ Lume - historico de versoes
 
 0.5.189
 - Cartoes do produto no chat: foto preenche o cartao (o estilo das mensagens encolhia a imagem).
+
+0.5.190
+- Loja: comparar produtos, ver so uma categoria e procura livre ("procuro algo para correr") nas palavras do nome, descricao e categoria.

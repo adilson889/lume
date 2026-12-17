@@ -32,7 +32,7 @@
     var qn = norm(q), melhor = null, pt = 0;
     D.itens.forEach(function (it) {
       var ps = it.n.split(" ").filter(function (w) { return w.length > 2 }), pts = 0;
-      if (qn.indexOf(it.n) >= 0) pts = 100 + it.n.length;
+      if (new RegExp("(^|[^a-z0-9])" + it.n.replace(/[^a-z0-9 ]/g, ".") + "(s|es)?($|[^a-z0-9])").test(qn)) pts = 100 + it.n.length;
       else if (ps.length && ps.every(function (w) { return new RegExp("\\b" + w.replace(/s$/, "") + "s?\\b").test(qn) })) pts = 50 + it.n.length;
       if (pts > pt) { pt = pts; melhor = it }
     });
@@ -82,6 +82,18 @@
     if (ex.length) p.push(ex.slice(0, 2).join(" "));
     p.push(esc1(["Queres levar? Diz a quantidade, por exemplo: «quero 2 de " + it.nome + "»", "Para pedir, escreve por exemplo «quero 1 de " + it.nome + "»"]) + ".");
     return p.join("\n\n");
+  }
+  function stem(w) { return w.length > 4 ? w.replace(/(es|s)$/, "") : w }
+  function palavras(t) { return norm(t).replace(/[^a-z0-9 ]/g, " ").split(" ").filter(function (w) { return w.length > 2 && ["para", "com", "uma", "uns", "umas", "algo", "tens", "tem", "que", "dos", "das", "por", "mais", "ver", "mostra", "quero", "preciso", "procuro", "gostava", "voce", "voces"].indexOf(w) < 0 }) }
+  function porCategoria(D, qn) {
+    var q = qn.replace(/[^a-z0-9 ]/g, " "), achada = null;
+    D.cats.forEach(function (c) { var cn = norm(c.nome).replace(/[^a-z0-9 ]/g, " ").trim(); if (cn && new RegExp("\\b" + stem(cn) + "(es|s)?\\b").test(q) && (!achada || cn.length > achada.l)) achada = { c: c, l: cn.length } });
+    return achada && achada.c;
+  }
+  function tabelaDetalhe(its) {
+    var l = ["| Produto | Categoria | Preço |", "|---|---|---:|"];
+    its.forEach(function (it) { l.push("| " + it.nome.replace(/\|/g, "/") + " | " + (it.cat || "-") + " | " + (it.preco || "Sob consulta") + " |") });
+    return l.join("\n");
   }
   function vista(D, it) {
     return persuadir(D, it) + "\n\n| Produto | Preço |\n|---|---:|\n| " + it.nome.replace(/\|/g, "/") + " | " + (it.preco || "Sob consulta") + " |";
@@ -138,9 +150,28 @@
         return out.join("\n");
       }
     }
+    /* comparar dois produtos */
+    if (/\b(compara|comparar|comparacao|diferenca|diferencas|qual (e )?melhor|ou|versus|vs)\b/.test(qn)) {
+      var dois = D.itens.filter(function (it) { return new RegExp("(^|[^a-z0-9])" + it.n.replace(/[^a-z0-9 ]/g, ".") + "(s|es)?($|[^a-z0-9])").test(qn) }).slice(0, 3);
+      if (dois.length >= 2) {
+        dois.forEach(function (i) { cartoes.push(i) });
+        var o3 = ["**Comparação**", "", tabelaDetalhe(dois), ""];
+        dois.forEach(function (i) { if (i.desc) o3.push("- **" + i.nome + "**: " + frase(i.desc)) });
+        var cm = dois.filter(function (i) { return i.v != null }).sort(function (a, b) { return a.v - b.v });
+        if (cm.length >= 2 && cm[0].v !== cm[cm.length - 1].v) o3.push("", "O mais acessível é **" + cm[0].nome + "** (" + cm[0].preco + "); a diferença é de " + kz(cm[cm.length - 1].v - cm[0].v) + ".");
+        return o3.join("\n");
+      }
+    }
     /* mostra X / tens X / so o nome do produto */
     var it0 = achar(D, q);
     if (it0 && (/\b(mostra|mostre|mostrar|ver|tem|tens|ha|fala|sobre|detalhes|foto|imagem)\b/.test(qn) || qn.length <= it0.n.length + 12)) { cartoes.push(it0); return vista(D, it0) }
+    /* so uma categoria: "ver roupas" */
+    var ct = porCategoria(D, qn);
+    if (ct && !it0 && /\b(ver|mostra|mostre|mostrar|quero|tem|tens|ha|lista|mostra-me)\b|^[a-z ]{3,30}$/.test(qn)) {
+      var di = D.itens.filter(function (i) { return i.cat === ct.nome });
+      di.slice(0, 6).forEach(function (i) { cartoes.push(i) });
+      return tabela(di, ct.nome);
+    }
     /* ate X Kz */
     var ate = /\b(?:ate|menos de|abaixo de|no maximo|max(?:imo)?)\s+([\d.]+(?:,\d+)?|\d+(?:\s\d{3})*)\s*(?:kz|kwanzas?)?\b/.exec(qn);
     if (ate && /\b(tem|ha|mostra|quero|produtos?|algo|opcoes|ver)\b/.test(qn)) {
@@ -162,6 +193,14 @@
       var porCat = D.cats.length > 1 && D.itens.length > 8;
       if (!porCat) return tabela(D.itens, "Tabela de preços");
       return D.cats.map(function (c) { return tabela(D.itens.filter(function (i) { return i.cat === c.nome }), c.nome) }).join("\n\n");
+    }
+    /* "procuro / preciso de / tens algo para ...": procura nas palavras do nome, descricao e categoria */
+    if (/\b(procuro|preciso|precisava|tens algo|tem algo|algo para|serve para|recomenda|sugere|indica)\b/.test(qn)) {
+      var ps = palavras(qn); if (ps.length) {
+        var pts = D.itens.map(function (i) { var base = norm(i.nome + " " + i.desc + " " + i.cat), p = 0; ps.forEach(function (w) { if (base.indexOf(stem(w)) >= 0) p++ }); return { i: i, p: p } }).filter(function (x) { return x.p > 0 }).sort(function (a, b) { return b.p - a.p }).slice(0, 3);
+        if (pts.length) { var ls = pts.map(function (x) { return x.i }); ls.forEach(function (i) { cartoes.push(i) }); return "Encontrei estas opções:\n\n" + tabela(ls) + "\n\nQueres levar algum? Diz por exemplo «quero 1 de " + ls[0].nome + "»." }
+        return "Não encontrei nada com isso no catálogo. Escreve «ver catálogo» para ver tudo o que temos.";
+      }
     }
     return null;
   }
