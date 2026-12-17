@@ -98,7 +98,9 @@
   /* ?min=1 (so com ?id=): versao minima do chat, so titulo, conversa e caixa de texto. */
   try {
     var qs = new URLSearchParams(location.search);
-    if (qs.get("id") && qs.get("min") === "1") {
+    var idCam = (location.pathname.split("/").filter(Boolean).pop() || "");
+    var porCaminho = !qs.get("id") && /^[A-Za-z0-9_-]{3,64}$/.test(idCam);
+    if ((qs.get("id") && qs.get("min") === "1") || porCaminho) {
       window.lumeModoMin = true; /* sem painel de Atividade nem pausas entre etapas */
       if (typeof window.aplicarPensar === "function") window.aplicarPensar();
       var st = document.createElement("style");

@@ -931,3 +931,6 @@ Lume - historico de versoes
 
 0.5.183
 - Abertura passa a banner na cor do negocio (sem cartao, sem emojis); promocao do sidebar sem barra lateral.
+
+0.5.184
+- Link do bot sem ?id: o id passa a ser lido do caminho (botql.vercel.app/<id>), com modo minimo e negocio como antes.
