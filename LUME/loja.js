@@ -95,6 +95,28 @@
   function resolver1(q, D, cartoes) {
     var qn = norm(q).replace(/[?!.]+$/, ""), cat;
     if (qn.length > 200) return null;
+    /* informacao do negocio (os atalhos da abertura): so dados do dono */
+    var n0 = D.n, hj = null; try { hj = window.lumeNegocio.aberto(n0.horario) } catch (e) {}
+    if (/\b(promocao|promocoes|desconto|descontos|oferta|ofertas)\b/.test(qn))
+      return n0.promocao ? "**Promoção:** " + frase(n0.promocao) + "\n\nQueres ver os produtos? Escreve «ver catálogo»." : "De momento não há promoções ativas. Escreve «ver catálogo» para ver os preços.";
+    if (/\b(horario|hora de abertura|a que horas|abre|abrem|fecha|fecham|aberto|abertos)\b/.test(qn) && (n0.horarioTexto || n0.horario))
+      return "**Horário:** " + (n0.horarioTexto || (n0.horario.abre + " às " + n0.horario.fecha)) + (hj ? "\n\n" + hj.txt + "." : "");
+    if (/\b(entrega|entregam|entregas|levam a casa|domicilio|envio|enviam)\b/.test(qn) && n0.entrega) return "**Entrega:** " + frase(n0.entrega);
+    if (/\b(pagar|pagamento|pagamentos|multicaixa|transferencia|numerario|cash|formas de pagamento)\b/.test(qn) && n0.pagamentos && n0.pagamentos.length) return "**Pagamento:** aceitamos " + n0.pagamentos.join(", ") + ".";
+    if (/\b(troca|trocas|devolucao|devolver|garantia)\b/.test(qn) && n0.trocas) return "**Trocas:** " + frase(n0.trocas);
+    if (/\b(onde ficam|onde fica|morada|localizacao|endereco|como chegar)\b/.test(qn) && n0.morada) return "**Morada:** " + frase(n0.morada) + (n0.mapa || n0.morada ? "\n\n[Ver no mapa](" + (n0.mapa || "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(n0.morada)) + ")" : "");
+    if (/\b(contacto|contactos|telefone|telemovel|whatsapp|falar com)\b/.test(qn) && (n0.whatsapp || n0.telefone))
+      return "**Contacto:** " + (n0.whatsapp ? "[Falar no WhatsApp](https://wa.me/" + n0.whatsapp + ")" : "") + (n0.whatsapp && n0.telefone ? " · " : "") + (n0.telefone ? "[Ligar +" + n0.telefone + "](tel:+" + n0.telefone + ")" : "");
+    /* objecao de preco: alternativa mais barata da mesma categoria + formas de ajudar */
+    if (/\b(esta caro|muito caro|demasiado caro|caro demais|nao tenho dinheiro|sem dinheiro|mais em conta|tem mais barato)\b/.test(qn)) {
+      var vp = D.itens.filter(function (i) { return i.v != null }).sort(function (a, b) { return a.v - b.v }).slice(0, 3);
+      if (!vp.length) return null;
+      vp.forEach(function (i) { cartoes.push(i) });
+      var o2 = ["Percebo. Estas são as opções mais acessíveis:", "", tabela(vp)];
+      var aj = []; if (n0.promocao) aj.push("Promoção: " + frase(n0.promocao)); if (n0.pagamentos && n0.pagamentos.length) aj.push("Aceitamos " + n0.pagamentos.join(", ") + ".");
+      if (aj.length) o2.push("", aj.join(" "));
+      return o2.join("\n");
+    }
     /* pedido: "quero 3 camisas e 2 bones" / "Quero comprar: Camisa" */
     if (/\b(quero|queria|gostava|vou (querer|levar)|comprar|levar|encomendar|pedido|ponha|poe)\b/.test(qn)) {
       var L = pedido(D, q);
@@ -110,6 +132,9 @@
           var msg = "Olá! Quero fazer este pedido:\n" + L.map(function (l) { return "- " + l.q + " x " + l.it.nome }).join("\n") + "\nTotal: " + kz(tot - desc);
           out.push("", "[Enviar pedido no WhatsApp](https://wa.me/" + D.n.whatsapp + "?text=" + encodeURIComponent(msg) + ")");
         }
+        var ja = {}; L.forEach(function (l) { ja[l.it.n] = 1 });
+        var sug = D.itens.filter(function (i) { return !ja[i.n] }).sort(function (x, y) { return (x.cat === L[0].it.cat ? 0 : 1) - (y.cat === L[0].it.cat ? 0 : 1) }).slice(0, 2);
+        if (sug.length) { out.push("", "Podes ainda ver: " + sug.map(function (i) { return "**" + i.nome + "**" + (i.preco ? " (" + i.preco + ")" : "") }).join(" e ") + "."); sug.forEach(function (i) { cartoes.push(i) }) }
         return out.join("\n");
       }
     }

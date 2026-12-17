@@ -943,3 +943,6 @@ Lume - historico de versoes
 
 0.5.187
 - Loja: "mostra X"/"quero X"/so o nome do produto mostram o cartao clicavel (igual ao do menu), a tabela e frases de venda feitas com os dados do dono; catalogo aceita DESC "descricao" por produto (aparece no detalhe).
+
+0.5.188
+- Loja: responde a promocao, horario, entrega, pagamento, trocas, morada e contacto com os dados do negocio; objecao de preco ("esta caro") mostra as opcoes mais baratas; depois do pedido sugere outros produtos.
