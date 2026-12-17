@@ -946,3 +946,6 @@ Lume - historico de versoes
 
 0.5.188
 - Loja: responde a promocao, horario, entrega, pagamento, trocas, morada e contacto com os dados do negocio; objecao de preco ("esta caro") mostra as opcoes mais baratas; depois do pedido sugere outros produtos.
+
+0.5.189
+- Cartoes do produto no chat: foto preenche o cartao (o estilo das mensagens encolhia a imagem).

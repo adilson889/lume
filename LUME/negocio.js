@@ -152,7 +152,9 @@
     ".neg-bt{border-radius:3px!important;font-weight:500!important;text-transform:uppercase;letter-spacing:.3px;font-size:13px!important;background:transparent!important}" +
     ".neg-bt.pri{background:var(--r)!important;border-color:var(--r)!important;color:#fff!important}" +
     ".neg-mc{border-radius:4px!important;box-shadow:0 4px 16px rgba(0,0,0,.25)!important}.neg-mn{font-weight:600!important}" +
-    ".neg-mp{color:var(--r)!important}";
+    ".neg-mp{color:var(--r)!important}" +
+    "#chat .neg-it{width:100%;margin:0}#chat .neg-sw{position:relative!important;width:100%!important;aspect-ratio:4/3!important;overflow:hidden!important}" +
+    "#chat .neg-sw img{position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;border-radius:0!important;display:block!important}";
   function flat() { if (!$("lume-negocio-flat")) { var st = el("style"); st.id = "lume-negocio-flat"; st.textContent = CSS_FLAT; document.head.appendChild(st) } }
 
   /* Modal pequeno com os detalhes do produto. Tocar no cartao abre-o; so o botao "Quero comprar" envia a mensagem.
