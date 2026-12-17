@@ -130,6 +130,31 @@
     "html.neg-on #btn-menu{position:absolute!important;top:6px!important;left:8px!important;width:44px!important;height:44px!important;padding:9px!important;background:rgba(255,255,255,.2)!important;border:0!important;box-shadow:none!important;z-index:30}" +
     "html.neg-on #btn-menu svg{width:100%;height:100%}html.neg-on #btn-menu svg path,html.neg-on #btn-menu svg line,html.neg-on #btn-menu svg rect{stroke:#fff!important}";
 
+  /* Visual sobrio de comercio: fundo limpo, bordas finas de 1px, cantos de 3-4px, uma so cor (a do negocio) em botoes e precos. */
+  var CSS_FLAT = "html.neg-on body,html.neg-on button,html.neg-on input,html.neg-on textarea{font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif}" +
+    "html.neg-on body #statusbar{background:var(--bg2,#fff)!important;border-bottom:1px solid var(--border)!important;box-shadow:none!important}" +
+    "html.neg-on body #statusbar .titulo{color:var(--text)!important;font-weight:600!important;font-size:16px!important;letter-spacing:0!important}" +
+    "html.neg-on body #btn-menu{background:transparent!important}" +
+    "html.neg-on body #btn-menu svg path,html.neg-on body #btn-menu svg line,html.neg-on body #btn-menu svg rect{stroke:var(--text)!important}" +
+    ".neg-ab-banner{background:var(--bg2,#fff)!important;color:var(--text)!important;border:1px solid var(--border);border-radius:4px!important;padding:16px!important;box-shadow:none}" +
+    ".neg-ab-banner .neg-logo,.neg-logo{border-radius:4px!important;background:var(--bg2,#fff)!important;color:var(--text)!important;border:1px solid var(--border)}" +
+    ".neg-ab-t{color:var(--text)!important;font-weight:600!important;font-size:18px!important}.neg-ab-s{color:var(--muted)!important}" +
+    ".neg-ab .neg-estado{color:var(--muted)!important;font-weight:400!important}.neg-ab .neg-estado i{background:#9ca3af!important}.neg-ab .neg-estado.on i{background:#16a34a!important}" +
+    ".neg-ab-p{background:transparent!important;border:1px solid var(--border);border-radius:3px!important;color:var(--text)!important;font-weight:400!important}" +
+    ".neg-ab-p small{opacity:1!important;color:var(--muted);font-weight:600!important}" +
+    ".neg-ab-at button,.neg-ab-at a{border:1px solid var(--border)!important;color:var(--text)!important;background:transparent!important;border-radius:3px!important;font-weight:400!important;padding:7px 12px!important}" +
+    ".neg-ab-at .pri{background:var(--r)!important;border-color:var(--r)!important;color:#fff!important}" +
+    ".neg-promo{background:transparent!important;border:1px solid var(--border);border-radius:3px!important;font-weight:400!important}" +
+    ".neg-tit{font-weight:600!important;letter-spacing:.4px!important}" +
+    ".neg-it{border-radius:4px!important;padding:8px!important;gap:8px!important;background:var(--bg2,#fff)!important}.neg-it:active{background:var(--bg3)!important}" +
+    ".neg-sw,.neg-mf{border-radius:2px!important}.neg-it b{font-weight:600!important}.neg-it span{color:var(--r)!important;font-weight:600}" +
+    ".neg-chip{background:transparent!important;border:1px solid var(--border);border-radius:3px!important}" +
+    ".neg-bt{border-radius:3px!important;font-weight:500!important;text-transform:uppercase;letter-spacing:.3px;font-size:13px!important;background:transparent!important}" +
+    ".neg-bt.pri{background:var(--r)!important;border-color:var(--r)!important;color:#fff!important}" +
+    ".neg-mc{border-radius:4px!important;box-shadow:0 4px 16px rgba(0,0,0,.25)!important}.neg-mn{font-weight:600!important}" +
+    ".neg-mp{color:var(--r)!important}";
+  function flat() { if (!$("lume-negocio-flat")) { var st = el("style"); st.id = "lume-negocio-flat"; st.textContent = CSS_FLAT; document.head.appendChild(st) } }
+
   /* Modal pequeno com os detalhes do produto. Tocar no cartao abre-o; so o botao "Quero comprar" envia a mensagem.
      Fecham-no: Fechar, tocar fora, Esc e o botao Voltar da app (window.lumeNegocioFechar, ver voltar.js).
      Tudo entra por textContent; a imagem so se for https (url()). */
@@ -254,7 +279,7 @@
   }
   function abertura(n, cats) {
     var chat = $("chat"); if (!chat || n.ocultar.indexOf("abertura") >= 0) return;
-    if (!$("lume-negocio-ab-css")) { var st = el("style"); st.id = "lume-negocio-ab-css"; st.textContent = CSS_AB; document.head.appendChild(st) }
+    if (!$("lume-negocio-ab-css")) { var st = el("style"); st.id = "lume-negocio-ab-css"; st.textContent = CSS_AB; document.head.appendChild(st) } flat();
     var card = el("div", "neg-ab"); card.id = "neg-abertura";
     var banner = el("div", "neg-ab-banner"), cab = el("div", "neg-ab-cab"), lg = el("div", "neg-logo");
     if (n.logo) { var im = el("img"); im.src = n.logo; im.alt = ""; im.referrerPolicy = "no-referrer"; lg.appendChild(im) } else lg.textContent = (n.nome || "L").charAt(0).toUpperCase();
@@ -284,7 +309,7 @@
     if (!bruto || typeof bruto !== "object" || bruto.ativo === false) return;
     var n = ler(bruto), ar = window.arquivosBot || {}, k = Object.keys(ar).filter(function (x) { return x.split("/").pop() === n.catalogo })[0];
     var cats = lerCatalogo(k ? ar[k] : "", ar);
-    if (!$("lume-negocio-css")) { var st = el("style"); st.id = "lume-negocio-css"; st.textContent = CSS; document.head.appendChild(st) }
+    if (!$("lume-negocio-css")) { var st = el("style"); st.id = "lume-negocio-css"; st.textContent = CSS; document.head.appendChild(st) } flat();
     document.documentElement.classList.add("neg-on");
     var bm = $("btn-menu"); if (bm) { bm.style.removeProperty("display"); var sb = $("statusbar"); if (sb && bm.parentNode !== sb) sb.appendChild(bm) }
     montar(n, cats);

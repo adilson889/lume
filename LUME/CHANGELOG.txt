@@ -934,3 +934,6 @@ Lume - historico de versoes
 
 0.5.184
 - Link do bot sem ?id: o id passa a ser lido do caminho (botql.vercel.app/<id>), com modo minimo e negocio como antes.
+
+0.5.185
+- Modo comercio com visual sobrio: fundo limpo, bordas finas, cantos pequenos, cabecalho branco, uma so cor (do negocio) em botoes e precos.
