@@ -970,3 +970,6 @@ Lume - historico de versoes
 
 0.5.196
 - Bot do dono: qualquer falha de carregamento mostra so o ecra "Bot indisponivel" (tentar de novo); nunca abre o Lume normal. Offline em links de bot tambem.
+
+0.5.197
+- Bot do dono: ecra de abertura com anel de progresso e logotipo/nome do dono (guardados na 1.a visita), sem o logo do Lume.

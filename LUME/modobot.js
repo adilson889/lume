@@ -100,6 +100,37 @@
     document.getElementById("bot-ind-txt").textContent = txt;
   };
 
+  /* Ecra de abertura do bot do dono: anel de progresso + logotipo do dono (guardado na 1.a visita). */
+  (function () {
+    if (!modoId) return;
+    var id = _qs0.get("id") || _cam0, ch = "botql_splash_" + id, c = {};
+    try { c = JSON.parse(localStorage.getItem(ch) || "{}") } catch (e) {}
+    var cor = /^#[0-9a-f]{3,8}$/i.test(c.cor || "") ? c.cor : "#15803d";
+    var t = document.getElementById("tela-carregando");
+    if (t) {
+      var l = t.querySelector(".splash-logo"); if (l) l.style.display = "none";
+      var w = document.createElement("div");
+      w.style.cssText = "display:flex;flex-direction:column;align-items:center;gap:16px";
+      w.innerHTML = '<style>@keyframes bqAnel{to{transform:rotate(360deg)}}</style>' +
+        '<div style="position:relative;width:96px;height:96px;display:flex;align-items:center;justify-content:center">' +
+        '<svg viewBox="0 0 100 100" style="position:absolute;inset:0;width:100%;height:100%;animation:bqAnel 1.1s linear infinite"><circle cx="50" cy="50" r="46" fill="none" stroke="#e5e7eb" stroke-width="3"/>' +
+        '<circle cx="50" cy="50" r="46" fill="none" stroke="' + cor + '" stroke-width="3" stroke-linecap="round" stroke-dasharray="72 217"/></svg>' +
+        (c.logo ? '<img alt="" style="width:68px;height:68px;border-radius:50%;object-fit:cover">' : "") + '</div>' +
+        (c.nome ? '<div class="bq-nome" style="font-size:16px;font-weight:700;color:#111"></div>' : "");
+      t.insertBefore(w, t.firstChild);
+      var im = w.querySelector("img"); if (im) im.src = c.logo;
+      var nm = w.querySelector(".bq-nome"); if (nm) nm.textContent = c.nome;
+    }
+    function guardar() {
+      try {
+        var n = window.lumeNegocio && cfg && cfg.negocio && window.lumeNegocio.ler(cfg.negocio);
+        if (!n) return;
+        localStorage.setItem(ch, JSON.stringify({ logo: n.logo || "", nome: n.nome || "", cor: cfg.cor || c.cor || "" }));
+      } catch (e) {}
+    }
+    [800, 2500, 6000].forEach(function (x) { setTimeout(guardar, x) });
+  })();
+
   function ligar() {
     var D = window.LumeDespachante;
     if (!D || typeof D.tentar !== "function" || D._modobot) return false;
