@@ -11,7 +11,7 @@
    antigas de uma vez, mudar VERSAO. Os ficheiros do bot sao descobertos sozinhos em LUME/bot/arquivos.json. */
 "use strict";
 
-var VERSAO = "0.5.195";
+var VERSAO = "0.5.196";
 var P = "lume-";
 var C_SHELL = P + "shell-" + VERSAO;
 var C_DADOS = P + "dados-" + VERSAO;
@@ -186,6 +186,10 @@ async function navegar(ev) {
   try {
     return await comTempo(rede, 4000);
   } catch (e) {
+    var uu = new URL(req.url);
+    if (uu.searchParams.get("id") || (!mesmaPagina(req.url) && /^\/[A-Za-z0-9_-]{3,64}$/.test(uu.pathname.replace(BASE.pathname === "/" ? "" : BASE.pathname, "")))) {
+      return new Response('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sem ligação</title><body style="font-family:system-ui,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center;padding:24px;margin:0"><div><h2>Sem ligação</h2><p style="color:#555">Este bot precisa de internet. Verifique a ligação e tente de novo.</p><button onclick="location.reload()" style="border:1px solid #111;background:#fff;border-radius:4px;padding:11px 26px;font-size:15px;font-weight:600">Tentar de novo</button></div>', { status: 503, headers: { "Content-Type": "text/html; charset=utf-8" } });
+    }
     return (await c.match(chave)) || (await c.match(u("./"))) || (await c.match(u("offline.html"))) || Response.error();
   }
 }

@@ -76,11 +76,39 @@
   }
   async function aoBot(q) { await botInstancia.receiveMessage(CLIENTE, tirarEnvoltorio(q)) }
 
+
+  /* Bot de negocio (link com id): so existe o chat do dono. Se o bot falhar, nunca abre o Lume normal. */
+  var _qs0 = new URLSearchParams(location.search), _cam0 = (location.pathname.split("/").filter(Boolean).pop() || "");
+  var modoId = !!_qs0.get("id") || /^[A-Za-z0-9_-]{3,64}$/.test(_cam0);
+  window.lumeBotIndisponivel = function (e) {
+    try { console.warn("Bot:", e) } catch (_) {}
+    var m = String((e && e.message) || e || "");
+    var semNet = navigator.onLine === false || /failed to fetch|networkerror|load failed|network request failed/i.test(m);
+    var txt = /n[aã]o existe|removido|404/i.test(m) ? "Este bot não existe ou foi removido."
+      : semNet ? "Sem ligação à internet. Verifique a ligação e tente de novo." : "Este bot não está disponível de momento. Tente de novo daqui a pouco.";
+    window.lumeBotFalhou = true;
+    try { var t = document.getElementById("tela-carregando"); if (t) t.style.display = "none" } catch (_) {}
+    var d = document.getElementById("bot-indisponivel");
+    if (!d) {
+      d = document.createElement("div"); d.id = "bot-indisponivel";
+      d.style.cssText = "position:fixed;inset:0;z-index:2147483000;background:#fff;color:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;font-family:system-ui,sans-serif";
+      d.innerHTML = '<div style="max-width:340px"><div style="font-size:19px;font-weight:700;margin-bottom:8px">Bot indisponível</div>' +
+        '<div id="bot-ind-txt" style="font-size:15px;color:#555;margin-bottom:22px;line-height:1.5"></div>' +
+        '<button type="button" onclick="location.reload()" style="border:1px solid #111;background:#fff;color:#111;border-radius:4px;padding:11px 26px;font-size:15px;font-weight:600">Tentar de novo</button></div>';
+      document.body.appendChild(d);
+    }
+    document.getElementById("bot-ind-txt").textContent = txt;
+  };
+
   function ligar() {
     var D = window.LumeDespachante;
     if (!D || typeof D.tentar !== "function" || D._modobot) return false;
     var original = D.tentar; D._modobot = true;
     D.tentar = async function (q) {
+      if (modoId && (window.lumeBotFalhou || typeof botInstancia === "undefined" || !botInstancia)) {
+        if (typeof window.lumeOnReply === "function") window.lumeOnReply({ text: "Este bot não está disponível de momento." });
+        return true;                                            /* nunca cai no Lume normal */
+      }
       if (!cfg) return original.apply(this, arguments);       /* Lume normal: igual a antes */
       var self = this, args = arguments;
       try { var lj = cfg.negocio && window.lumeLojaResolver && window.lumeLojaResolver(q);

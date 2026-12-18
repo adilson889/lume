@@ -967,3 +967,6 @@ Lume - historico de versoes
 
 0.5.195
 - Loja: fatura proforma (SVG para PNG) com logo, NIF, tabela, desconto e dados do cliente; envio ao WhatsApp so depois de baixar.
+
+0.5.196
+- Bot do dono: qualquer falha de carregamento mostra so o ecra "Bot indisponivel" (tentar de novo); nunca abre o Lume normal. Offline em links de bot tambem.
