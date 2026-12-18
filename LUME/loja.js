@@ -217,9 +217,26 @@
     if (r0 && cartoes.fatura) anexarFatura(D);
     return r0;
   }
+  /* respostas personalizadas do dono (negocio.faq): casa por palavras da pergunta */
+  var PARAR = " o a os as um uma de do da dos das em no na nos nas por para com que e ou se ao aos qual quais como quando onde tem tens voces voce vcs ha ja ser sao foi pode posso podem ";
+  function toks(t) { return norm(t).replace(/[^a-z0-9 ]/g, " ").split(" ").filter(function (w) { return w.length > 2 && PARAR.indexOf(" " + w + " ") < 0 }).map(function (w) { return w.slice(0, 6) }) }
+  function respostaFaq(qn) {
+    var f = window.lumeConfig && window.lumeConfig.negocio && window.lumeConfig.negocio.faq;
+    if (!Array.isArray(f) || !f.length) return null;
+    var qt = toks(qn), melhor = null, mp = 0;
+    if (!qt.length) return null;
+    f.forEach(function (it) {
+      if (!it || !it.p || !it.r) return;
+      var ft = toks(it.p); if (!ft.length) return;
+      var m = ft.filter(function (w) { return qt.indexOf(w) >= 0 }).length, sc = m / ft.length;
+      if (m >= Math.min(2, ft.length) && sc >= 0.6 && sc > mp) { mp = sc; melhor = it }
+    });
+    return melhor ? String(melhor.r) : null;
+  }
   function resolver1(q, D, cartoes) {
     var qn = norm(q).replace(/[?!.]+$/, ""), cat;
     if (qn.length > 200) return null;
+    var rf = respostaFaq(qn); if (rf) return rf;
     /* pagamento com cartoes: metodo concreto ou pergunta geral */
     if (D.pag && D.pag.length && /\b(pagar|pago|pagamento|pagamentos|iban|multicaixa|express|transferencia|unitel|dinheiro|cash|formas de pagamento)\b/.test(qn)) {
       var pm0 = D.pag.filter(function (p) { return p.n && new RegExp("(^|[^a-z0-9])" + p.n.replace(/[^a-z0-9 ]/g, ".") + "($|[^a-z0-9])").test(qn) })[0]

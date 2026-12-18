@@ -982,3 +982,6 @@ Lume - historico de versoes
 
 0.5.200
 - Negocio: fundo dos modais claro em vez de escuro.
+
+0.5.201
+- Loja: respostas personalizadas do dono (negocio.faq) reconhecidas por palavras da pergunta.
