@@ -988,3 +988,7 @@ Lume - historico de versoes
 
 0.5.202
 - Bot do dono: origem do anuncio (?origem=) enviada nas visitas e pedidos.
+
+0.5.203
+- Chat da loja com cor clara: os botoes das mensagens (gostar, copiar, voz, menu), o microfone, o menu e os icones do campo de escrita quase nao se viam (contraste 1,07:1). Passam a usar a cor adaptada (--rt) e, nos botoes cheios, texto legivel (--ron). Sem cor de bot, nada muda.
+- sw.js: nova VERSAO.
