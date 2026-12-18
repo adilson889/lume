@@ -129,11 +129,92 @@
     if (D.n.whatsapp) o.push("", "[Enviar comprovativo no WhatsApp](https://wa.me/" + D.n.whatsapp + "?text=" + encodeURIComponent("Olá! Segue o comprovativo de pagamento (" + p.nome + ").") + ")");
     return o.join("\n");
   }
+
+  /* ---------- fatura proforma (SVG -> PNG) ---------- */
+  function xml(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" }[c] }) }
+  function cortar(t, n) { t = String(t || ""); return t.length > n ? t.slice(0, n - 1) + "…" : t }
+  function numFatura() { var d = new Date(); return "FP-" + String(d.getFullYear()).slice(2) + ("0" + (d.getMonth() + 1)).slice(-2) + ("0" + d.getDate()).slice(-2) + "-" + String(Math.floor(1000 + Math.random() * 9000)) }
+  function svgFatura(P, cli, N) {
+    var cor = (window.lumeConfig && /^#[0-9a-f]{6}$/i.test(window.lumeConfig.cor || "") ? window.lumeConfig.cor : "#8B0000"), W = 794, linhas = P.linhas, y0 = 400, H = y0 + linhas.length * 40 + 230 + (P.desc ? 34 : 0), s = [];
+    s.push('<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '" font-family="Arial, Helvetica, sans-serif">');
+    s.push('<rect width="100%" height="100%" fill="#fff"/><rect x="0" y="0" width="' + W + '" height="8" fill="' + cor + '"/>');
+    var x = 48; if (N.logo) { s.push('<image href="' + xml(N.logo) + '" x="48" y="40" width="96" height="96" preserveAspectRatio="xMidYMid meet"/>'); x = 164 }
+    s.push('<text x="' + x + '" y="72" font-size="26" font-weight="700" fill="#111">' + xml(cortar(N.nome, 30)) + "</text>");
+    var ly = 96; [N.nif ? "NIF: " + N.nif : "", N.morada, N.whatsapp ? "WhatsApp: +" + N.whatsapp : N.telefone ? "Tel.: +" + N.telefone : ""].filter(Boolean).forEach(function (t) { s.push('<text x="' + x + '" y="' + ly + '" font-size="14" fill="#555">' + xml(cortar(t, 62)) + "</text>"); ly += 20 });
+    s.push('<line x1="48" y1="166" x2="' + (W - 48) + '" y2="166" stroke="#ccc"/>');
+    s.push('<text x="48" y="204" font-size="22" font-weight="700" fill="#111">FATURA PROFORMA</text><text x="' + (W - 48) + '" y="204" font-size="14" fill="#555" text-anchor="end">N.º ' + xml(P.num) + "</text>");
+    s.push('<text x="' + (W - 48) + '" y="226" font-size="13" fill="#555" text-anchor="end">' + xml(P.data) + "</text>");
+    s.push('<text x="48" y="262" font-size="12" font-weight="700" fill="' + cor + '">CLIENTE</text>');
+    [["Nome", cli.nome], ["Telefone", cli.tel], ["Localização", cli.loc]].forEach(function (r, i) { s.push('<text x="48" y="' + (286 + i * 22) + '" font-size="14" fill="#111"><tspan fill="#777">' + r[0] + ": </tspan>" + xml(cortar(r[1], 70)) + "</text>") });
+    var ty = 360; s.push('<rect x="48" y="' + ty + '" width="' + (W - 96) + '" height="34" fill="' + cor + '"/>');
+    s.push('<text x="60" y="' + (ty + 22) + '" font-size="13" font-weight="700" fill="#fff">PRODUTO</text><text x="470" y="' + (ty + 22) + '" font-size="13" font-weight="700" fill="#fff" text-anchor="end">QTD</text><text x="600" y="' + (ty + 22) + '" font-size="13" font-weight="700" fill="#fff" text-anchor="end">PREÇO</text><text x="' + (W - 60) + '" y="' + (ty + 22) + '" font-size="13" font-weight="700" fill="#fff" text-anchor="end">SUBTOTAL</text>');
+    var y = ty + 34;
+    linhas.forEach(function (l, i) {
+      s.push('<rect x="48" y="' + y + '" width="' + (W - 96) + '" height="40" fill="' + (i % 2 ? "#f7f7f7" : "#fff") + '"/><line x1="48" y1="' + (y + 40) + '" x2="' + (W - 48) + '" y2="' + (y + 40) + '" stroke="#e5e5e5"/>');
+      s.push('<text x="60" y="' + (y + 25) + '" font-size="14" fill="#111">' + xml(cortar(l.nome, 34)) + '</text><text x="470" y="' + (y + 25) + '" font-size="14" fill="#111" text-anchor="end">' + l.qtd + '</text><text x="600" y="' + (y + 25) + '" font-size="14" fill="#111" text-anchor="end">' + (l.v == null ? "-" : kz(l.v)) + '</text><text x="' + (W - 60) + '" y="' + (y + 25) + '" font-size="14" fill="#111" text-anchor="end">' + (l.v == null ? "Sob consulta" : kz(l.v * l.qtd)) + "</text>");
+      y += 40;
+    });
+    y += 26;
+    if (P.desc) { s.push('<text x="' + (W - 250) + '" y="' + y + '" font-size="14" fill="#555">Desconto (' + P.pct + '%)</text><text x="' + (W - 60) + '" y="' + y + '" font-size="14" fill="#555" text-anchor="end">-' + kz(P.desc) + "</text>"); y += 34 }
+    s.push('<line x1="' + (W - 300) + '" y1="' + (y - 18) + '" x2="' + (W - 48) + '" y2="' + (y - 18) + '" stroke="#111"/><text x="' + (W - 250) + '" y="' + (y + 8) + '" font-size="18" font-weight="700" fill="#111">TOTAL</text><text x="' + (W - 60) + '" y="' + (y + 8) + '" font-size="20" font-weight="700" fill="' + cor + '" text-anchor="end">' + kz(P.total) + "</text>");
+    y += 60;
+    s.push('<text x="' + (W / 2) + '" y="' + y + '" font-size="22" font-weight="700" fill="#111" text-anchor="middle">OBRIGADO. VOLTE SEMPRE.</text>');
+    s.push('<text x="' + (W / 2) + '" y="' + (y + 28) + '" font-size="11" fill="#999" text-anchor="middle">Documento de pedido sem valor fiscal. Guarde-o como comprovativo.</text></svg>');
+    return s.join("");
+  }
+  function svgParaPng(svg) {
+    return new Promise(function (ok, falha) {
+      var im = new Image(), u = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }));
+      im.onload = function () { var c = document.createElement("canvas"), k = 2; c.width = im.width * k; c.height = im.height * k; var g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); c.toBlob(function (b) { b ? ok(b) : falha(new Error("png")) }, "image/png") };
+      im.onerror = function () { URL.revokeObjectURL(u); falha(new Error("svg")) }; im.src = u;
+    });
+  }
+  function modalFatura(D) {
+    var P = window._lojaPedido; if (!P) return;
+    var cob = document.createElement("div"); cob.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99999;display:flex;align-items:center;justify-content:center;padding:12px";
+    var cx = document.createElement("div"); cx.style.cssText = "background:#fff;color:#111;border:1px solid #ccc;border-radius:4px;max-width:440px;width:100%;max-height:92vh;overflow:auto;padding:16px;font-family:'Segoe UI',Roboto,Arial,sans-serif;font-size:15px";
+    var fechar = function () { cob.remove() }; cob.onclick = function (e) { if (e.target === cob) fechar() };
+    var I = function (id, lab, ph, tp) { return '<label style="display:block;font-size:13px;color:#666;margin:10px 0 4px">' + lab + '</label><input id="' + id + '" type="' + (tp || "text") + '" placeholder="' + ph + '" style="width:100%;padding:11px;font-size:16px;border:1px solid #ccc;border-radius:3px;box-sizing:border-box">' };
+    cx.innerHTML = '<b style="font-size:17px">Gerar a sua fatura</b><p style="color:#666;font-size:13px;margin:6px 0 0">Preencha os seus dados para emitirmos a fatura proforma do pedido.</p>' + I("fx-n", "Nome", "O seu nome") + I("fx-t", "Telefone", "ex.: 923 000 000", "tel") + I("fx-l", "Localização / morada de entrega", "ex.: Bairro Azul, Moçâmedes") +
+      '<p id="fx-m" style="color:#c0392b;font-size:13px;margin:8px 0 0"></p><button id="fx-g" style="width:100%;margin-top:12px;padding:13px;border:0;border-radius:3px;background:' + (window.lumeConfig && window.lumeConfig.cor || "#8B0000") + ';color:#fff;font-size:15px;font-weight:600;text-transform:uppercase;letter-spacing:.3px;cursor:pointer">Gerar fatura</button><button id="fx-c" style="width:100%;margin-top:8px;padding:11px;border:1px solid #ccc;border-radius:3px;background:#fff;font-size:14px;cursor:pointer">Cancelar</button>';
+    cob.appendChild(cx); document.body.appendChild(cob);
+    cx.querySelector("#fx-c").onclick = fechar;
+    cx.querySelector("#fx-g").onclick = async function () {
+      var nome = cx.querySelector("#fx-n").value.trim(), tel = cx.querySelector("#fx-t").value.replace(/[^\d+ ]/g, "").trim(), loc = cx.querySelector("#fx-l").value.trim(), ms = cx.querySelector("#fx-m");
+      if (nome.length < 2) { ms.textContent = "Escreva o seu nome."; return } if (tel.replace(/\D/g, "").length < 9) { ms.textContent = "Escreva um telefone válido."; return } if (loc.length < 3) { ms.textContent = "Escreva a sua localização."; return }
+      ms.textContent = "A gerar a fatura..."; var Q = Object.assign({}, P, { num: numFatura(), data: new Date().toLocaleDateString("pt-PT") + " " + new Date().toLocaleTimeString("pt-PT", { hour: "2-digit", minute: "2-digit" }) });
+      var svg = svgFatura(Q, { nome: nome, tel: tel, loc: loc }, D.n), blob;
+      try { blob = await svgParaPng(svg) } catch (e) { ms.textContent = "Não foi possível gerar a fatura neste navegador."; return }
+      var url = URL.createObjectURL(blob), fn = "Fatura-" + Q.num + ".png";
+      var msg = "Olá! Quero fazer este pedido:\n" + Q.linhas.map(function (l) { return "- " + l.qtd + " x " + l.nome }).join("\n") + "\nTotal: " + kz(Q.total) + "\nFatura: " + Q.num + "\nNome: " + nome + "\nTelefone: " + tel + "\nLocalização: " + loc;
+      cx.innerHTML = '<b style="font-size:17px">A sua fatura</b><img alt="Fatura" src="' + url + '" style="width:100%;border:1px solid #ddd;margin-top:10px">' +
+        '<a id="fx-d" href="' + url + '" download="' + fn + '" style="display:block;text-align:center;margin-top:12px;padding:13px;border-radius:3px;background:' + (window.lumeConfig && window.lumeConfig.cor || "#8B0000") + ';color:#fff;text-decoration:none;font-weight:600;text-transform:uppercase;font-size:15px">Baixar fatura</a>' +
+        '<p style="color:#666;font-size:13px;margin:10px 0 0">Baixe a fatura: é o seu comprovativo do pedido. Depois de baixar, pode enviar o pedido.</p>' +
+        (D.n.whatsapp ? '<a id="fx-w" href="#" style="display:block;text-align:center;margin-top:8px;padding:13px;border-radius:3px;border:1px solid #ccc;color:#999;text-decoration:none;font-size:15px;pointer-events:none">Enviar pedido no WhatsApp</a>' : "") +
+        '<button id="fx-f" style="width:100%;margin-top:8px;padding:11px;border:1px solid #ccc;border-radius:3px;background:#fff;font-size:14px;cursor:pointer">Fechar</button>';
+      cx.querySelector("#fx-f").onclick = fechar;
+      cx.querySelector("#fx-d").addEventListener("click", function () { var w = cx.querySelector("#fx-w"); if (w) { w.href = "https://wa.me/" + D.n.whatsapp + "?text=" + encodeURIComponent(msg); w.style.pointerEvents = "auto"; w.style.color = "#111"; w.style.borderColor = "#111"; w.target = "_blank"; w.rel = "noopener" } });
+    };
+  }
+  function anexarFatura(D) {
+    var chat = document.getElementById("chat"); if (!chat) return;
+    var obs = new MutationObserver(function (ms) {
+      for (var i = 0; i < ms.length; i++) for (var j = 0; j < ms[i].addedNodes.length; j++) {
+        var nd = ms[i].addedNodes[j];
+        if (nd.nodeType === 1 && nd.classList && nd.classList.contains("msg") && !nd.classList.contains("user")) {
+          obs.disconnect(); var b = document.createElement("button"); b.type = "button"; b.className = "neg-bt pri"; b.textContent = "Gerar fatura"; b.style.cssText = "margin-top:10px;display:block";
+          b.onclick = function () { modalFatura(D) }; nd.appendChild(b); return;
+        }
+      }
+    });
+    obs.observe(chat, { childList: true }); setTimeout(function () { obs.disconnect() }, 10000);
+  }
   function resolver(q) {
     var D; try { D = dados() } catch (e) { return null } if (!D) return null;
     var cartoes = [], r0 = resolver1(q, D, cartoes);
     if (r0 && D.pag && D.pag.length && /^\*\*Pagamento\*\*|^Pode pagar por/.test(r0)) anexarPag(D);
     if (r0 && cartoes.length) anexar(cartoes, D);
+    if (r0 && cartoes.fatura) anexarFatura(D);
     return r0;
   }
   function resolver1(q, D, cartoes) {
@@ -181,7 +262,10 @@
         if (pm && !sem && tot >= numero(pm[2])) { desc = tot * (+pm[1] / 100); out.push("Desconto da promoção (" + pm[1] + "%): -" + kz(desc), "") }
         out.push("**Total: " + kz(tot - desc) + "**" + (sem ? " (sem os itens sob consulta)" : ""));
         if (D.pag && D.pag.length) out.push("", "Para pagar, escreva «como pagar».");
-        if (D.n.whatsapp) {
+        var fatOn = !(window.lumeConfig && window.lumeConfig.negocio && window.lumeConfig.negocio.fatura === false);
+        window._lojaPedido = { linhas: L.map(function (l) { return { nome: l.it.nome, qtd: l.q, v: l.it.v } }), total: tot - desc, desc: desc, pct: pm ? +pm[1] : 0 };
+        if (fatOn) { out.push("", "Para concluir, gere a sua fatura: é o seu comprovativo do pedido."); cartoes.fatura = true }
+        else if (D.n.whatsapp) {
           var msg = "Olá! Quero fazer este pedido:\n" + L.map(function (l) { return "- " + l.q + " x " + l.it.nome }).join("\n") + "\nTotal: " + kz(tot - desc);
           out.push("", "[Enviar pedido no WhatsApp](https://wa.me/" + D.n.whatsapp + "?text=" + encodeURIComponent(msg) + ")");
         }
