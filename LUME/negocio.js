@@ -13,6 +13,32 @@
     relogio: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--r)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="var(--bg3)"/><path d="M12 7v5l3 2"/></svg>',
     pin: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--r)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z" fill="var(--bg3)"/><circle cx="12" cy="10" r="2.5"/></svg>'
   };
+  var SV = function (d, fill) { return '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" ' + (fill ? 'fill="currentColor"' : 'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"') + '>' + d + '</svg>' };
+  var ICONES_REDE = {
+    whatsapp: SV('<path d="M12 3a9 9 0 0 0-7.7 13.6L3 21l4.5-1.2A9 9 0 1 0 12 3z"/><path d="M9 8.5c0 3 3 6 6 6l1.3-1.5-2-1-1 .7c-.8-.4-1.9-1.5-2.3-2.3l.7-1-1-2z"/>'),
+    telefone: SV('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>'),
+    instagram: SV('<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r=".6" fill="currentColor"/>'),
+    facebook: SV('<path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z"/>'),
+    tiktok: SV('<path d="M14 4v10.5a3.5 3.5 0 1 1-3.5-3.5M14 4c.3 2.3 2 4 4.5 4.2"/>'),
+    youtube: SV('<rect x="3" y="6" width="18" height="12" rx="4"/><path d="M10.5 9.5v5l4-2.5z" fill="currentColor"/>'),
+    x: SV('<path d="M4 4l16 16M20 4L4 20"/>'),
+    telegram: SV('<path d="M21 4L3 11l6 2 2 6 3-4 5 3z"/><path d="M9 13l8-6"/>'),
+    linkedin: SV('<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 11v6M8 8v.01M12 17v-6M12 13a2.5 2.5 0 0 1 5 0v4"/>'),
+    web: SV('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>')
+  };
+  function tipoRede(nome, href) {
+    var t = (String(nome || "") + " " + String(href || "")).toLowerCase();
+    if (/wa\.me|whatsapp/.test(t)) return "whatsapp";
+    if (/^tel:/.test(String(href || ""))) return "telefone";
+    if (/instagram/.test(t)) return "instagram";
+    if (/facebook|fb\.com|fb\.me/.test(t)) return "facebook";
+    if (/tiktok/.test(t)) return "tiktok";
+    if (/youtu/.test(t)) return "youtube";
+    if (/twitter|\bx\.com|\bx\b/.test(t)) return "x";
+    if (/t\.me|telegram/.test(t)) return "telegram";
+    if (/linkedin/.test(t)) return "linkedin";
+    return "web";
+  }
   function linhaIcone(tipo, texto) {
     var d = el("div", "neg-txt", ""); d.style.display = "flex"; d.style.alignItems = "center"; d.style.gap = "8px";
     var i = document.createElement("span"); i.style.display = "flex"; i.style.flex = "none"; i.innerHTML = ICONES[tipo] || ""; d.appendChild(i);
@@ -159,7 +185,18 @@
     ".neg-mc{border-radius:4px!important;box-shadow:0 4px 16px rgba(0,0,0,.25)!important}.neg-mn{font-weight:600!important}" +
     ".neg-mp{color:var(--r)!important}" +
     "#chat .neg-it{width:100%;margin:0}#chat .neg-sw{position:relative!important;width:100%!important;aspect-ratio:4/3!important;overflow:hidden!important}" +
-    "#chat .neg-sw img{position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;border-radius:0!important;display:block!important}";
+    "#chat .neg-sw img{position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;border-radius:0!important;display:block!important}" +
+    "html.neg-on .pv-pill{border:1px solid var(--border)!important;border-radius:6px!important;box-shadow:none!important;background:var(--bg2,#fff)!important}" +
+    "html.neg-on #input-area{background:var(--bg)!important}" +
+    "html.neg-on #btn-enviar-chat{border-radius:4px!important;box-shadow:none!important}" +
+    "html.neg-on .pv-botao-redondo{border-radius:4px!important;box-shadow:none!important}" +
+    "html.neg-on .msg.usuario{border-radius:4px!important;box-shadow:none!important;background:transparent!important;border:1px solid var(--border)!important;padding:8px 12px!important;font-size:15px!important}" +
+    "html.neg-on .msg.sistema{font-size:15px!important;line-height:1.55}" +
+    "html.neg-on .msg.sistema table{border-collapse:collapse;border:1px solid var(--border);border-radius:0;width:100%}" +
+    "html.neg-on .msg.sistema th,html.neg-on .msg.sistema td{border:1px solid var(--border)!important;padding:6px 8px;background:transparent!important}" +
+    "html.neg-on .msg.sistema th{font-weight:600;text-align:left;color:var(--muted)}" +
+    "html.neg-on .msg.sistema pre,html.neg-on .msg.sistema blockquote{border-radius:3px!important;box-shadow:none!important;border:1px solid var(--border)}" +
+    "html.neg-on .neg-bt svg{width:16px;height:16px}";
   function flat() { if (!$("lume-negocio-flat")) { var st = el("style"); st.id = "lume-negocio-flat"; st.textContent = CSS_FLAT; document.head.appendChild(st) } }
 
   /* Modal pequeno com os detalhes do produto. Tocar no cartao abre-o; so o botao "Quero comprar" envia a mensagem.
@@ -212,7 +249,7 @@
   }
 
   function secao(tit) { var d = el("div", "neg-sec"); if (tit) d.appendChild(el("div", "neg-tit", tit)); return d }
-  function botao(txt, href, pri) { var a = el("a", "neg-bt" + (pri ? " pri" : ""), txt); a.href = href; a.target = "_blank"; a.rel = "noopener noreferrer"; return a }
+  function botao(txt, href, pri) { var a = el("a", "neg-bt" + (pri ? " pri" : ""), ""); var ti = tipoRede(txt, href); var ie = document.createElement("span"); ie.style.cssText = "display:flex;flex:none"; ie.innerHTML = ICONES_REDE[ti] || ""; a.appendChild(ie); a.appendChild(document.createTextNode(txt)); a.href = href; a.target = "_blank"; a.rel = "noopener noreferrer"; return a }
 
   function montar(n, cats) {
     var c = $("sidebar-conteudo"); if (!c) return;

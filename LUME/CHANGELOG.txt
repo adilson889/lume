@@ -973,3 +973,6 @@ Lume - historico de versoes
 
 0.5.197
 - Bot do dono: ecra de abertura com anel de progresso e logotipo/nome do dono (guardados na 1.a visita), sem o logo do Lume.
+
+0.5.198
+- Negocio: icones nos botoes de contacto e redes (WhatsApp, telefone, Instagram, Facebook, TikTok, YouTube, X, Telegram, LinkedIn); chat mais limpo com bordas finas.
