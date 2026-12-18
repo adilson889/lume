@@ -55,6 +55,11 @@
   function ler(n) {
     var o = {};
     o.nome = s(n.nome, 40); o.slogan = s(n.slogan, 80); o.logo = url(n.logo);
+    if (!o.logo && /^logo[\w.-]{0,40}\.txt$/.test(String(n.logo || ""))) {
+      try { var ar0 = window.arquivosBot || {}, kl = Object.keys(ar0).filter(function (x) { return x.split("/").pop() === n.logo })[0], dl = kl ? String(ar0[kl]).trim() : "";
+        if (/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+\/=]+$/.test(dl) && dl.length < 120000) o.logo = dl } catch (e) {}
+    }
+    o.nif = s(n.nif, 20);
     o.sobre = s(n.sobre, 600); o.morada = s(n.morada, 160); o.mapa = url(n.mapa);
     o.horarioTexto = s(n.horarioTexto, 120);
     var h = n.horario && typeof n.horario === "object" ? n.horario : null;

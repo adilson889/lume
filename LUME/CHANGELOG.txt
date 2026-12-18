@@ -961,3 +961,6 @@ Lume - historico de versoes
 
 0.5.193
 - Loja: formas de pagamento como cartoes (pagamentos.txt): ao tocar o bot responde com os dados e pede o comprovativo.
+
+0.5.194
+- Negocio: logotipo guardado no bot (logo.txt) aparece no cartao e no menu; NIF.
