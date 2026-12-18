@@ -201,7 +201,7 @@
     "html.neg-on .neg-it span,html.neg-on .neg-mp{color:var(--rt,var(--r))!important}" +
     "html.neg-on #btn-enviar-chat{background:var(--r)!important;border:1px solid var(--rb,var(--r))!important}html.neg-on #btn-enviar-chat svg *{stroke:var(--ron,#fff)!important}" +
     "html.neg-on .neg-mc,html.neg-on .neg-mc *,html.neg-on #modal-overlay *,html.neg-on #modal-caixa,html.neg-on [role=dialog]{box-shadow:none!important}" +
-    "html.neg-on .neg-mo{background:rgba(0,0,0,.28)!important}html.neg-on .neg-mc{border-radius:4px!important}" +
+    "html.neg-on .neg-mo,html.neg-on #modal-overlay.show{background:rgba(247,247,247,.88)!important}html.neg-on .neg-mc{border-radius:4px!important}" +
     "html.neg-on .neg-mo :focus,html.neg-on #modal-overlay :focus,html.neg-on button:focus,html.neg-on button:focus-visible,html.neg-on a:focus-visible{outline:none!important;box-shadow:none!important}";
   function flat() { if (!$("lume-negocio-flat")) { var st = el("style"); st.id = "lume-negocio-flat"; st.textContent = CSS_FLAT; document.head.appendChild(st) } }
 

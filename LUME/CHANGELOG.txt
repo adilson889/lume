@@ -979,3 +979,6 @@ Lume - historico de versoes
 
 0.5.199
 - Negocio: cores claras com texto escuro (luminancia), modais sem sombra e sem focus.
+
+0.5.200
+- Negocio: fundo dos modais claro em vez de escuro.
