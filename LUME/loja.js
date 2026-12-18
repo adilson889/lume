@@ -356,7 +356,7 @@
       var tm = /Total:\s*([\d.,]+)/.exec(t), total = tm ? numero(tm[1]) : 0;
       var base = typeof URL_API_BOTQL !== "undefined" ? URL_API_BOTQL : "https://sire-kixikila-api.vercel.app", id = typeof ID_BOT !== "undefined" ? ID_BOT : "";
       if (!id || !itens.length) return;
-      fetch(base + "/api/botql/" + encodeURIComponent(id) + "/pedido", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ itens: itens, total: total || 0 }), keepalive: true }).catch(function () {});
+      fetch(base + "/api/botql/" + encodeURIComponent(id) + "/pedido", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ itens: itens, total: total || 0, origem: window.lumeOrigem || "" }), keepalive: true }).catch(function () {});
     } catch (e) {}
   }
   document.addEventListener("click", function (e) { var a = e.target && e.target.closest && e.target.closest("a"); if (a && a.href) registar(a.href) }, true);

@@ -985,3 +985,6 @@ Lume - historico de versoes
 
 0.5.201
 - Loja: respostas personalizadas do dono (negocio.faq) reconhecidas por palavras da pergunta.
+
+0.5.202
+- Bot do dono: origem do anuncio (?origem=) enviada nas visitas e pedidos.

@@ -89,6 +89,9 @@
   /* Bot de negocio (link com id): so existe o chat do dono. Se o bot falhar, nunca abre o Lume normal. */
   var _qs0 = new URLSearchParams(location.search), _cam0 = (location.pathname.split("/").filter(Boolean).pop() || "");
   var modoId = !!_qs0.get("id") || /^[A-Za-z0-9_-]{3,64}$/.test(_cam0);
+  var _or = String(_qs0.get("origem") || "").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 24);
+  try { if (_or) sessionStorage.setItem("lume_origem", _or); else _or = sessionStorage.getItem("lume_origem") || "" } catch (e) {}
+  window.lumeOrigem = _or; window.lumeOrigemQ = _or ? "?origem=" + _or : "";
   window.lumeBotIndisponivel = function (e) {
     try { console.warn("Bot:", e) } catch (_) {}
     var m = String((e && e.message) || e || "");
