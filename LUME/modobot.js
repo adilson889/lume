@@ -50,7 +50,16 @@
     return c;
   }
   function aplicarTema(c) {
-    try { if (c && c.cor) { document.documentElement.style.setProperty("--r", c.cor); document.documentElement.style.setProperty("--r2", c.cor) } } catch (e) {}
+    try { if (c && c.cor) {
+      var st = document.documentElement.style, h = c.cor;
+      st.setProperty("--r", h); st.setProperty("--r2", h);
+      if (/^#[0-9a-f]{6}$/i.test(h)) {
+        var v = [1, 3, 5].map(function (k) { return parseInt(h.substr(k, 2), 16) }), L = (v[0] * 299 + v[1] * 587 + v[2] * 114) / 255000;
+        var mx = function (b, t) { return "#" + v.map(function (x) { return ("0" + Math.round(x * (1 - t) + b * t).toString(16)).slice(-2) }).join("") };
+        var claro = L > 0.72;     /* cor clara: texto escuro, destaque e borda mais escuros */
+        st.setProperty("--ron", claro ? "#111" : "#fff"); st.setProperty("--rt", claro ? mx(0, 0.62) : h); st.setProperty("--rb", claro ? mx(0, 0.16) : h);
+      }
+    } } catch (e) {}
   }
 
   /* correrBotComDados faz window.arquivosBot = ...: aproveita-se isso para ler a configuracao do bot */

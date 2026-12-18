@@ -976,3 +976,6 @@ Lume - historico de versoes
 
 0.5.198
 - Negocio: icones nos botoes de contacto e redes (WhatsApp, telefone, Instagram, Facebook, TikTok, YouTube, X, Telegram, LinkedIn); chat mais limpo com bordas finas.
+
+0.5.199
+- Negocio: cores claras com texto escuro (luminancia), modais sem sombra e sem focus.
