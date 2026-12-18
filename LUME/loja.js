@@ -18,7 +18,7 @@
     if (!N || !b || typeof b !== "object" || b.ativo === false || b.loja === false) return null;
     var n = N.ler(b), ar = window.arquivosBot || {}, k = Object.keys(ar).filter(function (x) { return x.split("/").pop() === n.catalogo })[0];
     var cats = N.lerCatalogo(k ? ar[k] : "", ar), itens = [];
-    cats.forEach(function (c) { c.itens.forEach(function (it) { itens.push({ nome: it.nome, cat: c.nome, preco: it.preco || "", v: numero(it.preco), n: norm(it.nome), desc: it.desc || "", ref: it }) }) });
+    cats.forEach(function (c) { c.itens.forEach(function (it) { itens.push({ esg: (b.esgotados || []).indexOf(it.nome) >= 0, nome: it.nome, cat: c.nome, preco: it.preco || "", v: numero(it.preco), n: norm(it.nome), desc: it.desc || "", ref: it }) }) });
     var kp = Object.keys(ar).filter(function (x) { return x.split("/").pop() === (b.pagamentosArquivo || "pagamentos.txt") })[0], pag = [];
     if (kp) N.lerCatalogo(ar[kp], ar).forEach(function (c) { c.itens.forEach(function (it) { pag.push({ nome: it.nome, desc: it.desc || "", n: norm(it.nome) }) }) });
     return itens.length || pag.length ? { n: n, cats: cats, itens: itens, pag: pag } : null;
@@ -27,7 +27,7 @@
     var l = [];
     if (titulo) l.push("**" + titulo + "**", "");
     l.push("| Produto | Preço |", "|---|---:|");
-    itens.forEach(function (it) { l.push("| " + it.nome.replace(/\|/g, "/") + " | " + (it.preco || "Sob consulta") + " |") });
+    itens.forEach(function (it) { l.push("| " + it.nome.replace(/\|/g, "/") + " | " + (it.esg ? "Esgotado" : (it.preco || "Sob consulta")) + " |") });
     return l.join("\n");
   }
   function achar(D, q) {
@@ -269,7 +269,11 @@
     }
     /* pedido: "quero 3 camisas e 2 bones" / "Quero comprar: Camisa" */
     if (/\b(quero|queria|gostava|vou (querer|levar)|comprar|levar|encomendar|pedido|ponha|poe)\b/.test(qn)) {
-      var L = pedido(D, q);
+      var L = pedido(D, q), esgL = L.filter(function (l) { return l.it.esg });
+      if (esgL.length) {
+        L = L.filter(function (l) { return !l.it.esg });
+        if (!L.length) return "De momento, " + esgL.map(function (l) { return "**" + l.it.nome + "**" }).join(", ") + " está esgotado. Escreva «ver catálogo» para ver o que está disponível.";
+      }
       if (L.length) {
         L.forEach(function (l) { cartoes.push(l.it) });
         var tot = 0, sem = false, t = ["| Produto | Qtd | Subtotal |", "|---|---:|---:|"];
@@ -355,8 +359,10 @@
       var itens = [], re = /^- (\d{1,3}) x (.+)$/gm, m; while ((m = re.exec(t))) itens.push({ nome: m[2], qtd: +m[1] });
       var tm = /Total:\s*([\d.,]+)/.exec(t), total = tm ? numero(tm[1]) : 0;
       var base = typeof URL_API_BOTQL !== "undefined" ? URL_API_BOTQL : "https://sire-kixikila-api.vercel.app", id = typeof ID_BOT !== "undefined" ? ID_BOT : "";
+      var g = function (k) { var r = new RegExp("^" + k + ":\\s*(.+)$", "mi").exec(t); return r ? r[1].trim() : "" };
+      var cli = { nome: g("Nome"), telefone: g("Telefone"), local: g("Localiza[cç][aã]o"), fatura: g("Fatura") };
       if (!id || !itens.length) return;
-      fetch(base + "/api/botql/" + encodeURIComponent(id) + "/pedido", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ itens: itens, total: total || 0, origem: window.lumeOrigem || "" }), keepalive: true }).catch(function () {});
+      fetch(base + "/api/botql/" + encodeURIComponent(id) + "/pedido", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ itens: itens, total: total || 0, origem: window.lumeOrigem || "", cliente: cli }), keepalive: true }).catch(function () {});
     } catch (e) {}
   }
   document.addEventListener("click", function (e) { var a = e.target && e.target.closest && e.target.closest("a"); if (a && a.href) registar(a.href) }, true);
