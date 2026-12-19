@@ -138,31 +138,34 @@
   function numFatura() { var d = new Date(); return "FP-" + String(d.getFullYear()).slice(2) + ("0" + (d.getMonth() + 1)).slice(-2) + ("0" + d.getDate()).slice(-2) + "-" + String(Math.floor(1000 + Math.random() * 9000)) }
   function ctr(c) { var m = /^#([0-9a-f]{6})$/i.exec(c || ""); if (!m) return "#fff"; var n = parseInt(m[1], 16), l = 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255); return l > 150 ? "#111" : "#fff" }
   function svgFatura(P, cli, N) {
-    var cor = (window.lumeConfig && /^#[0-9a-f]{6}$/i.test(window.lumeConfig.cor || "") ? window.lumeConfig.cor : "#8B0000"), W = 794, linhas = P.linhas, y0 = 392, H = y0 + linhas.length * 68 + 215 + (P.desc ? 34 : 0), s = [];
-    s.push('<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '" font-family="Arial, Helvetica, sans-serif">');
-    s.push('<rect width="100%" height="100%" fill="#fff"/><rect x="0" y="0" width="' + W + '" height="8" fill="' + cor + '"/>');
-    var x = 48; if (N.logo) { s.push('<image href="' + xml(N.logo) + '" x="48" y="40" width="96" height="96" preserveAspectRatio="xMidYMid meet"/>'); x = 164 }
-    s.push('<text x="' + x + '" y="72" font-size="26" font-weight="700" fill="#111">' + xml(cortar(N.nome, 30)) + "</text>");
-    var ly = 96; [N.nif ? "NIF: " + N.nif : "", N.morada, N.whatsapp ? "WhatsApp: +" + N.whatsapp : N.telefone ? "Tel.: +" + N.telefone : ""].filter(Boolean).forEach(function (t) { s.push('<text x="' + x + '" y="' + ly + '" font-size="14" fill="#555">' + xml(cortar(t, 62)) + "</text>"); ly += 20 });
-    s.push('<line x1="48" y1="166" x2="' + (W - 48) + '" y2="166" stroke="#ccc"/>');
-    s.push('<text x="48" y="204" font-size="22" font-weight="700" fill="#111">FATURA PROFORMA</text><text x="' + (W - 48) + '" y="204" font-size="14" fill="#555" text-anchor="end">N.º ' + xml(P.num) + "</text>");
-    s.push('<text x="' + (W - 48) + '" y="226" font-size="13" fill="#555" text-anchor="end">' + xml(P.data) + "</text>");
-    s.push('<text x="48" y="262" font-size="12" font-weight="700" fill="#555">CLIENTE</text>');
-    [["Nome", cli.nome], ["Telefone", cli.tel], ["Localização", cli.loc]].forEach(function (r, i) { s.push('<text x="48" y="' + (286 + i * 22) + '" font-size="14" fill="#111"><tspan fill="#777">' + r[0] + ": </tspan>" + xml(cortar(r[1], 70)) + "</text>") });
-    var y = 392; s.push('<text x="48" y="' + (y - 14) + '" font-size="12" font-weight="700" fill="#555">ITENS DO PEDIDO</text>');
-    linhas.forEach(function (l) {
-      s.push('<rect x="48.5" y="' + y + '.5" width="' + (W - 97) + '" height="58" rx="6" fill="#fff" stroke="#ccc"/>');
-      s.push('<text x="64" y="' + (y + 25) + '" font-size="16" font-weight="700" fill="#111">' + xml(cortar(l.nome, 38)) + '</text><text x="64" y="' + (y + 46) + '" font-size="13" fill="#555">' + l.qtd + " x " + (l.v == null ? "sob consulta" : kz(l.v)) + '</text><text x="' + (W - 64) + '" y="' + (y + 36) + '" font-size="16" font-weight="700" fill="#111" text-anchor="end">' + (l.v == null ? "Sob consulta" : kz(l.v * l.qtd)) + '</text>');
-      y += 68;
+    var cor = (window.lumeConfig && /^#[0-9a-f]{6}$/i.test(window.lumeConfig.cor || "") ? window.lumeConfig.cor : "#8B0000"), W = 400, c = W / 2, s = [], b = [], y = 22;
+    var T = function (x, yy, t, tam, peso, fill, anc) { b.push('<text x="' + x + '" y="' + yy + '" font-size="' + tam + '"' + (peso ? ' font-weight="700"' : "") + ' fill="' + fill + '"' + (anc ? ' text-anchor="' + anc + '"' : "") + ">" + xml(t) + "</text>") };
+    var tr = function () { b.push('<line x1="24" y1="' + y + '" x2="' + (W - 24) + '" y2="' + y + '" stroke="#ccc" stroke-dasharray="4 4"/>'); y += 24 };
+    /* dono, em cima */
+    if (N.logo) { b.push('<image href="' + xml(N.logo) + '" x="' + (c - 32) + '" y="' + y + '" width="64" height="64" preserveAspectRatio="xMidYMid meet"/>'); y += 84 } else y += 8;
+    T(c, y, cortar(N.nome, 28), 20, 1, "#111", "middle"); y += 22;
+    [N.nif ? "NIF: " + N.nif : "", N.morada, N.whatsapp ? "WhatsApp: +" + N.whatsapp : N.telefone ? "Tel.: +" + N.telefone : ""].filter(Boolean).forEach(function (t) { T(c, y, cortar(t, 46), 12, 0, "#555", "middle"); y += 17 });
+    y += 10; tr();
+    T(c, y, "FATURA PROFORMA", 16, 1, "#111", "middle"); y += 20;
+    T(c, y, "N.º " + P.num, 12, 0, "#555", "middle"); y += 17; T(c, y, P.data, 12, 0, "#555", "middle"); y += 14; tr();
+    /* tabela */
+    T(24, y, "PRODUTO", 11, 1, "#555"); T(W - 120, y, "QTD.", 11, 1, "#555", "end"); T(W - 24, y, "PREÇO", 11, 1, "#555", "end"); y += 10;
+    b.push('<line x1="24" y1="' + y + '" x2="' + (W - 24) + '" y2="' + y + '" stroke="#ccc"/>');
+    P.linhas.forEach(function (l) {
+      y += 24; T(24, y, cortar(l.nome, 22), 14, 0, "#111"); T(W - 120, y, String(l.qtd), 14, 0, "#111", "end"); T(W - 24, y, l.v == null ? "Sob consulta" : kz(l.v * l.qtd), 14, 1, "#111", "end"); y += 10;
+      b.push('<line x1="24" y1="' + y + '" x2="' + (W - 24) + '" y2="' + y + '" stroke="#eee"/>');
     });
-    y += 18;
-    if (P.desc) { s.push('<text x="64" y="' + y + '" font-size="14" fill="#555">Desconto (' + P.pct + '%)</text><text x="' + (W - 64) + '" y="' + y + '" font-size="14" fill="#555" text-anchor="end">-' + kz(P.desc) + "</text>"); y += 34 }
-    s.push('<line x1="48" y1="' + (y - 14) + '" x2="' + (W - 48) + '" y2="' + (y - 14) + '" stroke="#ccc"/><text x="64" y="' + (y + 16) + '" font-size="18" font-weight="700" fill="#111">TOTAL</text><text x="' + (W - 64) + '" y="' + (y + 16) + '" font-size="22" font-weight="700" fill="#111" text-anchor="end">' + kz(P.total) + "</text>");
-    y += 30;
-    y += 60;
-    s.push('<text x="' + (W / 2) + '" y="' + y + '" font-size="22" font-weight="700" fill="#111" text-anchor="middle">OBRIGADO. VOLTE SEMPRE.</text>');
-    s.push('<text x="' + (W / 2) + '" y="' + (y + 28) + '" font-size="11" fill="#999" text-anchor="middle">Documento de pedido sem valor fiscal. Guarde-o como comprovativo.</text></svg>');
-    return s.join("");
+    y += 26;
+    if (P.desc) { T(24, y, "Desconto (" + P.pct + "%)", 13, 0, "#555"); T(W - 24, y, "-" + kz(P.desc), 13, 0, "#555", "end"); y += 26 }
+    T(24, y, "TOTAL", 17, 1, "#111"); T(W - 24, y, kz(P.total), 19, 1, "#111", "end"); y += 22; tr();
+    /* cliente e outras informacoes, em baixo */
+    T(24, y, "CLIENTE", 11, 1, "#555"); y += 20;
+    [["Nome", cli.nome], ["Telefone", cli.tel], ["Localização", cli.loc]].forEach(function (r) { b.push('<text x="24" y="' + y + '" font-size="13" fill="#111"><tspan fill="#777">' + r[0] + ": </tspan>" + xml(cortar(r[1], 34)) + "</text>"); y += 20 });
+    y += 4; tr();
+    T(c, y + 4, "OBRIGADO. VOLTE SEMPRE.", 14, 1, "#111", "middle"); y += 24;
+    T(c, y, "Documento de pedido sem valor fiscal.", 10, 0, "#888", "middle"); y += 14; T(c, y, "Guarde-o como comprovativo.", 10, 0, "#888", "middle"); y += 22;
+    s.push('<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + y + '" viewBox="0 0 ' + W + " " + y + '" font-family="Arial, Helvetica, sans-serif"><rect width="100%" height="100%" fill="#fff"/><rect width="' + W + '" height="6" fill="' + cor + '"/>');
+    return s.join("") + b.join("") + "</svg>";
   }
   function svgParaPng(svg) {
     return new Promise(function (ok, falha) {
@@ -189,7 +192,7 @@
       try { blob = await svgParaPng(svg) } catch (e) { ms.textContent = "Não foi possível gerar a fatura neste navegador."; return }
       var url = URL.createObjectURL(blob), fn = "Fatura-" + Q.num + ".png";
       var msg = "Olá! Quero fazer este pedido:\n" + Q.linhas.map(function (l) { return "- " + l.qtd + " x " + l.nome }).join("\n") + "\nTotal: " + kz(Q.total) + "\nFatura: " + Q.num + "\nNome: " + nome + "\nTelefone: " + tel + "\nLocalização: " + loc;
-      cx.innerHTML = '<b style="font-size:17px">A sua fatura</b><img alt="Fatura" src="' + url + '" style="width:100%;border:1px solid #ddd;margin-top:10px">' +
+      cx.innerHTML = '<b style="font-size:17px">A sua fatura</b><img alt="Fatura" src="' + url + '" style="width:100%;border:1px solid #ccc;border-radius:6px;margin-top:10px">' +
         '<a id="fx-d" href="' + url + '" download="' + fn + '" style="display:block;text-align:center;margin-top:12px;padding:13px;border-radius:3px;background:' + (window.lumeConfig && window.lumeConfig.cor || "#8B0000") + ';color:' + ctr(window.lumeConfig && window.lumeConfig.cor) + ';text-decoration:none;font-weight:600;text-transform:uppercase;font-size:15px">Baixar fatura</a>' +
         '<p style="color:#666;font-size:13px;margin:10px 0 0">Baixe a fatura: é o seu comprovativo do pedido. Depois de baixar, pode enviar o pedido.</p>' +
         (D.n.whatsapp ? '<a id="fx-w" href="#" style="display:block;text-align:center;margin-top:8px;padding:13px;border-radius:3px;border:1px solid #ccc;color:#999;text-decoration:none;font-size:15px;pointer-events:none">Enviar pedido no WhatsApp</a>' : "") +

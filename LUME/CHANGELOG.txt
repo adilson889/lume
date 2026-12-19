@@ -1008,3 +1008,6 @@ Lume - historico de versoes
 - Fatura em formato vertical (itens em cartoes de cima para baixo), cores neutras legiveis e texto dos botoes com contraste automatico.
 - Modais com fundo desfocado estilo iOS e sombra suave (fatura e chat).
 - Resposta de pagamento: corrigido o "1." vazio (linhas numeradas da descricao).
+
+0.5.208
+- Fatura em formato de ficha: dados do dono em cima, tabela Produto / Qtd. / Preco, total, e cliente e agradecimento em baixo; estreita e vertical como o modal de detalhes.
