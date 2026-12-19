@@ -1011,3 +1011,6 @@ Lume - historico de versoes
 
 0.5.208
 - Fatura em formato de ficha: dados do dono em cima, tabela Produto / Qtd. / Preco, total, e cliente e agradecimento em baixo; estreita e vertical como o modal de detalhes.
+
+0.5.209
+- Icones por baixo das mensagens: botoes uniformes com borda fina (gostei, nao gostei, copiar, voz, mais), contadores dentro do botao; menu dos 3 pontinhos mais limpo e consistente.
