@@ -999,3 +999,7 @@ Lume - historico de versoes
 0.5.205
 - Bots do painel: com o Lume ligado ha sempre um fallback oculto. Quando o bot diz "Nao percebi..." ou "Nao entendi...", o Lume tenta responder com as capacidades e os ficheiros de conhecimento da loja. Os bots do painel (painel:true) ligam o Lume por omissao; usar_lume:false desliga.
 - sw.js: nova VERSAO.
+
+0.5.206
+- Loja: as respostas do dono (FAQ) acertam com perguntas formuladas de outra forma (limiar 0,5 em vez de 0,6). O texto do dono continua sem alteracao.
+- sw.js: nova VERSAO.

@@ -229,7 +229,7 @@
       if (!it || !it.p || !it.r) return;
       var ft = toks(it.p); if (!ft.length) return;
       var m = ft.filter(function (w) { return qt.indexOf(w) >= 0 }).length, sc = m / ft.length;
-      if (m >= Math.min(2, ft.length) && sc >= 0.6 && sc > mp) { mp = sc; melhor = it }
+      if (m >= Math.min(2, ft.length) && sc >= 0.5 && sc > mp) { mp = sc; melhor = it }
     });
     return melhor ? String(melhor.r) : null;
   }
