@@ -2,8 +2,9 @@
    O Lume normal (sem ?id=) nao tem lume.config e fica exatamente como era.
    lume.config (JSON, nos ficheiros do bot):
      ordem        "bot-primeiro" (por omissao) | "lume-primeiro"
-     usar_lume    true | false (por omissao false: o bot responde so com as suas regras)
-     fallback_se  frases do bot que contam como "nao sei" e deixam o Lume tentar
+     usar_lume    true | false (por omissao false; nos bots feitos pelo painel ("painel": true) a omissao e true)
+     fallback_se  frases do bot que contam como "nao sei" e deixam o Lume tentar. Com usar_lume ligado ha sempre
+                  um fallback oculto: "nao percebi", "nao entendi"... tambem deixam o Lume tentar (FALLBACK_PADRAO).
      cor          cor do tema (ex.: "#8B0000")
    O ficheiro chama-se lume.config ou lume.config.txt. Sem ele: bot-primeiro e usar_lume=false. */
 (function () {
@@ -26,6 +27,8 @@
   }
 
   function norm(t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim() }
+  /* fallback oculto: o que o bot diz quando nao sabe. Com usar_lume ligado, estas frases deixam sempre o Lume tentar. */
+  var FALLBACK_PADRAO = ["nao percebi", "nao entendi", "nao compreendi", "nao consegui perceber", "nao consegui entender"];
   function ehLumeNormal() { try { return typeof MODO_REPO !== "undefined" && MODO_REPO } catch (e) { return false } }
 
   /* o editor guarda o ficheiro como lume.config.txt (ou com a pasta do bot antes do nome) */
@@ -41,8 +44,9 @@
       try {
         var j = JSON.parse(txt);
         if (j.ordem === "lume-primeiro" || j.ordem === "bot-primeiro") c.ordem = j.ordem;
-        c.usar_lume = j.usar_lume === true;
+        c.usar_lume = j.usar_lume === true || (j.painel === true && j.usar_lume === undefined);
         if (Array.isArray(j.fallback_se)) c.fallback_se = j.fallback_se.map(norm).filter(Boolean);
+        if (c.usar_lume) c.fallback_se = FALLBACK_PADRAO.concat(c.fallback_se.filter(function (x) { return FALLBACK_PADRAO.indexOf(x) < 0 }));
         if (j.negocio && typeof j.negocio === "object") c.negocio = j.negocio;
         if (typeof j.cor === "string" && /^#[0-9a-f]{3,8}$/i.test(j.cor)) c.cor = j.cor;
       } catch (e) { try { console.warn("[modobot] lume.config invalido:", e.message) } catch (_) {} }

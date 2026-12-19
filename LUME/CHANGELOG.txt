@@ -995,3 +995,7 @@ Lume - historico de versoes
 
 0.5.204
 - Loja: produtos esgotados (config negocio.esgotados) e dados do cliente enviados com o pedido.
+
+0.5.205
+- Bots do painel: com o Lume ligado ha sempre um fallback oculto. Quando o bot diz "Nao percebi..." ou "Nao entendi...", o Lume tenta responder com as capacidades e os ficheiros de conhecimento da loja. Os bots do painel (painel:true) ligam o Lume por omissao; usar_lume:false desliga.
+- sw.js: nova VERSAO.

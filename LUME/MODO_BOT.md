@@ -25,3 +25,7 @@ Codigo: LUME/modobot.js. Teste manual: abrir `index.html?id=<bot>`.
 
 Por fazer: ligar/desligar capacidades uma a uma (matematica, programacao, pesquisa...). O despachante
 tem muitas capacidades fixas no codigo, por isso isso precisa de ser feito por partes.
+
+## Bots do painel: Lume ligado e fallback oculto
+- Os bots criados pelo painel trazem `"painel": true` e `"usar_lume": true`. Sem a chave `usar_lume`, um bot do painel conta como ligado; `false` escrito pelo dono desliga.
+- Com `usar_lume` ligado existe sempre um fallback oculto: quando o bot responde "Nao percebi...", "Nao entendi...", etc. (lista interna, sem acentos), o Lume tenta responder com as capacidades e os ficheiros de conhecimento da loja. `fallback_se` serve so para acrescentar outras frases.
