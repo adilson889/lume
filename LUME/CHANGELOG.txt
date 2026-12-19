@@ -1003,3 +1003,8 @@ Lume - historico de versoes
 0.5.206
 - Loja: as respostas do dono (FAQ) acertam com perguntas formuladas de outra forma (limiar 0,5 em vez de 0,6). O texto do dono continua sem alteracao.
 - sw.js: nova VERSAO.
+
+0.5.207
+- Fatura em formato vertical (itens em cartoes de cima para baixo), cores neutras legiveis e texto dos botoes com contraste automatico.
+- Modais com fundo desfocado estilo iOS e sombra suave (fatura e chat).
+- Resposta de pagamento: corrigido o "1." vazio (linhas numeradas da descricao).

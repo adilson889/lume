@@ -124,7 +124,9 @@
   }
   function respostaPagamento(D, p) {
     var o = ["**Pagamento por " + p.nome + "**", ""];
-    if (p.desc) o.push(frase(p.desc), "");
+    var dl = String(p.desc || "").split(/\n/).map(function (x) { return x.trim() }).filter(Boolean), dm = [];
+    dl.forEach(function (x, i) { if (/^\d+[.)]?$/.test(x)) { if (/^\d+[.)]$/.test(x) && dl[i + 1]) dl[i + 1] = x + " " + dl[i + 1]; return } dm.push(x) });
+    if (dm.length) o.push(dm.length > 1 ? dm.join("\n") : frase(dm[0]), "");
     o.push("Após efetuar o pagamento, solicitamos que envie o **comprovativo** para confirmarmos o seu pedido. O comprovativo é importante: é com ele que validamos o pagamento e garantimos a segurança de ambas as partes.");
     if (D.n.whatsapp) o.push("", "[Enviar comprovativo no WhatsApp](https://wa.me/" + D.n.whatsapp + "?text=" + encodeURIComponent("Olá! Segue o comprovativo de pagamento (" + p.nome + ").") + ")");
     return o.join("\n");
@@ -134,8 +136,9 @@
   function xml(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" }[c] }) }
   function cortar(t, n) { t = String(t || ""); return t.length > n ? t.slice(0, n - 1) + "…" : t }
   function numFatura() { var d = new Date(); return "FP-" + String(d.getFullYear()).slice(2) + ("0" + (d.getMonth() + 1)).slice(-2) + ("0" + d.getDate()).slice(-2) + "-" + String(Math.floor(1000 + Math.random() * 9000)) }
+  function ctr(c) { var m = /^#([0-9a-f]{6})$/i.exec(c || ""); if (!m) return "#fff"; var n = parseInt(m[1], 16), l = 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255); return l > 150 ? "#111" : "#fff" }
   function svgFatura(P, cli, N) {
-    var cor = (window.lumeConfig && /^#[0-9a-f]{6}$/i.test(window.lumeConfig.cor || "") ? window.lumeConfig.cor : "#8B0000"), W = 794, linhas = P.linhas, y0 = 400, H = y0 + linhas.length * 40 + 230 + (P.desc ? 34 : 0), s = [];
+    var cor = (window.lumeConfig && /^#[0-9a-f]{6}$/i.test(window.lumeConfig.cor || "") ? window.lumeConfig.cor : "#8B0000"), W = 794, linhas = P.linhas, y0 = 392, H = y0 + linhas.length * 68 + 215 + (P.desc ? 34 : 0), s = [];
     s.push('<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '" font-family="Arial, Helvetica, sans-serif">');
     s.push('<rect width="100%" height="100%" fill="#fff"/><rect x="0" y="0" width="' + W + '" height="8" fill="' + cor + '"/>');
     var x = 48; if (N.logo) { s.push('<image href="' + xml(N.logo) + '" x="48" y="40" width="96" height="96" preserveAspectRatio="xMidYMid meet"/>'); x = 164 }
@@ -144,19 +147,18 @@
     s.push('<line x1="48" y1="166" x2="' + (W - 48) + '" y2="166" stroke="#ccc"/>');
     s.push('<text x="48" y="204" font-size="22" font-weight="700" fill="#111">FATURA PROFORMA</text><text x="' + (W - 48) + '" y="204" font-size="14" fill="#555" text-anchor="end">N.º ' + xml(P.num) + "</text>");
     s.push('<text x="' + (W - 48) + '" y="226" font-size="13" fill="#555" text-anchor="end">' + xml(P.data) + "</text>");
-    s.push('<text x="48" y="262" font-size="12" font-weight="700" fill="' + cor + '">CLIENTE</text>');
+    s.push('<text x="48" y="262" font-size="12" font-weight="700" fill="#555">CLIENTE</text>');
     [["Nome", cli.nome], ["Telefone", cli.tel], ["Localização", cli.loc]].forEach(function (r, i) { s.push('<text x="48" y="' + (286 + i * 22) + '" font-size="14" fill="#111"><tspan fill="#777">' + r[0] + ": </tspan>" + xml(cortar(r[1], 70)) + "</text>") });
-    var ty = 360; s.push('<rect x="48" y="' + ty + '" width="' + (W - 96) + '" height="34" fill="' + cor + '"/>');
-    s.push('<text x="60" y="' + (ty + 22) + '" font-size="13" font-weight="700" fill="#fff">PRODUTO</text><text x="470" y="' + (ty + 22) + '" font-size="13" font-weight="700" fill="#fff" text-anchor="end">QTD</text><text x="600" y="' + (ty + 22) + '" font-size="13" font-weight="700" fill="#fff" text-anchor="end">PREÇO</text><text x="' + (W - 60) + '" y="' + (ty + 22) + '" font-size="13" font-weight="700" fill="#fff" text-anchor="end">SUBTOTAL</text>');
-    var y = ty + 34;
-    linhas.forEach(function (l, i) {
-      s.push('<rect x="48" y="' + y + '" width="' + (W - 96) + '" height="40" fill="' + (i % 2 ? "#f7f7f7" : "#fff") + '"/><line x1="48" y1="' + (y + 40) + '" x2="' + (W - 48) + '" y2="' + (y + 40) + '" stroke="#e5e5e5"/>');
-      s.push('<text x="60" y="' + (y + 25) + '" font-size="14" fill="#111">' + xml(cortar(l.nome, 34)) + '</text><text x="470" y="' + (y + 25) + '" font-size="14" fill="#111" text-anchor="end">' + l.qtd + '</text><text x="600" y="' + (y + 25) + '" font-size="14" fill="#111" text-anchor="end">' + (l.v == null ? "-" : kz(l.v)) + '</text><text x="' + (W - 60) + '" y="' + (y + 25) + '" font-size="14" fill="#111" text-anchor="end">' + (l.v == null ? "Sob consulta" : kz(l.v * l.qtd)) + "</text>");
-      y += 40;
+    var y = 392; s.push('<text x="48" y="' + (y - 14) + '" font-size="12" font-weight="700" fill="#555">ITENS DO PEDIDO</text>');
+    linhas.forEach(function (l) {
+      s.push('<rect x="48.5" y="' + y + '.5" width="' + (W - 97) + '" height="58" rx="6" fill="#fff" stroke="#ccc"/>');
+      s.push('<text x="64" y="' + (y + 25) + '" font-size="16" font-weight="700" fill="#111">' + xml(cortar(l.nome, 38)) + '</text><text x="64" y="' + (y + 46) + '" font-size="13" fill="#555">' + l.qtd + " x " + (l.v == null ? "sob consulta" : kz(l.v)) + '</text><text x="' + (W - 64) + '" y="' + (y + 36) + '" font-size="16" font-weight="700" fill="#111" text-anchor="end">' + (l.v == null ? "Sob consulta" : kz(l.v * l.qtd)) + '</text>');
+      y += 68;
     });
-    y += 26;
-    if (P.desc) { s.push('<text x="' + (W - 250) + '" y="' + y + '" font-size="14" fill="#555">Desconto (' + P.pct + '%)</text><text x="' + (W - 60) + '" y="' + y + '" font-size="14" fill="#555" text-anchor="end">-' + kz(P.desc) + "</text>"); y += 34 }
-    s.push('<line x1="' + (W - 300) + '" y1="' + (y - 18) + '" x2="' + (W - 48) + '" y2="' + (y - 18) + '" stroke="#111"/><text x="' + (W - 250) + '" y="' + (y + 8) + '" font-size="18" font-weight="700" fill="#111">TOTAL</text><text x="' + (W - 60) + '" y="' + (y + 8) + '" font-size="20" font-weight="700" fill="' + cor + '" text-anchor="end">' + kz(P.total) + "</text>");
+    y += 18;
+    if (P.desc) { s.push('<text x="64" y="' + y + '" font-size="14" fill="#555">Desconto (' + P.pct + '%)</text><text x="' + (W - 64) + '" y="' + y + '" font-size="14" fill="#555" text-anchor="end">-' + kz(P.desc) + "</text>"); y += 34 }
+    s.push('<line x1="48" y1="' + (y - 14) + '" x2="' + (W - 48) + '" y2="' + (y - 14) + '" stroke="#ccc"/><text x="64" y="' + (y + 16) + '" font-size="18" font-weight="700" fill="#111">TOTAL</text><text x="' + (W - 64) + '" y="' + (y + 16) + '" font-size="22" font-weight="700" fill="#111" text-anchor="end">' + kz(P.total) + "</text>");
+    y += 30;
     y += 60;
     s.push('<text x="' + (W / 2) + '" y="' + y + '" font-size="22" font-weight="700" fill="#111" text-anchor="middle">OBRIGADO. VOLTE SEMPRE.</text>');
     s.push('<text x="' + (W / 2) + '" y="' + (y + 28) + '" font-size="11" fill="#999" text-anchor="middle">Documento de pedido sem valor fiscal. Guarde-o como comprovativo.</text></svg>');
@@ -171,12 +173,12 @@
   }
   function modalFatura(D) {
     var P = window._lojaPedido; if (!P) return;
-    var cob = document.createElement("div"); cob.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99999;display:flex;align-items:center;justify-content:center;padding:12px";
-    var cx = document.createElement("div"); cx.style.cssText = "background:#fff;color:#111;border:1px solid #ccc;border-radius:4px;max-width:440px;width:100%;max-height:92vh;overflow:auto;padding:16px;font-family:'Segoe UI',Roboto,Arial,sans-serif;font-size:15px";
+    var cob = document.createElement("div"); cob.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.12);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);z-index:99999;display:flex;align-items:center;justify-content:center;padding:12px";
+    var cx = document.createElement("div"); cx.style.cssText = "background:#fff;color:#111;border:1px solid #ccc;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.10);max-width:440px;width:100%;max-height:92vh;overflow:auto;padding:16px;font-family:'Segoe UI',Roboto,Arial,sans-serif;font-size:15px";
     var fechar = function () { cob.remove() }; cob.onclick = function (e) { if (e.target === cob) fechar() };
     var I = function (id, lab, ph, tp) { return '<label style="display:block;font-size:13px;color:#666;margin:10px 0 4px">' + lab + '</label><input id="' + id + '" type="' + (tp || "text") + '" placeholder="' + ph + '" style="width:100%;padding:11px;font-size:16px;border:1px solid #ccc;border-radius:3px;box-sizing:border-box">' };
     cx.innerHTML = '<b style="font-size:17px">Gerar a sua fatura</b><p style="color:#666;font-size:13px;margin:6px 0 0">Preencha os seus dados para emitirmos a fatura proforma do pedido.</p>' + I("fx-n", "Nome", "O seu nome") + I("fx-t", "Telefone", "ex.: 923 000 000", "tel") + I("fx-l", "Localização / morada de entrega", "ex.: Bairro Azul, Moçâmedes") +
-      '<p id="fx-m" style="color:#c0392b;font-size:13px;margin:8px 0 0"></p><button id="fx-g" style="width:100%;margin-top:12px;padding:13px;border:0;border-radius:3px;background:' + (window.lumeConfig && window.lumeConfig.cor || "#8B0000") + ';color:#fff;font-size:15px;font-weight:600;text-transform:uppercase;letter-spacing:.3px;cursor:pointer">Gerar fatura</button><button id="fx-c" style="width:100%;margin-top:8px;padding:11px;border:1px solid #ccc;border-radius:3px;background:#fff;font-size:14px;cursor:pointer">Cancelar</button>';
+      '<p id="fx-m" style="color:#c0392b;font-size:13px;margin:8px 0 0"></p><button id="fx-g" style="width:100%;margin-top:12px;padding:13px;border:0;border-radius:3px;background:' + (window.lumeConfig && window.lumeConfig.cor || "#8B0000") + ';color:' + ctr(window.lumeConfig && window.lumeConfig.cor) + ';font-size:15px;font-weight:600;text-transform:uppercase;letter-spacing:.3px;cursor:pointer">Gerar fatura</button><button id="fx-c" style="width:100%;margin-top:8px;padding:11px;border:1px solid #ccc;border-radius:3px;background:#fff;font-size:14px;cursor:pointer">Cancelar</button>';
     cob.appendChild(cx); document.body.appendChild(cob);
     cx.querySelector("#fx-c").onclick = fechar;
     cx.querySelector("#fx-g").onclick = async function () {
@@ -188,7 +190,7 @@
       var url = URL.createObjectURL(blob), fn = "Fatura-" + Q.num + ".png";
       var msg = "Olá! Quero fazer este pedido:\n" + Q.linhas.map(function (l) { return "- " + l.qtd + " x " + l.nome }).join("\n") + "\nTotal: " + kz(Q.total) + "\nFatura: " + Q.num + "\nNome: " + nome + "\nTelefone: " + tel + "\nLocalização: " + loc;
       cx.innerHTML = '<b style="font-size:17px">A sua fatura</b><img alt="Fatura" src="' + url + '" style="width:100%;border:1px solid #ddd;margin-top:10px">' +
-        '<a id="fx-d" href="' + url + '" download="' + fn + '" style="display:block;text-align:center;margin-top:12px;padding:13px;border-radius:3px;background:' + (window.lumeConfig && window.lumeConfig.cor || "#8B0000") + ';color:#fff;text-decoration:none;font-weight:600;text-transform:uppercase;font-size:15px">Baixar fatura</a>' +
+        '<a id="fx-d" href="' + url + '" download="' + fn + '" style="display:block;text-align:center;margin-top:12px;padding:13px;border-radius:3px;background:' + (window.lumeConfig && window.lumeConfig.cor || "#8B0000") + ';color:' + ctr(window.lumeConfig && window.lumeConfig.cor) + ';text-decoration:none;font-weight:600;text-transform:uppercase;font-size:15px">Baixar fatura</a>' +
         '<p style="color:#666;font-size:13px;margin:10px 0 0">Baixe a fatura: é o seu comprovativo do pedido. Depois de baixar, pode enviar o pedido.</p>' +
         (D.n.whatsapp ? '<a id="fx-w" href="#" style="display:block;text-align:center;margin-top:8px;padding:13px;border-radius:3px;border:1px solid #ccc;color:#999;text-decoration:none;font-size:15px;pointer-events:none">Enviar pedido no WhatsApp</a>' : "") +
         '<button id="fx-f" style="width:100%;margin-top:8px;padding:11px;border:1px solid #ccc;border-radius:3px;background:#fff;font-size:14px;cursor:pointer">Fechar</button>';
