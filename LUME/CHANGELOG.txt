@@ -1014,3 +1014,6 @@ Lume - historico de versoes
 
 0.5.209
 - Icones por baixo das mensagens: botoes uniformes com borda fina (gostei, nao gostei, copiar, voz, mais), contadores dentro do botao; menu dos 3 pontinhos mais limpo e consistente.
+
+0.5.210
+- Menu dos 3 pontinhos: removidos "Ensinar correcao" e "Repetir resposta".
