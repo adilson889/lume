@@ -198,6 +198,7 @@
         (D.n.whatsapp ? '<a id="fx-w" href="#" style="display:block;text-align:center;margin-top:8px;padding:13px;border-radius:3px;border:1px solid #ccc;color:#999;text-decoration:none;font-size:15px;pointer-events:none">Enviar pedido no WhatsApp</a>' : "") +
         '<button id="fx-f" style="width:100%;margin-top:8px;padding:11px;border:1px solid #ccc;border-radius:3px;background:#fff;font-size:14px;cursor:pointer">Fechar</button>';
       cx.querySelector("#fx-f").onclick = fechar;
+      if (typeof ID_BOT !== "undefined" && ID_BOT) pagarNoChat(cx, D, Q, nome, tel, loc, msg);
       cx.querySelector("#fx-d").addEventListener("click", function () { var w = cx.querySelector("#fx-w"); if (w) { w.href = "https://wa.me/" + D.n.whatsapp + "?text=" + encodeURIComponent(msg); w.style.pointerEvents = "auto"; w.style.color = "#111"; w.style.borderColor = "#111"; w.target = "_blank"; w.rel = "noopener" } });
     };
   }
@@ -357,6 +358,49 @@
   }
 
   /* regista o pedido no servidor quando o cliente toca em "Enviar pedido no WhatsApp" (soma por produto e por dia, para o painel do dono) */
+  /* Pagamento no chat: PDF Express (automatico) ou comprovativo (o dono confirma no painel). WhatsApp fica como plano B. */
+  function pagarNoChat(cx, D, Q, nome, tel, loc, msg) {
+    var cor = window.lumeConfig && window.lumeConfig.cor || "#8B0000", base = typeof URL_API_BOTQL !== "undefined" ? URL_API_BOTQL : "https://sire-kixikila-api.vercel.app";
+    var met = (D.pag || []).slice(0, 8).map(function (p) { return '<div style="border:1px solid #ccc;border-radius:6px;padding:9px 11px;margin-top:6px"><b style="font-size:14px">' + xml(p.nome) + '</b><div style="font-size:13px;color:#555;white-space:pre-line;margin-top:2px">' + xml(p.desc || "") + '</div></div>' }).join("");
+    var w = document.createElement("div");
+    w.innerHTML = '<button id="fx-p" type="button" style="width:100%;margin-top:10px;padding:13px;border:0;border-radius:3px;background:' + cor + ';color:' + ctr(cor) + ';font-size:15px;font-weight:600;text-transform:uppercase;letter-spacing:.3px;cursor:pointer">Pagar agora</button>' +
+      '<div id="fx-pg" style="display:none;margin-top:10px"><b style="font-size:15px">Pagamento de ' + kz(Q.total) + '</b>' + met +
+      '<p style="color:#555;font-size:13px;margin:10px 0 0">1. Faça o pagamento. 2. Anexe o comprovativo: com o <b>PDF original</b> do Multicaixa Express a confirmação é automática. Com foto, o dono confirma.</p>' +
+      '<button id="fx-pu" type="button" style="width:100%;margin-top:8px;padding:12px;border:1px dashed #999;border-radius:3px;background:#fff;color:#111;font-size:14px;cursor:pointer">Anexar comprovativo (PDF ou foto)</button><input id="fx-pf" type="file" accept="application/pdf,image/*" style="display:none">' +
+      '<p id="fx-pm" style="color:#c0392b;font-size:13px;margin:8px 0 0"></p>' +
+      '<button id="fx-pc" type="button" style="width:100%;margin-top:8px;padding:13px;border:1px solid #111;border-radius:3px;background:#fff;color:#111;font-size:15px;font-weight:600;cursor:pointer">Confirmar pagamento</button></div>';
+    var ref = cx.querySelector("#fx-w") || cx.querySelector("#fx-f"); cx.insertBefore(w, ref);
+    var foto = null, pm = cx.querySelector("#fx-pm");
+    cx.querySelector("#fx-p").onclick = function () { cx.querySelector("#fx-pg").style.display = "block"; this.style.display = "none" };
+    cx.querySelector("#fx-pu").onclick = function () { cx.querySelector("#fx-pf").click() };
+    cx.querySelector("#fx-pf").onchange = function () {
+      var f = this.files && this.files[0]; this.value = ""; if (!f) return; pm.textContent = "";
+      var ok = function (d, n) { foto = d; cx.querySelector("#fx-pu").textContent = n || "Comprovativo anexado"; cx.querySelector("#fx-pu").style.borderStyle = "solid" };
+      var rd = new FileReader();
+      if (f.type === "application/pdf" || /\.pdf$/i.test(f.name)) {
+        if (f.size > 1800000) { pm.textContent = "O PDF é demasiado grande."; return }
+        rd.onload = function () { ok(String(rd.result), f.name) }; rd.readAsDataURL(f); return;
+      }
+      rd.onload = function () {
+        var im = new Image(); im.onerror = function () { pm.textContent = "Esta imagem não pode ser usada." };
+        im.onload = function () { var k = Math.min(1, 1000 / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); var g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height); ok(c.toDataURL("image/jpeg", 0.7), f.name) };
+        im.src = rd.result;
+      };
+      rd.readAsDataURL(f);
+    };
+    cx.querySelector("#fx-pc").onclick = async function () {
+      if (!foto) { pm.textContent = "Anexe o comprovativo do pagamento."; return }
+      var bt = this; bt.disabled = true; bt.textContent = "A verificar..."; pm.textContent = "";
+      try {
+        var r = await fetch(base + "/api/botql/" + encodeURIComponent(ID_BOT) + "/pagar", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ itens: Q.linhas.map(function (l) { return { nome: l.nome, qtd: l.qtd } }), total: Q.total, origem: window.lumeOrigem || "", cliente: { nome: nome, telefone: tel, local: loc, fatura: Q.num }, foto: foto }) });
+        var d = await r.json(); if (!r.ok || !d.sucesso) throw new Error(d.erro || "Não foi possível enviar.");
+        window._lojaPagoFatura = Q.num;
+        var pg = cx.querySelector("#fx-pg");
+        if (d.status === "pago") { pg.innerHTML = '<div style="border:1px solid #2e7d32;border-radius:6px;padding:12px;color:#1b5e20"><b>Pagamento confirmado</b><div style="font-size:13px;margin-top:4px">O dono já recebeu o seu pedido. Obrigado!</div></div>'; var w2 = cx.querySelector("#fx-w"); if (w2) w2.style.display = "none" }
+        else pg.innerHTML = '<div style="border:1px solid #ccc;border-radius:6px;padding:12px"><b>Comprovativo enviado</b><div style="font-size:13px;color:#555;margin-top:4px">' + xml(d.mensagem || "O dono vai confirmar o pagamento.") + ' Se preferir, pode também avisar pelo WhatsApp.</div></div>';
+      } catch (e) { pm.textContent = e.message || "Sem ligação. Tente de novo."; bt.disabled = false; bt.textContent = "Confirmar pagamento" }
+    };
+  }
   function registar(href) {
     try {
       var u = new URL(href); if (u.hostname !== "wa.me") return;
@@ -367,6 +411,7 @@
       var g = function (k) { var r = new RegExp("^" + k + ":\\s*(.+)$", "mi").exec(t); return r ? r[1].trim() : "" };
       var cli = { nome: g("Nome"), telefone: g("Telefone"), local: g("Localiza[cç][aã]o"), fatura: g("Fatura") };
       if (!id || !itens.length) return;
+      if (cli.fatura && cli.fatura === window._lojaPagoFatura) return;
       fetch(base + "/api/botql/" + encodeURIComponent(id) + "/pedido", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ itens: itens, total: total || 0, origem: window.lumeOrigem || "", cliente: cli }), keepalive: true }).catch(function () {});
     } catch (e) {}
   }
