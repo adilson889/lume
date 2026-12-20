@@ -1020,3 +1020,6 @@ Lume - historico de versoes
 
 0.5.211
 - Pagamento no chat: botao "Pagar agora" na fatura (PDF ou foto do comprovativo); PDF valido confirma sozinho, senao o dono confirma no painel.
+
+0.5.212
+- Abertura: Destaques (ate 4 produtos com foto) e botao "Ver demo" (link definido so pelo admin).

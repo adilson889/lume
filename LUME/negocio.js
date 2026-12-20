@@ -347,6 +347,15 @@
     at.forEach(function (a) { var b = el("button", null, a.texto); b.type = "button"; b.onclick = function () { enviar(a.msg) }; bx.appendChild(b) });
     if (n.whatsapp) bx.appendChild(botao("WhatsApp", "https://wa.me/" + n.whatsapp + "?text=" + encodeURIComponent(n.whatsappMsg || ("Olá! Vim pelo chat" + (n.nome ? " da " + n.nome : "") + ".")), true));
     if (bx.children.length) card.appendChild(bx);
+    if (n.ocultar.indexOf("catalogo") < 0 && cats.length) {
+      var dst = []; cats.forEach(function (c) { c.itens.forEach(function (it) { if (dst.length < 4 && it.img) dst.push([it, c.nome]) }) });
+      if (dst.length) { card.appendChild(el("div", "neg-ab-q", "Destaques")); var dv = el("div", "neg-ab-at"); dv.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:8px"; dst.forEach(function (d) { dv.appendChild(cartao(d[0], d[1], n)) }); card.appendChild(dv) }
+    }
+    window.lumeDemoAdd = function () {
+      var u = url(window.lumeDemo), at = card.querySelector(".neg-ab-at"); if (!u || !at || card.querySelector(".neg-demo")) return;
+      var b = botao("Ver demo", u, false); b.className += " neg-demo"; at.appendChild(b);
+    };
+    window.lumeDemoAdd();
     function pr() {
       var tem = !!chat.querySelector(".msg.usuario");
       if (tem) { if (card.parentNode) card.parentNode.removeChild(card); return }
