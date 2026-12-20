@@ -1029,3 +1029,6 @@ Lume - historico de versoes
 
 0.5.214
 - Modo paisagem (PC): barra lateral das conversas sempre visivel e ecra dividido.
+
+0.5.215
+- Insights para o dono: perguntas sem resposta e produtos mais procurados (envio agrupado).

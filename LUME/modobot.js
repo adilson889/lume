@@ -87,6 +87,12 @@
     if (!f.length) return false;
     return g.every(function (r) { var t = norm(r && r.text); return t && f.some(function (x) { return t.indexOf(x) >= 0 }) });
   }
+  function semRespostaBot() {
+    var g = (typeof grupoRespostas !== "undefined" && grupoRespostas) || [];
+    if (!g.length) return true;
+    var f = FALLBACK_PADRAO.concat(cfg.fallback_se || []);
+    return g.every(function (r) { var t = norm(r && r.text); return t && f.some(function (x) { return t.indexOf(x) >= 0 }) });
+  }
   async function aoBot(q) { await botInstancia.receiveMessage(CLIENTE, tirarEnvoltorio(q)) }
 
 
@@ -162,6 +168,7 @@
         if (lj && typeof window.lumeOnReply === "function") { window.lumeOnReply({ text: lj }); return true } } catch (e) {}
       if (cfg.ordem === "lume-primeiro" && cfg.usar_lume && await original.apply(self, args)) return true;
       await aoBot(q);
+      try { if (modoId && window.lumeInsight && semRespostaBot()) window.lumeInsight("s", q) } catch (e) {}
       if (cfg.ordem === "bot-primeiro" && cfg.usar_lume && semResposta()) {
         var g = grupoRespostas, guardadas = g.slice(); g.length = 0;
         if (!(await original.apply(self, args))) g.push.apply(g, guardadas);

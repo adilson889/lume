@@ -220,6 +220,7 @@
     var cartoes = [], r0 = resolver1(q, D, cartoes);
     if (r0 && D.pag && D.pag.length && /^\*\*Pagamento\*\*|^Pode pagar por/.test(r0)) anexarPag(D);
     if (r0 && cartoes.length) anexar(cartoes, D);
+    if (r0 && cartoes.length && cartoes.length <= 3) cartoes.forEach(function (c) { if (c && c.nome && window.lumeInsight) window.lumeInsight("o", c.nome) });
     if (r0 && cartoes.fatura) anexarFatura(D);
     return r0;
   }
@@ -416,5 +417,25 @@
     } catch (e) {}
   }
   document.addEventListener("click", function (e) { var a = e.target && e.target.closest && e.target.closest("a"); if (a && a.href) registar(a.href) }, true);
+  /* insights para o dono: perguntas sem resposta (s) e produtos procurados (o) */
+  var _ins = { s: [], o: [], t: null };
+  function enviarInsights(fim) {
+    try {
+      if (typeof ID_BOT === "undefined" || !ID_BOT || typeof URL_API_BOTQL === "undefined" || (!_ins.s.length && !_ins.o.length)) return;
+      var corpo = JSON.stringify({ s: _ins.s.slice(0, 5), o: _ins.o.slice(0, 5) }); _ins.s = []; _ins.o = [];
+      var u = URL_API_BOTQL + "/api/botql/" + encodeURIComponent(ID_BOT) + "/insight";
+      if (fim && navigator.sendBeacon) { navigator.sendBeacon(u, new Blob([corpo], { type: "application/json" })); return }
+      fetch(u, { method: "POST", headers: { "Content-Type": "application/json" }, body: corpo, keepalive: true }).catch(function () {});
+    } catch (e) {}
+  }
+  window.lumeInsight = function (tipo, txt) {
+    try {
+      if (typeof ID_BOT === "undefined" || !ID_BOT) return;
+      txt = String(txt || "").trim(); if (!txt) return;
+      var a = tipo === "s" ? _ins.s : _ins.o; if (a.length < 5 && a.indexOf(txt) < 0) a.push(txt);
+      if (!_ins.t) _ins.t = setTimeout(function () { _ins.t = null; enviarInsights(false) }, 6000);
+    } catch (e) {}
+  };
+  window.addEventListener("pagehide", function () { enviarInsights(true) });
   window.lumeLojaResolver = resolver;
 })();
