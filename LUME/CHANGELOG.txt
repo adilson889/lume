@@ -1023,3 +1023,6 @@ Lume - historico de versoes
 
 0.5.212
 - Abertura: Destaques (ate 4 produtos com foto) e botao "Ver demo" (link definido so pelo admin).
+
+0.5.213
+- Abertura: landing escrita em XLang pelo admin substitui o banner (executa no chat).

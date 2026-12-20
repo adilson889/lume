@@ -356,6 +356,14 @@
       var b = botao("Ver demo", u, false); b.className += " neg-demo"; at.appendChild(b);
     };
     window.lumeDemoAdd();
+    window.lumeLandingAdd = function () {
+      var c = typeof window.lumeLanding === "string" ? window.lumeLanding : "";
+      if (!c || card.querySelector(".neg-landing") || typeof executarXlang !== "function") return;
+      var sl = el("div", "neg-landing"); card.insertBefore(sl, card.firstChild);
+      var bn = card.querySelector(".neg-ab-banner"); if (bn) bn.style.display = "none";
+      executarXlang(sl, c);
+    };
+    window.lumeLandingAdd();
     function pr() {
       var tem = !!chat.querySelector(".msg.usuario");
       if (tem) { if (card.parentNode) card.parentNode.removeChild(card); return }
