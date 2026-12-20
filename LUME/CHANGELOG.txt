@@ -1026,3 +1026,6 @@ Lume - historico de versoes
 
 0.5.213
 - Abertura: landing escrita em XLang pelo admin substitui o banner (executa no chat).
+
+0.5.214
+- Modo paisagem (PC): barra lateral das conversas sempre visivel e ecra dividido.
