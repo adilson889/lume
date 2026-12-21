@@ -1032,3 +1032,6 @@ Lume - historico de versoes
 
 0.5.215
 - Insights para o dono: perguntas sem resposta e produtos mais procurados (envio agrupado).
+
+0.5.216
+- Loja: contexto do ultimo produto, numeros por extenso, abreviaturas e tolerancia a erros de escrita; perguntas sem resposta agrupadas por semelhanca (servidor).

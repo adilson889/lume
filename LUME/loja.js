@@ -46,7 +46,9 @@
       var base = it.n.replace(/[^a-z0-9 ]/g, " ").trim(); if (!base) return;
       var stem = base.split(" ").map(function (w) { return w.length > 3 ? w.replace(/s$/, "") + "s?" : w }).join(" ");
       var m = new RegExp("(?:^|[^\\d.,])(\\d{1,3})\\s*(?:x|un\\.?|unidades?)?\\s*(?:de\\s+)?" + stem + "\\b").exec(qn);
+      var mx = m ? null : new RegExp("\\b" + stem + "\\s*x\\s*(\\d{1,3})\\b").exec(qn);
       if (m) linhas.push({ it: it, q: +m[1] });
+      else if (mx) linhas.push({ it: it, q: +mx[1] });
       else if (new RegExp("\\b" + stem + "\\b").test(qn)) linhas.push({ it: it, q: 1 });
     });
     return linhas.filter(function (l) { return l.q > 0 && l.q < 1000 });
@@ -215,9 +217,59 @@
     });
     obs.observe(chat, { childList: true }); setTimeout(function () { obs.disconnect() }, 10000);
   }
+  /* ---- compreensao: abreviaturas, numeros por extenso, erros de escrita e contexto do ultimo produto ---- */
+  var ABREV = { qt: "quanto", qto: "quanto", qnt: "quanto", vc: "voce", vcs: "voces", tb: "tambem", msm: "mesmo", pq: "porque", pfv: "por favor", pf: "por favor", dps: "depois", hj: "hoje", td: "tudo", n: "nao" };
+  var NUMEXT = { um: 1, uma: 1, dois: 2, duas: 2, tres: 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8, nove: 9, dez: 10, meia: 6, duzia: 12 };
+  var BASE_VOC = ["catalogo", "promocao", "promocoes", "horario", "entrega", "entregas", "pagamento", "pagamentos", "preco", "precos", "morada", "contacto", "whatsapp", "produtos", "comprar", "quanto", "disponivel", "esgotado", "desconto", "encomendar", "fatura", "localizacao", "telefone", "multicaixa", "transferencia"];
+  function dist(a, b) {
+    if (a === b) return 0; var la = a.length, lb = b.length; if (Math.abs(la - lb) > 2) return 3;
+    var d = []; for (var i = 0; i <= la; i++) { d[i] = [i]; } for (var j = 1; j <= lb; j++) d[0][j] = j;
+    for (i = 1; i <= la; i++) for (j = 1; j <= lb; j++) {
+      var c = a[i - 1] === b[j - 1] ? 0 : 1; d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + c);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+    return d[la][lb];
+  }
+  function vocab(D) {
+    var v = {}; BASE_VOC.forEach(function (w) { v[w] = 1 });
+    var add = function (t) { norm(t).replace(/[^a-z0-9 ]/g, " ").split(" ").forEach(function (w) { if (w.length >= 4) v[w] = 1; var s = w.replace(/(es|s)$/, ""); if (s.length >= 4) v[s] = 1 }) };
+    D.itens.forEach(function (i) { add(i.nome); add(i.cat) });
+    try { var f = window.lumeConfig.negocio.faq; if (Array.isArray(f)) f.forEach(function (x) { if (x && x.p) add(x.p) }) } catch (e) {}
+    return Object.keys(v);
+  }
+  function entender(q, D) {
+    var t = norm(q).replace(/[?!.,;]+/g, " ").replace(/\s+/g, " ").trim(); if (!t || t.length > 200) return q;
+    var vc = vocab(D), set = {}; vc.forEach(function (w) { set[w] = 1 });
+    var ws = t.split(" ").map(function (w, i, a) {
+      if (ABREV[w] && (w.length > 1 || i === 0)) return ABREV[w];
+      if (w.length < 5 || set[w] || set[w.replace(/(es|s)$/, "")] || /\d/.test(w)) return w;
+      var melhor = null, md = 9, emp = false, lim = w.length >= 9 ? 2 : 1;
+      vc.forEach(function (c) { if (c[0] !== w[0]) return; var d = dist(w, c); if (d < md) { md = d; melhor = c; emp = false } else if (d === md && c !== melhor) emp = true });
+      return melhor && md <= lim && !emp ? melhor : w;
+    });
+    var s = ws.join(" ");
+    s = s.replace(/\b(meia duzia|uma duzia)\b(?: de)?/g, function (m) { return /meia/.test(m) ? "6" : "12" });
+    s = s.replace(/\b(um|uma|dois|duas|tres|quatro|cinco|seis|sete|oito|nove|dez)\b(?= (?:de )?[a-z])/g, function (m) { return NUMEXT[m] });
+    s = s.replace(/\b(quero|queria|levo|fico com|vou levar) (um|uma|dois|duas|tres|quatro|cinco|seis|sete|oito|nove|dez)$/, function (m, v, n) { return v + " " + NUMEXT[n] });
+    return s;
+  }
+  var CTX = { it: null, t: 0 };
+  function comContexto(q, D) {
+    if (!CTX.it || Date.now() - CTX.t > 600000) return q;
+    var qn = norm(q);
+    if (achar(D, q) || qn.split(" ").length > 7) return q;
+    var nome = CTX.it.nome, num = /\b(\d{1,3})\b/.exec(qn);
+    if (/\b(quanto custa|quanto e|quanto fica|qual (e )?o preco|preco|valor)\b/.test(qn)) return "quanto custa " + nome;
+    if (/\b(foto|imagem|detalhes|descricao|mais info|mostra|mostre|ver)\b/.test(qn) && /\b(esse|este|isso|isto|dele|dela|desse|deste)\b|^(foto|detalhes|descricao|mostra|ver)$/.test(qn)) return "mostra " + nome;
+    if (/\b(quero|queria|levo|vou levar|fico com|compro|levar|comprar)\b/.test(qn) && /\b(esse|este|essa|esta|isso|isto|o mesmo|a mesma|\d{1,3})\b|^(quero|queria|levo|fico com)$/.test(qn)) return "quero " + (num ? num[1] : 1) + " " + nome;
+    if (/\b(disponivel|ainda tem|tem em stock|tem mais)\b/.test(qn)) return "tem " + nome;
+    return q;
+  }
   function resolver(q) {
     var D; try { D = dados() } catch (e) { return null } if (!D) return null;
+    try { q = comContexto(entender(q, D), D) } catch (e) {}
     var cartoes = [], r0 = resolver1(q, D, cartoes);
+    if (r0 && cartoes.length === 1 && cartoes[0] && cartoes[0].nome) { CTX.it = cartoes[0]; CTX.t = Date.now() }
     if (r0 && D.pag && D.pag.length && /^\*\*Pagamento\*\*|^Pode pagar por/.test(r0)) anexarPag(D);
     if (r0 && cartoes.length) anexar(cartoes, D);
     if (r0 && cartoes.length && cartoes.length <= 3) cartoes.forEach(function (c) { if (c && c.nome && window.lumeInsight) window.lumeInsight("o", c.nome) });
