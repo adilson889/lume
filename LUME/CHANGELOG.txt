@@ -1038,3 +1038,6 @@ Lume - historico de versoes
 
 0.5.217
 - Bots de loja: "Ajudou/Nao ajudou" com pergunta "O que faltou?" (vai para as perguntas sem resposta do dono); sem painel de Atividade.
+
+0.5.218
+- Fatura: nome, telefone e morada guardados neste aparelho e preenchidos no pedido seguinte (com opcao de limpar).

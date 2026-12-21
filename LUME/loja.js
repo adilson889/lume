@@ -185,11 +185,22 @@
     cx.innerHTML = '<b style="font-size:17px">Gerar a sua fatura</b><p style="color:#666;font-size:13px;margin:6px 0 0">Preencha os seus dados para emitirmos a fatura proforma do pedido.</p>' + I("fx-n", "Nome", "O seu nome") + I("fx-t", "Telefone", "ex.: 923 000 000", "tel") + I("fx-l", "Localização / morada de entrega", "ex.: Bairro Azul, Moçâmedes") +
       '<p id="fx-m" style="color:#c0392b;font-size:13px;margin:8px 0 0"></p><button id="fx-g" style="width:100%;margin-top:12px;padding:13px;border:0;border-radius:3px;background:' + (window.lumeConfig && window.lumeConfig.cor || "#8B0000") + ';color:' + ctr(window.lumeConfig && window.lumeConfig.cor) + ';font-size:15px;font-weight:600;text-transform:uppercase;letter-spacing:.3px;cursor:pointer">Gerar fatura</button><button id="fx-c" style="width:100%;margin-top:8px;padding:11px;border:1px solid #ccc;border-radius:3px;background:#fff;font-size:14px;cursor:pointer">Cancelar</button>';
     cob.appendChild(cx); document.body.appendChild(cob);
+    try {
+      var sv = JSON.parse(localStorage.getItem("lume_cliente") || "null") || {}, nl = localStorage.getItem("lume_nome") || "";
+      if (sv.n || nl) cx.querySelector("#fx-n").value = sv.n || nl;
+      if (sv.t) cx.querySelector("#fx-t").value = sv.t; if (sv.l) cx.querySelector("#fx-l").value = sv.l;
+      if (sv.n && sv.t) {
+        var lk = document.createElement("button"); lk.type = "button"; lk.textContent = "Não sou eu: limpar dados guardados";
+        lk.style.cssText = "display:block;margin:8px 0 0;padding:0;border:0;background:none;color:#666;font-size:12px;text-decoration:underline;cursor:pointer";
+        lk.onclick = function () { try { localStorage.removeItem("lume_cliente") } catch (e) {} ["#fx-n", "#fx-t", "#fx-l"].forEach(function (s) { cx.querySelector(s).value = "" }); lk.remove() };
+        cx.querySelector("#fx-m").parentNode.insertBefore(lk, cx.querySelector("#fx-m"));
+      }
+    } catch (e) {}
     cx.querySelector("#fx-c").onclick = fechar;
     cx.querySelector("#fx-g").onclick = async function () {
       var nome = cx.querySelector("#fx-n").value.trim(), tel = cx.querySelector("#fx-t").value.replace(/[^\d+ ]/g, "").trim(), loc = cx.querySelector("#fx-l").value.trim(), ms = cx.querySelector("#fx-m");
       if (nome.length < 2) { ms.textContent = "Escreva o seu nome."; return } if (tel.replace(/\D/g, "").length < 9) { ms.textContent = "Escreva um telefone válido."; return } if (loc.length < 3) { ms.textContent = "Escreva a sua localização."; return }
-      ms.textContent = "A gerar a fatura..."; var Q = Object.assign({}, P, { num: numFatura(), data: new Date().toLocaleDateString("pt-PT") + " " + new Date().toLocaleTimeString("pt-PT", { hour: "2-digit", minute: "2-digit" }) });
+      ms.textContent = "A gerar a fatura..."; try { localStorage.setItem("lume_cliente", JSON.stringify({ n: nome, t: tel, l: loc })) } catch (e) {} var Q = Object.assign({}, P, { num: numFatura(), data: new Date().toLocaleDateString("pt-PT") + " " + new Date().toLocaleTimeString("pt-PT", { hour: "2-digit", minute: "2-digit" }) });
       var svg = svgFatura(Q, { nome: nome, tel: tel, loc: loc }, D.n), blob;
       try { blob = await svgParaPng(svg) } catch (e) { ms.textContent = "Não foi possível gerar a fatura neste navegador."; return }
       var url = URL.createObjectURL(blob), fn = "Fatura-" + Q.num + ".png";
