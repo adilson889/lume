@@ -200,7 +200,7 @@
     cx.querySelector("#fx-g").onclick = async function () {
       var nome = cx.querySelector("#fx-n").value.trim(), tel = cx.querySelector("#fx-t").value.replace(/[^\d+ ]/g, "").trim(), loc = cx.querySelector("#fx-l").value.trim(), ms = cx.querySelector("#fx-m");
       if (nome.length < 2) { ms.textContent = "Escreva o seu nome."; return } if (tel.replace(/\D/g, "").length < 9) { ms.textContent = "Escreva um telefone válido."; return } if (loc.length < 3) { ms.textContent = "Escreva a sua localização."; return }
-      ms.textContent = "A gerar a fatura..."; try { localStorage.setItem("lume_cliente", JSON.stringify({ n: nome, t: tel, l: loc })) } catch (e) {} var Q = Object.assign({}, P, { num: numFatura(), data: new Date().toLocaleDateString("pt-PT") + " " + new Date().toLocaleTimeString("pt-PT", { hour: "2-digit", minute: "2-digit" }) });
+      ms.textContent = "A gerar a fatura..."; try { localStorage.setItem("lume_cliente", JSON.stringify({ n: nome, t: tel, l: loc })); localStorage.setItem("lume_ult_" + (typeof ID_BOT !== "undefined" ? ID_BOT : ""), JSON.stringify(P.linhas.map(function (l) { return { nome: l.nome, qtd: l.qtd } }))) } catch (e) {} var Q = Object.assign({}, P, { num: numFatura(), data: new Date().toLocaleDateString("pt-PT") + " " + new Date().toLocaleTimeString("pt-PT", { hour: "2-digit", minute: "2-digit" }) });
       var svg = svgFatura(Q, { nome: nome, tel: tel, loc: loc }, D.n), blob;
       try { blob = await svgParaPng(svg) } catch (e) { ms.textContent = "Não foi possível gerar a fatura neste navegador."; return }
       var url = URL.createObjectURL(blob), fn = "Fatura-" + Q.num + ".png";
@@ -278,6 +278,13 @@
   }
   function resolver(q) {
     var D; try { D = dados() } catch (e) { return null } if (!D) return null;
+    if (/\b(repet(ir|e)|mesmo pedido|ultimo pedido|último pedido|o mesmo de sempre)\b/i.test(q) && q.length < 50) {
+      var ul = null; try { ul = JSON.parse(localStorage.getItem("lume_ult_" + (typeof ID_BOT !== "undefined" ? ID_BOT : "")) || "null") } catch (e) {}
+      if (!ul || !ul.length) return "Ainda não tenho um pedido anterior neste aparelho. Diga-me o que pretende e eu preparo o pedido.";
+      var ok = ul.filter(function (x) { return D.itens.some(function (i) { return i.nome === x.nome && !i.esg }) });
+      if (!ok.length) return "Os produtos do seu último pedido já não estão disponíveis. Veja o catálogo para escolher outros.";
+      q = "quero " + ok.map(function (x) { return x.qtd + " " + x.nome }).join(" e ");
+    }
     try { q = comContexto(entender(q, D), D) } catch (e) {}
     var cartoes = [], r0 = resolver1(q, D, cartoes);
     if (r0 && cartoes.length === 1 && cartoes[0] && cartoes[0].nome) { CTX.it = cartoes[0]; CTX.t = Date.now() }

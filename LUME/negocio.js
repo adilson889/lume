@@ -328,6 +328,7 @@
     if (v("sobre") && (n.horario || n.horarioTexto)) a.push({ texto: "Horário", msg: "Qual é o horário?" });
     if (v("entrega") && n.entrega) a.push({ texto: "Entrega", msg: "Fazem entrega?" });
     if (v("pagamento") && n.pagamentos.length) a.push({ texto: "Pagamento", msg: "Como posso pagar?" });
+    try { if (localStorage.getItem("lume_ult_" + (typeof ID_BOT !== "undefined" ? ID_BOT : ""))) a.push({ texto: "Repetir último pedido", msg: "Repetir último pedido" }) } catch (e) {}
     return a;
   }
   function abertura(n, cats) {
