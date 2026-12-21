@@ -158,6 +158,7 @@
     if (!D || typeof D.tentar !== "function" || D._modobot) return false;
     var original = D.tentar; D._modobot = true;
     D.tentar = async function (q) {
+      window.lumeUltQ = String(q || "").slice(0, 120);
       if (modoId && (window.lumeBotFalhou || typeof botInstancia === "undefined" || !botInstancia)) {
         if (typeof window.lumeOnReply === "function") window.lumeOnReply({ text: "Este bot não está disponível de momento." });
         return true;                                            /* nunca cai no Lume normal */

@@ -489,5 +489,27 @@
     } catch (e) {}
   };
   window.addEventListener("pagehide", function () { enviarInsights(true) });
+  /* feedback de vendas: "Nao ajudou" pergunta o que faltou e envia ao dono (perguntas sem resposta) */
+  window.lumeSeguimento = function (acoes, pergunta) {
+    try {
+      if (typeof ID_BOT === "undefined" || !ID_BOT || !acoes || acoes.parentNode.querySelector(".seg-falta[data-m='" + acoes.dataset.msgId + "']")) return;
+      var d = document.createElement("div"); d.className = "seg-falta"; d.dataset.m = acoes.dataset.msgId;
+      d.style.cssText = "margin:6px 0 2px;padding:10px 12px;border:1px solid var(--border,#ddd);border-radius:12px;background:var(--card,transparent);font-size:14px";
+      var wa = ""; try { wa = window.lumeConfig.negocio.whatsapp || "" } catch (e) {}
+      var ops = ["Preço", "Entrega", "Outro produto"].concat(wa ? ["Falar com o dono"] : []);
+      d.innerHTML = '<div style="margin-bottom:8px;font-weight:600">O que faltou?</div><div class="seg-ops" style="display:flex;flex-wrap:wrap;gap:6px"></div><div style="display:flex;gap:6px;margin-top:8px"><input type="text" maxlength="120" placeholder="Escreva aqui (opcional)" style="flex:1;min-width:0;border:1px solid var(--border,#ddd);border-radius:8px;padding:8px;font:inherit;background:transparent;color:inherit"><button type="button" class="seg-env" style="border:1px solid var(--border,#ddd);border-radius:8px;padding:8px 12px;background:transparent;color:inherit;font:inherit">Enviar</button></div>';
+      var fim = function (msg) { d.innerHTML = '<div>' + msg + '</div>' };
+      var enviar = function (motivo, livre) {
+        var t = livre || (motivo ? motivo + " - " + (pergunta || "") : pergunta || ""); if (t && window.lumeInsight) window.lumeInsight("s", t);
+        if (motivo === "Falar com o dono" && wa) { window.open("https://wa.me/" + wa, "_blank", "noopener"); }
+        fim("Obrigado. O dono vai ver a sua indicação.");
+      };
+      var box = d.querySelector(".seg-ops");
+      ops.forEach(function (o) { var b = document.createElement("button"); b.type = "button"; b.textContent = o; b.style.cssText = "border:1px solid var(--border,#ddd);border-radius:16px;padding:6px 12px;background:transparent;color:inherit;font:inherit;cursor:pointer"; b.onclick = function () { enviar(o, "") }; box.appendChild(b) });
+      var inp = d.querySelector("input");
+      d.querySelector(".seg-env").onclick = function () { var v = inp.value.trim(); if (v) enviar("", v) };
+      acoes.parentNode.insertBefore(d, acoes.nextSibling);
+    } catch (e) {}
+  };
   window.lumeLojaResolver = resolver;
 })();
