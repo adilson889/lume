@@ -18,7 +18,7 @@
     if (!N || !b || typeof b !== "object" || b.ativo === false || b.loja === false) return null;
     var n = N.ler(b), ar = window.arquivosBot || {}, k = Object.keys(ar).filter(function (x) { return x.split("/").pop() === n.catalogo })[0];
     var cats = N.lerCatalogo(k ? ar[k] : "", ar), itens = [];
-    cats.forEach(function (c) { c.itens.forEach(function (it) { itens.push({ esg: (b.esgotados || []).indexOf(it.nome) >= 0, nome: it.nome, cat: c.nome, preco: it.preco || "", v: numero(it.preco), n: norm(it.nome), desc: it.desc || "", ref: it }) }) });
+    cats.forEach(function (c) { c.itens.forEach(function (it) { itens.push({ esg: (b.esgotados || []).indexOf(it.nome) >= 0, nome: it.nome, cat: c.nome, preco: it.preco || "", antigo: it.antigo || "", v: numero(it.preco), n: norm(it.nome), desc: it.desc || "", ref: it }) }) });
     var kp = Object.keys(ar).filter(function (x) { return x.split("/").pop() === (b.pagamentosArquivo || "pagamentos.txt") })[0], pag = [];
     if (kp) N.lerCatalogo(ar[kp], ar).forEach(function (c) { c.itens.forEach(function (it) { pag.push({ nome: it.nome, desc: it.desc || "", n: norm(it.nome) }) }) });
     return itens.length || pag.length ? { n: n, cats: cats, itens: itens, pag: pag } : null;
@@ -27,7 +27,7 @@
     var l = [];
     if (titulo) l.push("**" + titulo + "**", "");
     l.push("| Produto | Preço |", "|---|---:|");
-    itens.forEach(function (it) { l.push("| " + it.nome.replace(/\|/g, "/") + " | " + (it.esg ? "Esgotado" : (it.preco || "Sob consulta")) + " |") });
+    itens.forEach(function (it) { l.push("| " + it.nome.replace(/\|/g, "/") + " | " + (it.esg ? "Esgotado" : ((it.antigo && it.preco ? "~~" + it.antigo + "~~ " : "") + (it.preco || "Sob consulta"))) + " |") });
     return l.join("\n");
   }
   function achar(D, q) {
@@ -77,7 +77,7 @@
     var n = D.n, p = [];
     p.push(esc1(["Boa escolha!", "Ótima escolha!", "Temos mesmo o que procuras.", "Sim, temos."]) + " " + "**" + it.nome + "**" + (it.cat ? " (" + it.cat + ")" : "") + " está disponível.");
     if (it.desc) p.push(frase(it.desc));
-    if (it.preco) p.push(esc1(["Fica por", "O preço é", "Custa apenas"]) + " **" + it.preco + "**.");
+    if (it.preco) p.push(esc1(["Fica por", "O preço é", "Custa apenas"]) + " **" + it.preco + "**" + (it.antigo ? " (antes ~~" + it.antigo + "~~)" : "") + ".");
     var ex = [];
     if (n.promocao) ex.push("Promoção: " + frase(n.promocao));
     if (n.entrega) ex.push("Entrega: " + frase(n.entrega));
@@ -96,11 +96,11 @@
   }
   function tabelaDetalhe(its) {
     var l = ["| Produto | Categoria | Preço |", "|---|---|---:|"];
-    its.forEach(function (it) { l.push("| " + it.nome.replace(/\|/g, "/") + " | " + (it.cat || "-") + " | " + (it.preco || "Sob consulta") + " |") });
+    its.forEach(function (it) { l.push("| " + it.nome.replace(/\|/g, "/") + " | " + (it.cat || "-") + " | " + (it.antigo && it.preco ? "~~" + it.antigo + "~~ " : "") + (it.preco || "Sob consulta") + " |") });
     return l.join("\n");
   }
   function vista(D, it) {
-    return persuadir(D, it) + "\n\n| Produto | Preço |\n|---|---:|\n| " + it.nome.replace(/\|/g, "/") + " | " + (it.preco || "Sob consulta") + " |";
+    return persuadir(D, it) + "\n\n| Produto | Preço |\n|---|---:|\n| " + it.nome.replace(/\|/g, "/") + " | " + (it.antigo && it.preco ? "~~" + it.antigo + "~~ " : "") + (it.preco || "Sob consulta") + " |";
   }
 
   /* formas de pagamento: cartoes clicaveis; ao tocar, o bot responde com os dados e lembra o comprovativo */

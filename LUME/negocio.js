@@ -104,11 +104,11 @@
   function lerCatalogo(txt, ar) {
     var cats = [], re = /([^{}]+?)\{([^}]*)\}/g, m;
     while ((m = re.exec(txt || ""))) {
-      var nome = s(m[1], 40), itens = [], ri = /ITEM\s+"([^"]*)"((?:\s+(?:PRICE|COLOR|IMAGE|DESC)\s+"[^"]*")*)/g, x;
+      var nome = s(m[1], 40), itens = [], ri = /ITEM\s+"([^"]*)"((?:\s+(?:PRICE|OLD|COLOR|IMAGE|DESC)\s+"[^"]*")*)/g, x;
       while ((x = ri.exec(m[2]))) {
-        var it = { nome: s(x[1], 60) }, rm = /(PRICE|COLOR|IMAGE|DESC)\s+"([^"]*)"/g, y;
+        var it = { nome: s(x[1], 60) }, rm = /(PRICE|OLD|COLOR|IMAGE|DESC)\s+"([^"]*)"/g, y;
         while ((y = rm.exec(x[2]))) {
-          if (y[1] === "PRICE") it.preco = s(y[2], 30); if (y[1] === "DESC") it.desc = s(y[2], 300);
+          if (y[1] === "PRICE") it.preco = s(y[2], 30); if (y[1] === "OLD") it.antigo = s(y[2], 30); if (y[1] === "DESC") it.desc = s(y[2], 300);
           if (y[1] === "COLOR" && /^#[0-9a-f]{3,8}$/i.test(y[2])) it.cor = y[2];
           if (y[1] === "IMAGE") it.img = url(y[2]) || foto(y[2], ar);
         }
@@ -183,7 +183,7 @@
     ".neg-bt{border-radius:3px!important;font-weight:500!important;text-transform:uppercase;letter-spacing:.3px;font-size:13px!important;background:transparent!important}" +
     ".neg-bt.pri{background:var(--r)!important;border-color:var(--r)!important;color:#fff!important}" +
     ".neg-mc{border-radius:4px!important;box-shadow:0 4px 16px rgba(0,0,0,.25)!important}.neg-mn{font-weight:600!important}" +
-    ".neg-mp{color:var(--r)!important}" +
+    ".neg-mp{color:var(--r)!important}.neg-old{font-weight:400;font-size:1em;opacity:.6;margin-right:4px}.neg-it .neg-old{display:block;margin:0}" +
     "#chat .neg-it{width:100%;margin:0}#chat .neg-sw{position:relative!important;width:100%!important;aspect-ratio:4/3!important;overflow:hidden!important}" +
     "#chat .neg-sw img{position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;border-radius:0!important;display:block!important}" +
     "html.neg-on .pv-pill{border:1px solid var(--border)!important;border-radius:6px!important;box-shadow:none!important;background:var(--bg2,#fff)!important}" +
@@ -225,7 +225,7 @@
     if (it.img) { var im = el("img"); imgProduto(im, it.img, 40); f.appendChild(im) }
     mc.appendChild(f);
     mc.appendChild(el("div", "neg-mn", it.nome));
-    if (it.preco) mc.appendChild(el("div", "neg-mp", it.preco));
+    if (it.preco) { var mp = el("div", "neg-mp", it.preco); if (it.antigo) { var ol = el("s", "neg-old", it.antigo); mp.insertBefore(ol, mp.firstChild); mp.insertBefore(document.createTextNode(" "), ol.nextSibling) } mc.appendChild(mp) }
     if (categoria) mc.appendChild(el("div", "neg-mk", categoria));
     if (it.desc) mc.appendChild(el("div", "neg-txt", it.desc)).style.margin = "8px 2px 0";
     var det = function (tit, corpo) { var d = el("div", "neg-md"); d.appendChild(el("div", "neg-tit", tit)); d.appendChild(corpo); mc.appendChild(d) };
@@ -248,7 +248,7 @@
     var b = el("button", "neg-it"), sw = el("div", "neg-sw");
     fundo(sw, it);
     if (it.img) { var i2 = el("img"); imgProduto(i2, it.img, 20); sw.appendChild(i2) }
-    var t = el("div"); t.appendChild(el("b", null, it.nome)); if (it.preco) t.appendChild(el("span", null, it.preco));
+    var t = el("div"); t.appendChild(el("b", null, it.nome)); if (it.preco) { var sp = el("span", null, it.preco); if (it.antigo) { var o2 = el("s", "neg-old", it.antigo); sp.insertBefore(o2, sp.firstChild); sp.insertBefore(document.createTextNode(" "), o2.nextSibling) } t.appendChild(sp) }
     b.appendChild(sw); b.appendChild(t); b.type = "button";
     b.onclick = function () { abrirDetalhe(it, catNome, n) };
     return b;

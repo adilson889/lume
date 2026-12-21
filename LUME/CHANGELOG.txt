@@ -1047,3 +1047,6 @@ Lume - historico de versoes
 
 0.5.220
 - Destaques da abertura: grelha adaptavel (ecras largos deixam de mostrar fotos enormes).
+
+0.5.221
+- Preco antigo riscado (OLD no catalogo) nos cartoes, barra lateral e respostas.
