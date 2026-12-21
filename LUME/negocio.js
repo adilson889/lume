@@ -350,7 +350,7 @@
     if (bx.children.length) card.appendChild(bx);
     if (n.ocultar.indexOf("catalogo") < 0 && cats.length) {
       var dst = []; cats.forEach(function (c) { c.itens.forEach(function (it) { if (dst.length < 4 && it.img) dst.push([it, c.nome]) }) });
-      if (dst.length) { card.appendChild(el("div", "neg-ab-q", "Destaques")); var dv = el("div", "neg-ab-at"); dv.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:8px"; dst.forEach(function (d) { dv.appendChild(cartao(d[0], d[1], n)) }); card.appendChild(dv) }
+      if (dst.length) { card.appendChild(el("div", "neg-ab-q", "Destaques")); var dv = el("div", "neg-ab-at"); dv.style.cssText = "display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px"; dst.forEach(function (d) { dv.appendChild(cartao(d[0], d[1], n)) }); card.appendChild(dv) }
     }
     window.lumeDemoAdd = function () {
       var u = url(window.lumeDemo), at = card.querySelector(".neg-ab-at"); if (!u || !at || card.querySelector(".neg-demo")) return;

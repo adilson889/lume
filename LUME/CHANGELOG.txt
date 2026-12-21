@@ -1044,3 +1044,6 @@ Lume - historico de versoes
 
 0.5.219
 - Repetir ultimo pedido: guarda o ultimo pedido neste aparelho; atalho na abertura e frase "repetir ultimo pedido".
+
+0.5.220
+- Destaques da abertura: grelha adaptavel (ecras largos deixam de mostrar fotos enormes).
