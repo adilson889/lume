@@ -371,6 +371,18 @@
         var atualiza = function () { var s0 = dv.querySelector(".neg-sl"); if (!s0) return; var k = Math.min(dst.length - 1, Math.round(dv.scrollLeft / (s0.offsetWidth + 10))); ct.textContent = (k + 1) + " / " + dst.length; Array.prototype.forEach.call(pts.children, function (x, j) { x.className = j === k ? "a" : "" }) };
         dv.addEventListener("scroll", atualiza, { passive: true }); atualiza();
         card.appendChild(dv); if (dst.length > 1) card.appendChild(pts);
+        if (dst.length > 1 && !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) {
+          var pausa = 0, parar = function () { pausa = Date.now() + 8000 };
+          ["pointerdown", "touchstart", "wheel", "keydown"].forEach(function (ev) { dv.addEventListener(ev, parar, { passive: true }) });
+          ar.addEventListener("pointerdown", parar);
+          var giro = setInterval(function () {
+            if (!dv.isConnected) { clearInterval(giro); return }
+            if (document.hidden || Date.now() < pausa || dv.matches(":hover")) return;
+            var s0 = dv.querySelector(".neg-sl"); if (!s0) return;
+            var w = s0.offsetWidth + 10, k = Math.round(dv.scrollLeft / w), fim = dv.scrollLeft + dv.clientWidth >= dv.scrollWidth - 4;
+            dv.scrollTo({ left: fim ? 0 : (k + 1) * w, behavior: "smooth" });
+          }, 4000);
+        }
       }
     }
     window.lumeDemoAdd = function () {

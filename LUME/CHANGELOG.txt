@@ -1059,3 +1059,6 @@ Lume - historico de versoes
 
 0.5.224
 - Destaques em carrossel (ate 8 produtos): deslizar, setas, contador, pontos, etiqueta Promocao e botao Pedir.
+
+0.5.225
+- Carrossel de Destaques gira sozinho a cada 4 s (pausa ao tocar/passar o rato; volta ao inicio no fim).
