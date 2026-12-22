@@ -1,0 +1,71 @@
+From 2a67706f2dc52468a3e5889062ec6f856498bfb7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 12:36:55 +0100
+Subject: [PATCH] Carrossel de Destaques gira sozinho
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SSx8eXyyWhfUXMepE1iGT4
+---
+ LUME/CHANGELOG.txt |  3 +++
+ LUME/VERSION       |  2 +-
+ LUME/negocio.js    | 12 ++++++++++++
+ sw.js              |  2 +-
+ 4 files changed, 17 insertions(+), 2 deletions(-)
+
+diff --git a/LUME/CHANGELOG.txt b/LUME/CHANGELOG.txt
+index 63d5821..247e882 100644
+--- a/LUME/CHANGELOG.txt
++++ b/LUME/CHANGELOG.txt
+@@ -1059,3 +1059,6 @@ Lume - historico de versoes
+ 
+ 0.5.224
+ - Destaques em carrossel (ate 8 produtos): deslizar, setas, contador, pontos, etiqueta Promocao e botao Pedir.
++
++0.5.225
++- Carrossel de Destaques gira sozinho a cada 4 s (pausa ao tocar/passar o rato; volta ao inicio no fim).
+diff --git a/LUME/VERSION b/LUME/VERSION
+index b7bfce2..0f788f4 100644
+--- a/LUME/VERSION
++++ b/LUME/VERSION
+@@ -1 +1 @@
+-0.5.224
++0.5.225
+diff --git a/LUME/negocio.js b/LUME/negocio.js
+index 8db5053..cbe7a72 100644
+--- a/LUME/negocio.js
++++ b/LUME/negocio.js
+@@ -371,6 +371,18 @@
+         var atualiza = function () { var s0 = dv.querySelector(".neg-sl"); if (!s0) return; var k = Math.min(dst.length - 1, Math.round(dv.scrollLeft / (s0.offsetWidth + 10))); ct.textContent = (k + 1) + " / " + dst.length; Array.prototype.forEach.call(pts.children, function (x, j) { x.className = j === k ? "a" : "" }) };
+         dv.addEventListener("scroll", atualiza, { passive: true }); atualiza();
+         card.appendChild(dv); if (dst.length > 1) card.appendChild(pts);
++        if (dst.length > 1 && !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) {
++          var pausa = 0, parar = function () { pausa = Date.now() + 8000 };
++          ["pointerdown", "touchstart", "wheel", "keydown"].forEach(function (ev) { dv.addEventListener(ev, parar, { passive: true }) });
++          ar.addEventListener("pointerdown", parar);
++          var giro = setInterval(function () {
++            if (!dv.isConnected) { clearInterval(giro); return }
++            if (document.hidden || Date.now() < pausa || dv.matches(":hover")) return;
++            var s0 = dv.querySelector(".neg-sl"); if (!s0) return;
++            var w = s0.offsetWidth + 10, k = Math.round(dv.scrollLeft / w), fim = dv.scrollLeft + dv.clientWidth >= dv.scrollWidth - 4;
++            dv.scrollTo({ left: fim ? 0 : (k + 1) * w, behavior: "smooth" });
++          }, 4000);
++        }
+       }
+     }
+     window.lumeDemoAdd = function () {
+diff --git a/sw.js b/sw.js
+index 2098553..42e4aa9 100644
+--- a/sw.js
++++ b/sw.js
+@@ -11,7 +11,7 @@
+    antigas de uma vez, mudar VERSAO. Os ficheiros do bot sao descobertos sozinhos em LUME/bot/arquivos.json. */
+ "use strict";
+ 
+-var VERSAO = "0.5.224";
++var VERSAO = "0.5.225";
+ var P = "lume-";
+ var C_SHELL = P + "shell-" + VERSAO;
+ var C_DADOS = P + "dados-" + VERSAO;
+-- 
+2.43.0
+
