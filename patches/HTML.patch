@@ -1,0 +1,81 @@
+From 45886df96844fe3f878e68c284e46751d2d3e4e5 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 08:17:38 +0100
+Subject: [PATCH] Landing aceita HTML normal alem de XLang
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SSx8eXyyWhfUXMepE1iGT4
+---
+ LUME/CHANGELOG.txt | 3 +++
+ LUME/VERSION       | 2 +-
+ index.html         | 5 +++++
+ mobile.html        | 5 +++++
+ sw.js              | 2 +-
+ 5 files changed, 15 insertions(+), 2 deletions(-)
+
+diff --git a/LUME/CHANGELOG.txt b/LUME/CHANGELOG.txt
+index 3cec12e..0fc724a 100644
+--- a/LUME/CHANGELOG.txt
++++ b/LUME/CHANGELOG.txt
+@@ -1053,3 +1053,6 @@ Lume - historico de versoes
+ 
+ 0.5.222
+ - Perguntas sem resposta: so contam se nem o bot nem o Lume responderam (saudacoes e conversa deixam de aparecer).
++
++0.5.223
++- Landing: HTML normal (sem <program>) e renderizado directamente, limpo pelo DOMPurify; XLang continua a funcionar.
+diff --git a/LUME/VERSION b/LUME/VERSION
+index 4d58dc4..f4db083 100644
+--- a/LUME/VERSION
++++ b/LUME/VERSION
+@@ -1 +1 @@
+-0.5.222
++0.5.223
+diff --git a/index.html b/index.html
+index c2549cb..c4e2e33 100644
+--- a/index.html
++++ b/index.html
+@@ -1396,6 +1396,11 @@ function realcarCodigo(raiz){
+ }
+ async function executarXlang(slot,codigo){
+  try{
++  if(!/<program[\s>]|text\/xlang/i.test(codigo)&&window.DOMPurify){
++   slot.innerHTML=DOMPurify.sanitize(codigo,{ADD_ATTR:["target"]});
++   slot.querySelectorAll("a[href]").forEach(function(x){x.target="_blank";x.rel="noopener"});
++   return;
++  }
+   await carregarXlang();
+   slot.textContent="";
+   await new (xlangClasse())(slot).run(codigo);
+diff --git a/mobile.html b/mobile.html
+index f439548..0442c92 100644
+--- a/mobile.html
++++ b/mobile.html
+@@ -1385,6 +1385,11 @@ function realcarCodigo(raiz){
+ }
+ async function executarXlang(slot,codigo){
+  try{
++  if(!/<program[\s>]|text\/xlang/i.test(codigo)&&window.DOMPurify){
++   slot.innerHTML=DOMPurify.sanitize(codigo,{ADD_ATTR:["target"]});
++   slot.querySelectorAll("a[href]").forEach(function(x){x.target="_blank";x.rel="noopener"});
++   return;
++  }
+   await carregarXlang();
+   slot.textContent="";
+   await new (xlangClasse())(slot).run(codigo);
+diff --git a/sw.js b/sw.js
+index 68bbb53..17fc5b6 100644
+--- a/sw.js
++++ b/sw.js
+@@ -11,7 +11,7 @@
+    antigas de uma vez, mudar VERSAO. Os ficheiros do bot sao descobertos sozinhos em LUME/bot/arquivos.json. */
+ "use strict";
+ 
+-var VERSAO = "0.5.222";
++var VERSAO = "0.5.223";
+ var P = "lume-";
+ var C_SHELL = P + "shell-" + VERSAO;
+ var C_DADOS = P + "dados-" + VERSAO;
+-- 
+2.43.0
+
