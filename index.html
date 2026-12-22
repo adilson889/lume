@@ -1396,6 +1396,11 @@ function realcarCodigo(raiz){
 }
 async function executarXlang(slot,codigo){
  try{
+  if(!/<program[\s>]|text\/xlang/i.test(codigo)&&window.DOMPurify){
+   slot.innerHTML=DOMPurify.sanitize(codigo,{ADD_ATTR:["target"]});
+   slot.querySelectorAll("a[href]").forEach(function(x){x.target="_blank";x.rel="noopener"});
+   return;
+  }
   await carregarXlang();
   slot.textContent="";
   await new (xlangClasse())(slot).run(codigo);

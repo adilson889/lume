@@ -1053,3 +1053,6 @@ Lume - historico de versoes
 
 0.5.222
 - Perguntas sem resposta: so contam se nem o bot nem o Lume responderam (saudacoes e conversa deixam de aparecer).
+
+0.5.223
+- Landing: HTML normal (sem <program>) e renderizado directamente, limpo pelo DOMPurify; XLang continua a funcionar.
