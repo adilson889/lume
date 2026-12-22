@@ -1056,3 +1056,6 @@ Lume - historico de versoes
 
 0.5.223
 - Landing: HTML normal (sem <program>) e renderizado directamente, limpo pelo DOMPurify; XLang continua a funcionar.
+
+0.5.224
+- Destaques em carrossel (ate 8 produtos): deslizar, setas, contador, pontos, etiqueta Promocao e botao Pedir.
