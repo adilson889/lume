@@ -169,11 +169,15 @@
         if (lj && typeof window.lumeOnReply === "function") { window.lumeOnReply({ text: lj }); return true } } catch (e) {}
       if (cfg.ordem === "lume-primeiro" && cfg.usar_lume && await original.apply(self, args)) return true;
       await aoBot(q);
-      try { if (modoId && window.lumeInsight && semRespostaBot()) window.lumeInsight("s", q) } catch (e) {}
+      var semBot = false; try { semBot = semRespostaBot() } catch (e) {}
+      var lumeRespondeu = false;
       if (cfg.ordem === "bot-primeiro" && cfg.usar_lume && semResposta()) {
         var g = grupoRespostas, guardadas = g.slice(); g.length = 0;
-        if (!(await original.apply(self, args))) g.push.apply(g, guardadas);
+        lumeRespondeu = !!(await original.apply(self, args));
+        if (!lumeRespondeu) g.push.apply(g, guardadas);
       }
+      /* so conta como pergunta sem resposta se nem o bot nem o Lume responderam (saudacoes e conversa nao entram) */
+      try { if (modoId && window.lumeInsight && semBot && !lumeRespondeu) window.lumeInsight("s", q) } catch (e) {}
       return true;                                              /* o chat nao volta a perguntar ao bot */
     };
     return true;
