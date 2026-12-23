@@ -1,0 +1,66 @@
+From 43dd4fd35b214fd9aa862908a9e0b7e196cc344f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 00:20:38 +0100
+Subject: [PATCH] Respostas por palavras-chave
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SSx8eXyyWhfUXMepE1iGT4
+---
+ LUME/CHANGELOG.txt | 3 +++
+ LUME/VERSION       | 2 +-
+ LUME/loja.js       | 7 +++++++
+ sw.js              | 2 +-
+ 4 files changed, 12 insertions(+), 2 deletions(-)
+
+diff --git a/LUME/CHANGELOG.txt b/LUME/CHANGELOG.txt
+index 2b7303e..40ce31f 100644
+--- a/LUME/CHANGELOG.txt
++++ b/LUME/CHANGELOG.txt
+@@ -1065,3 +1065,6 @@ Lume - historico de versoes
+ 
+ 0.5.226
+ - Link da comunidade WhatsApp da loja: botao na abertura e resposta a comunidade/grupo/novidades.
++
++0.5.227
++- Respostas do dono por palavras-chave.
+diff --git a/LUME/VERSION b/LUME/VERSION
+index d83bd7a..8098e54 100644
+--- a/LUME/VERSION
++++ b/LUME/VERSION
+@@ -1 +1 @@
+-0.5.226
++0.5.227
+diff --git a/LUME/loja.js b/LUME/loja.js
+index 1e790dc..b031d8f 100644
+--- a/LUME/loja.js
++++ b/LUME/loja.js
+@@ -300,6 +300,13 @@
+   function respostaFaq(qn) {
+     var f = window.lumeConfig && window.lumeConfig.negocio && window.lumeConfig.negocio.faq;
+     if (!Array.isArray(f) || !f.length) return null;
++    /* palavras-chave do dono: basta uma (palavra ou expressao inteira); ganha a mais longa */
++    var limpa = function (t) { return " " + norm(t).replace(/[^a-z0-9]+/g, " ").trim() + " " }, frq = limpa(qn), pk = null, tk = 0;
++    f.forEach(function (it) {
++      if (!it || !it.r || !it.k) return;
++      String(it.k).split(/[,;]/).forEach(function (w) { var n = limpa(w); if (n.trim() && n.length > tk && frq.indexOf(n) >= 0) { tk = n.length; pk = it } });
++    });
++    if (pk) return String(pk.r);
+     var qt = toks(qn), melhor = null, mp = 0;
+     if (!qt.length) return null;
+     f.forEach(function (it) {
+diff --git a/sw.js b/sw.js
+index 839a4f2..c92959f 100644
+--- a/sw.js
++++ b/sw.js
+@@ -11,7 +11,7 @@
+    antigas de uma vez, mudar VERSAO. Os ficheiros do bot sao descobertos sozinhos em LUME/bot/arquivos.json. */
+ "use strict";
+ 
+-var VERSAO = "0.5.226";
++var VERSAO = "0.5.227";
+ var P = "lume-";
+ var C_SHELL = P + "shell-" + VERSAO;
+ var C_DADOS = P + "dados-" + VERSAO;
+-- 
+2.43.0
+
