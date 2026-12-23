@@ -1062,3 +1062,6 @@ Lume - historico de versoes
 
 0.5.225
 - Carrossel de Destaques gira sozinho a cada 4 s (pausa ao tocar/passar o rato; volta ao inicio no fim).
+
+0.5.226
+- Link da comunidade WhatsApp da loja: botao na abertura e resposta a comunidade/grupo/novidades.

@@ -324,6 +324,8 @@
     }
     /* informacao do negocio (os atalhos da abertura): so dados do dono */
     var n0 = D.n, hj = null; try { hj = window.lumeNegocio.aberto(n0.horario) } catch (e) {}
+    if (n0.comunidade && /\b(comunidade|grupo|canal|novidades)\b/.test(qn))
+      return "Junte-se à nossa comunidade no WhatsApp para receber novidades: [Entrar na comunidade](" + n0.comunidade + ")";
     if (/\b(promocao|promocoes|desconto|descontos|oferta|ofertas)\b/.test(qn))
       return n0.promocao ? "**Promoção:** " + frase(n0.promocao) + "\n\nQueres ver os produtos? Escreve «ver catálogo»." : "De momento não há promoções ativas. Escreve «ver catálogo» para ver os preços.";
     if (/\b(horario|hora de abertura|a que horas|abre|abrem|fecha|fecham|aberto|abertos)\b/.test(qn) && (n0.horarioTexto || n0.horario))

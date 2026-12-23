@@ -91,7 +91,7 @@
     var h = n.horario && typeof n.horario === "object" ? n.horario : null;
     o.horario = h && /^\d{1,2}:\d{2}$/.test(h.abre || "") && /^\d{1,2}:\d{2}$/.test(h.fecha || "") ? { abre: h.abre, fecha: h.fecha, dias: Array.isArray(h.dias) ? h.dias.filter(function (d) { return d >= 0 && d <= 6 }) : [1, 2, 3, 4, 5, 6] } : null;
     o.telefone = digitos(n.telefone); o.whatsapp = digitos(n.whatsapp);
-    o.promocao = s(n.promocao, 200); o.entrega = s(n.entrega, 300); o.trocas = s(n.trocas, 300); o.nif = s(n.nif, 30); o.mostrarContacto = n.mostrarContacto === true; o.whatsappMsg = s(n.whatsappMsg, 160);
+    o.comunidade = /^https:\/\/(chat\.whatsapp\.com|(www\.)?whatsapp\.com\/channel)\/[^\s"<>()]+$/.test(String(n.comunidade || "")) ? String(n.comunidade).slice(0, 200) : ""; o.promocao = s(n.promocao, 200); o.entrega = s(n.entrega, 300); o.trocas = s(n.trocas, 300); o.nif = s(n.nif, 30); o.mostrarContacto = n.mostrarContacto === true; o.whatsappMsg = s(n.whatsappMsg, 160);
     o.pagamentos = (Array.isArray(n.pagamentos) ? n.pagamentos : []).map(function (x) { return s(x, 30) }).filter(Boolean).slice(0, 10);
     o.redes = (Array.isArray(n.redes) ? n.redes : []).map(function (r) { return r && { nome: s(r.nome, 20), url: url(r.url) } }).filter(function (r) { return r && r.nome && r.url }).slice(0, 6);
     o.catalogo = s(n.catalogo, 60) || "catalogo.txt";
@@ -353,6 +353,7 @@
     if (at.length || n.whatsapp) card.appendChild(el("div", "neg-ab-q", "Como posso ajudar?"));
     at.forEach(function (a) { var b = el("button", null, a.texto); b.type = "button"; b.onclick = function () { enviar(a.msg) }; bx.appendChild(b) });
     if (n.whatsapp) bx.appendChild(botao("WhatsApp", "https://wa.me/" + n.whatsapp + "?text=" + encodeURIComponent(n.whatsappMsg || ("Olá! Vim pelo chat" + (n.nome ? " da " + n.nome : "") + ".")), true));
+    if (n.comunidade) bx.appendChild(botao("Junte-se à nossa comunidade", n.comunidade, false));
     if (bx.children.length) card.appendChild(bx);
     if (n.ocultar.indexOf("catalogo") < 0 && cats.length) {
       var dst = []; cats.forEach(function (c) { c.itens.forEach(function (it) { if (dst.length < 8 && it.img) dst.push([it, c.nome]) }) });
