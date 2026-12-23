@@ -1,160 +1,80 @@
-From 816f298331e9e7b543a3c3ff7f00c170f881f1ea Mon Sep 17 00:00:00 2001
+From a1cec01ce01657c7ab14d887b20d6322718d3442 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 12:23:46 +0100
-Subject: [PATCH 1/2] Destaques em carrossel com botao Pedir
+Date: Wed, 23 Dec 2026 03:01:04 +0100
+Subject: [PATCH] Comunidade WhatsApp da loja no chat
 
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SSx8eXyyWhfUXMepE1iGT4
 ---
- LUME/CHANGELOG.txt |  3 +++
- LUME/VERSION       |  2 +-
- LUME/negocio.js    | 25 +++++++++++++++++++++++--
- sw.js              |  2 +-
- 4 files changed, 28 insertions(+), 4 deletions(-)
+ LUME/CHANGELOG.txt | 3 +++
+ LUME/VERSION       | 2 +-
+ LUME/loja.js       | 2 ++
+ LUME/negocio.js    | 3 ++-
+ sw.js              | 2 +-
+ 5 files changed, 9 insertions(+), 3 deletions(-)
 
 diff --git a/LUME/CHANGELOG.txt b/LUME/CHANGELOG.txt
-index 0fc724a..63d5821 100644
+index 247e882..2b7303e 100644
 --- a/LUME/CHANGELOG.txt
 +++ b/LUME/CHANGELOG.txt
-@@ -1056,3 +1056,6 @@ Lume - historico de versoes
+@@ -1062,3 +1062,6 @@ Lume - historico de versoes
  
- 0.5.223
- - Landing: HTML normal (sem <program>) e renderizado directamente, limpo pelo DOMPurify; XLang continua a funcionar.
+ 0.5.225
+ - Carrossel de Destaques gira sozinho a cada 4 s (pausa ao tocar/passar o rato; volta ao inicio no fim).
 +
-+0.5.224
-+- Destaques em carrossel (ate 8 produtos): deslizar, setas, contador, pontos, etiqueta Promocao e botao Pedir.
++0.5.226
++- Link da comunidade WhatsApp da loja: botao na abertura e resposta a comunidade/grupo/novidades.
 diff --git a/LUME/VERSION b/LUME/VERSION
-index f4db083..b7bfce2 100644
+index 0f788f4..d83bd7a 100644
 --- a/LUME/VERSION
 +++ b/LUME/VERSION
 @@ -1 +1 @@
--0.5.223
-+0.5.224
+-0.5.225
++0.5.226
+diff --git a/LUME/loja.js b/LUME/loja.js
+index 10bfea2..1e790dc 100644
+--- a/LUME/loja.js
++++ b/LUME/loja.js
+@@ -324,6 +324,8 @@
+     }
+     /* informacao do negocio (os atalhos da abertura): so dados do dono */
+     var n0 = D.n, hj = null; try { hj = window.lumeNegocio.aberto(n0.horario) } catch (e) {}
++    if (n0.comunidade && /\b(comunidade|grupo|canal|novidades)\b/.test(qn))
++      return "Junte-se à nossa comunidade no WhatsApp para receber novidades: [Entrar na comunidade](" + n0.comunidade + ")";
+     if (/\b(promocao|promocoes|desconto|descontos|oferta|ofertas)\b/.test(qn))
+       return n0.promocao ? "**Promoção:** " + frase(n0.promocao) + "\n\nQueres ver os produtos? Escreve «ver catálogo»." : "De momento não há promoções ativas. Escreve «ver catálogo» para ver os preços.";
+     if (/\b(horario|hora de abertura|a que horas|abre|abrem|fecha|fecham|aberto|abertos)\b/.test(qn) && (n0.horarioTexto || n0.horario))
 diff --git a/LUME/negocio.js b/LUME/negocio.js
-index 4a4f484..8db5053 100644
+index cbe7a72..c3228ee 100644
 --- a/LUME/negocio.js
 +++ b/LUME/negocio.js
-@@ -142,6 +142,12 @@
-     ".neg-sec{padding:12px 0;border-top:1px solid var(--border)}.neg-tit{font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);margin-bottom:8px}" +
-     ".neg-txt{font-size:14px;line-height:1.45;color:var(--text)}.neg-promo{background:var(--bg3);border-radius:12px;padding:12px 14px;font-weight:600;font-size:14px;color:var(--text)}" +
-     ".neg-cat{font-size:13px;font-weight:600;color:var(--text);margin:10px 0 6px}" +
-+    ".neg-cr-h{display:flex;justify-content:space-between;align-items:center}.neg-cr-ar{display:flex;align-items:center;gap:6px}.neg-cr-n{font-size:12px;margin-right:4px}.neg-cr-ar button{width:28px;height:28px;border:1px solid var(--border);background:transparent;color:var(--text);border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}" +
-+    ".neg-cr{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}.neg-cr::-webkit-scrollbar{display:none}" +
-+    ".neg-sl{flex:0 0 clamp(150px,74%,250px);scroll-snap-align:start;position:relative;display:flex;flex-direction:column;gap:6px}.neg-sl .neg-it{flex:1}" +
-+    ".neg-cr-tg{position:absolute;left:12px;top:12px;background:var(--r);color:var(--ron,#fff);font-size:11px;font-weight:700;padding:3px 7px;border-radius:3px;pointer-events:none}" +
-+    ".neg-cr-pd{border:0;background:var(--r);color:var(--ron,#fff);font:inherit;font-size:13px;font-weight:600;padding:9px;border-radius:4px;cursor:pointer}" +
-+    ".neg-cr-d{display:flex;justify-content:center;gap:6px;margin-top:10px}.neg-cr-d i{width:6px;height:6px;border-radius:50%;background:var(--border)}.neg-cr-d i.a{width:18px;border-radius:4px;background:var(--r)}" +
-     ".neg-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}" +
-     ".neg-it{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:6px;cursor:pointer;color:var(--text);font:inherit;min-width:0}" +
-     ".neg-it:active{background:var(--bg3)}.neg-sw{position:relative;width:100%;aspect-ratio:4/3;border-radius:8px;background:var(--bg3);overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;color:var(--muted)}.neg-sw img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}" +
-@@ -349,8 +355,23 @@
+@@ -91,7 +91,7 @@
+     var h = n.horario && typeof n.horario === "object" ? n.horario : null;
+     o.horario = h && /^\d{1,2}:\d{2}$/.test(h.abre || "") && /^\d{1,2}:\d{2}$/.test(h.fecha || "") ? { abre: h.abre, fecha: h.fecha, dias: Array.isArray(h.dias) ? h.dias.filter(function (d) { return d >= 0 && d <= 6 }) : [1, 2, 3, 4, 5, 6] } : null;
+     o.telefone = digitos(n.telefone); o.whatsapp = digitos(n.whatsapp);
+-    o.promocao = s(n.promocao, 200); o.entrega = s(n.entrega, 300); o.trocas = s(n.trocas, 300); o.nif = s(n.nif, 30); o.mostrarContacto = n.mostrarContacto === true; o.whatsappMsg = s(n.whatsappMsg, 160);
++    o.comunidade = /^https:\/\/(chat\.whatsapp\.com|(www\.)?whatsapp\.com\/channel)\/[^\s"<>()]+$/.test(String(n.comunidade || "")) ? String(n.comunidade).slice(0, 200) : ""; o.promocao = s(n.promocao, 200); o.entrega = s(n.entrega, 300); o.trocas = s(n.trocas, 300); o.nif = s(n.nif, 30); o.mostrarContacto = n.mostrarContacto === true; o.whatsappMsg = s(n.whatsappMsg, 160);
+     o.pagamentos = (Array.isArray(n.pagamentos) ? n.pagamentos : []).map(function (x) { return s(x, 30) }).filter(Boolean).slice(0, 10);
+     o.redes = (Array.isArray(n.redes) ? n.redes : []).map(function (r) { return r && { nome: s(r.nome, 20), url: url(r.url) } }).filter(function (r) { return r && r.nome && r.url }).slice(0, 6);
+     o.catalogo = s(n.catalogo, 60) || "catalogo.txt";
+@@ -353,6 +353,7 @@
+     if (at.length || n.whatsapp) card.appendChild(el("div", "neg-ab-q", "Como posso ajudar?"));
+     at.forEach(function (a) { var b = el("button", null, a.texto); b.type = "button"; b.onclick = function () { enviar(a.msg) }; bx.appendChild(b) });
      if (n.whatsapp) bx.appendChild(botao("WhatsApp", "https://wa.me/" + n.whatsapp + "?text=" + encodeURIComponent(n.whatsappMsg || ("Olá! Vim pelo chat" + (n.nome ? " da " + n.nome : "") + ".")), true));
++    if (n.comunidade) bx.appendChild(botao("Junte-se à nossa comunidade", n.comunidade, false));
      if (bx.children.length) card.appendChild(bx);
      if (n.ocultar.indexOf("catalogo") < 0 && cats.length) {
--      var dst = []; cats.forEach(function (c) { c.itens.forEach(function (it) { if (dst.length < 4 && it.img) dst.push([it, c.nome]) }) });
--      if (dst.length) { card.appendChild(el("div", "neg-ab-q", "Destaques")); var dv = el("div", "neg-ab-at"); dv.style.cssText = "display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px"; dst.forEach(function (d) { dv.appendChild(cartao(d[0], d[1], n)) }); card.appendChild(dv) }
-+      var dst = []; cats.forEach(function (c) { c.itens.forEach(function (it) { if (dst.length < 8 && it.img) dst.push([it, c.nome]) }) });
-+      if (dst.length) {
-+        var hd = el("div", "neg-ab-q neg-cr-h"), ct = el("span", "neg-cr-n"); hd.appendChild(el("span", null, "Destaques"));
-+        var ar = el("span", "neg-cr-ar"), sp = function (d) { var b = el("button"); b.type = "button"; b.setAttribute("aria-label", d < 0 ? "Anterior" : "Seguinte"); b.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' + (d < 0 ? "M15 5l-7 7 7 7" : "M9 5l7 7-7 7") + '"/></svg>'; b.onclick = function () { var s0 = dv.querySelector(".neg-sl"); dv.scrollBy({ left: d * (s0 ? s0.offsetWidth + 10 : 200), behavior: "smooth" }) }; return b };
-+        if (dst.length > 1) { ar.appendChild(ct); ar.appendChild(sp(-1)); ar.appendChild(sp(1)); hd.appendChild(ar) }
-+        card.appendChild(hd);
-+        var dv = el("div", "neg-cr"), pts = el("div", "neg-cr-d");
-+        dst.forEach(function (d, k) {
-+          var sl = el("div", "neg-sl"); sl.appendChild(cartao(d[0], d[1], n));
-+          if (d[0].antigo) sl.appendChild(el("span", "neg-cr-tg", "Promoção"));
-+          if (!d[0].esgotado) { var pd = el("button", "neg-cr-pd", "Pedir"); pd.type = "button"; pd.onclick = function () { enviar("Quero 1 " + d[0].nome) }; sl.appendChild(pd) }
-+          dv.appendChild(sl); if (dst.length > 1) pts.appendChild(el("i", k ? "" : "a"));
-+        });
-+        var atualiza = function () { var s0 = dv.querySelector(".neg-sl"); if (!s0) return; var k = Math.min(dst.length - 1, Math.round(dv.scrollLeft / (s0.offsetWidth + 10))); ct.textContent = (k + 1) + " / " + dst.length; Array.prototype.forEach.call(pts.children, function (x, j) { x.className = j === k ? "a" : "" }) };
-+        dv.addEventListener("scroll", atualiza, { passive: true }); atualiza();
-+        card.appendChild(dv); if (dst.length > 1) card.appendChild(pts);
-+      }
-     }
-     window.lumeDemoAdd = function () {
-       var u = url(window.lumeDemo), at = card.querySelector(".neg-ab-at"); if (!u || !at || card.querySelector(".neg-demo")) return;
+       var dst = []; cats.forEach(function (c) { c.itens.forEach(function (it) { if (dst.length < 8 && it.img) dst.push([it, c.nome]) }) });
 diff --git a/sw.js b/sw.js
-index 17fc5b6..2098553 100644
+index 42e4aa9..839a4f2 100644
 --- a/sw.js
 +++ b/sw.js
 @@ -11,7 +11,7 @@
     antigas de uma vez, mudar VERSAO. Os ficheiros do bot sao descobertos sozinhos em LUME/bot/arquivos.json. */
  "use strict";
  
--var VERSAO = "0.5.223";
-+var VERSAO = "0.5.224";
- var P = "lume-";
- var C_SHELL = P + "shell-" + VERSAO;
- var C_DADOS = P + "dados-" + VERSAO;
--- 
-2.43.0
-
-
-From 2a67706f2dc52468a3e5889062ec6f856498bfb7 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 12:36:55 +0100
-Subject: [PATCH 2/2] Carrossel de Destaques gira sozinho
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01SSx8eXyyWhfUXMepE1iGT4
----
- LUME/CHANGELOG.txt |  3 +++
- LUME/VERSION       |  2 +-
- LUME/negocio.js    | 12 ++++++++++++
- sw.js              |  2 +-
- 4 files changed, 17 insertions(+), 2 deletions(-)
-
-diff --git a/LUME/CHANGELOG.txt b/LUME/CHANGELOG.txt
-index 63d5821..247e882 100644
---- a/LUME/CHANGELOG.txt
-+++ b/LUME/CHANGELOG.txt
-@@ -1059,3 +1059,6 @@ Lume - historico de versoes
- 
- 0.5.224
- - Destaques em carrossel (ate 8 produtos): deslizar, setas, contador, pontos, etiqueta Promocao e botao Pedir.
-+
-+0.5.225
-+- Carrossel de Destaques gira sozinho a cada 4 s (pausa ao tocar/passar o rato; volta ao inicio no fim).
-diff --git a/LUME/VERSION b/LUME/VERSION
-index b7bfce2..0f788f4 100644
---- a/LUME/VERSION
-+++ b/LUME/VERSION
-@@ -1 +1 @@
--0.5.224
-+0.5.225
-diff --git a/LUME/negocio.js b/LUME/negocio.js
-index 8db5053..cbe7a72 100644
---- a/LUME/negocio.js
-+++ b/LUME/negocio.js
-@@ -371,6 +371,18 @@
-         var atualiza = function () { var s0 = dv.querySelector(".neg-sl"); if (!s0) return; var k = Math.min(dst.length - 1, Math.round(dv.scrollLeft / (s0.offsetWidth + 10))); ct.textContent = (k + 1) + " / " + dst.length; Array.prototype.forEach.call(pts.children, function (x, j) { x.className = j === k ? "a" : "" }) };
-         dv.addEventListener("scroll", atualiza, { passive: true }); atualiza();
-         card.appendChild(dv); if (dst.length > 1) card.appendChild(pts);
-+        if (dst.length > 1 && !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) {
-+          var pausa = 0, parar = function () { pausa = Date.now() + 8000 };
-+          ["pointerdown", "touchstart", "wheel", "keydown"].forEach(function (ev) { dv.addEventListener(ev, parar, { passive: true }) });
-+          ar.addEventListener("pointerdown", parar);
-+          var giro = setInterval(function () {
-+            if (!dv.isConnected) { clearInterval(giro); return }
-+            if (document.hidden || Date.now() < pausa || dv.matches(":hover")) return;
-+            var s0 = dv.querySelector(".neg-sl"); if (!s0) return;
-+            var w = s0.offsetWidth + 10, k = Math.round(dv.scrollLeft / w), fim = dv.scrollLeft + dv.clientWidth >= dv.scrollWidth - 4;
-+            dv.scrollTo({ left: fim ? 0 : (k + 1) * w, behavior: "smooth" });
-+          }, 4000);
-+        }
-       }
-     }
-     window.lumeDemoAdd = function () {
-diff --git a/sw.js b/sw.js
-index 2098553..42e4aa9 100644
---- a/sw.js
-+++ b/sw.js
-@@ -11,7 +11,7 @@
-    antigas de uma vez, mudar VERSAO. Os ficheiros do bot sao descobertos sozinhos em LUME/bot/arquivos.json. */
- "use strict";
- 
--var VERSAO = "0.5.224";
-+var VERSAO = "0.5.225";
+-var VERSAO = "0.5.225";
++var VERSAO = "0.5.226";
  var P = "lume-";
  var C_SHELL = P + "shell-" + VERSAO;
  var C_DADOS = P + "dados-" + VERSAO;
