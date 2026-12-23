@@ -300,6 +300,13 @@
   function respostaFaq(qn) {
     var f = window.lumeConfig && window.lumeConfig.negocio && window.lumeConfig.negocio.faq;
     if (!Array.isArray(f) || !f.length) return null;
+    /* palavras-chave do dono: basta uma (palavra ou expressao inteira); ganha a mais longa */
+    var limpa = function (t) { return " " + norm(t).replace(/[^a-z0-9]+/g, " ").trim() + " " }, frq = limpa(qn), pk = null, tk = 0;
+    f.forEach(function (it) {
+      if (!it || !it.r || !it.k) return;
+      String(it.k).split(/[,;]/).forEach(function (w) { var n = limpa(w); if (n.trim() && n.length > tk && frq.indexOf(n) >= 0) { tk = n.length; pk = it } });
+    });
+    if (pk) return String(pk.r);
     var qt = toks(qn), melhor = null, mp = 0;
     if (!qt.length) return null;
     f.forEach(function (it) {

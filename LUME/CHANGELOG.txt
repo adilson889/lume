@@ -1065,3 +1065,6 @@ Lume - historico de versoes
 
 0.5.226
 - Link da comunidade WhatsApp da loja: botao na abertura e resposta a comunidade/grupo/novidades.
+
+0.5.227
+- Respostas do dono por palavras-chave.
