@@ -1071,3 +1071,6 @@ Lume - historico de versoes
 
 0.5.228
 - Mensagens para o WhatsApp da loja abrem prontas e identificadas como vindas do assistente (com a origem da visita).
+
+0.5.229
+- Ficha de pedido com QR code para pagar e levantar no balcão (válida 48 horas).

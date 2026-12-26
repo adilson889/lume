@@ -148,7 +148,7 @@
     T(c, y, cortar(N.nome, 28), 20, 1, "#111", "middle"); y += 22;
     [N.nif ? "NIF: " + N.nif : "", N.morada, N.whatsapp ? "WhatsApp: +" + N.whatsapp : N.telefone ? "Tel.: +" + N.telefone : ""].filter(Boolean).forEach(function (t) { T(c, y, cortar(t, 46), 12, 0, "#555", "middle"); y += 17 });
     y += 10; tr();
-    T(c, y, "FATURA PROFORMA", 16, 1, "#111", "middle"); y += 20;
+    T(c, y, P.qr ? "FICHA DE PEDIDO" : "FATURA PROFORMA", 16, 1, "#111", "middle"); y += 20;
     T(c, y, "N.º " + P.num, 12, 0, "#555", "middle"); y += 17; T(c, y, P.data, 12, 0, "#555", "middle"); y += 14; tr();
     /* tabela */
     T(24, y, "PRODUTO", 11, 1, "#555"); T(W - 120, y, "QTD.", 11, 1, "#555", "end"); T(W - 24, y, "PREÇO", 11, 1, "#555", "end"); y += 10;
@@ -162,8 +162,16 @@
     T(24, y, "TOTAL", 17, 1, "#111"); T(W - 24, y, kz(P.total), 19, 1, "#111", "end"); y += 22; tr();
     /* cliente e outras informacoes, em baixo */
     T(24, y, "CLIENTE", 11, 1, "#555"); y += 20;
-    [["Nome", cli.nome], ["Telefone", cli.tel], ["Localização", cli.loc]].forEach(function (r) { b.push('<text x="24" y="' + y + '" font-size="13" fill="#111"><tspan fill="#777">' + r[0] + ": </tspan>" + xml(cortar(r[1], 34)) + "</text>"); y += 20 });
+    [["Nome", cli.nome], ["Telefone", cli.tel], ["Localização", cli.loc]].filter(function (r) { return r[1] }).forEach(function (r) { b.push('<text x="24" y="' + y + '" font-size="13" fill="#111"><tspan fill="#777">' + r[0] + ": </tspan>" + xml(cortar(r[1], 34)) + "</text>"); y += 20 });
     y += 4; tr();
+    if (P.qr) {
+      var q = P.qr, m = q.getModuleCount(), k = Math.floor(200 / m), x0 = c - m * k / 2, d = "";
+      for (var i = 0; i < m; i++) for (var j = 0; j < m; j++) if (q.isDark(i, j)) d += "M" + (x0 + j * k) + " " + (y + i * k) + "h" + k + "v" + k + "h-" + k + "z";
+      b.push('<path d="' + d + '" fill="#000"/>'); y += m * k + 24;
+      T(c, y, P.num, 22, 1, "#111", "middle"); y += 18;
+      T(c, y, "Mostre no balcão, pague e levante.", 12, 0, "#555", "middle"); y += 16;
+      T(c, y, "Válida até " + P.ate, 12, 0, "#555", "middle"); y += 14; tr();
+    }
     T(c, y + 4, "OBRIGADO. VOLTE SEMPRE.", 14, 1, "#111", "middle"); y += 24;
     T(c, y, "Documento de pedido sem valor fiscal.", 10, 0, "#888", "middle"); y += 14; T(c, y, "Guarde-o como comprovativo.", 10, 0, "#888", "middle"); y += 22;
     s.push('<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + y + '" viewBox="0 0 ' + W + " " + y + '" font-family="Arial, Helvetica, sans-serif"><rect width="100%" height="100%" fill="#fff"/><rect width="' + W + '" height="6" fill="' + cor + '"/>');
@@ -211,8 +219,39 @@
         (D.n.whatsapp ? '<a id="fx-w" href="#" style="display:block;text-align:center;margin-top:8px;padding:13px;border-radius:3px;border:1px solid #ccc;color:#999;text-decoration:none;font-size:15px;pointer-events:none">Enviar pedido no WhatsApp</a>' : "") +
         '<button id="fx-f" style="width:100%;margin-top:8px;padding:11px;border:1px solid #ccc;border-radius:3px;background:#fff;font-size:14px;cursor:pointer">Fechar</button>';
       cx.querySelector("#fx-f").onclick = fechar;
-      if (typeof ID_BOT !== "undefined" && ID_BOT) pagarNoChat(cx, D, Q, nome, tel, loc, msg);
+      if (typeof ID_BOT !== "undefined" && ID_BOT) { pagarNoChat(cx, D, Q, nome, tel, loc, msg); botaoFicha(cx, D, Q, nome, tel) }
       cx.querySelector("#fx-d").addEventListener("click", function () { var w = cx.querySelector("#fx-w"); if (w) { w.href = "https://wa.me/" + D.n.whatsapp + "?text=" + encodeURIComponent(msg); w.style.pointerEvents = "auto"; w.style.color = "#111"; w.style.borderColor = "#111"; w.target = "_blank"; w.rel = "noopener" } });
+    };
+  }
+  /* ficha para pagar e levantar no balcao: o servidor guarda o pedido e o QR abre-o no painel */
+  function carregarQr() {
+    return new Promise(function (ok, falha) {
+      if (window.qrcode) return ok();
+      var sc = document.createElement("script"); sc.src = "LUME/vendor/qrcode.js"; sc.onload = ok; sc.onerror = falha; document.head.appendChild(sc);
+    });
+  }
+  function botaoFicha(cx, D, Q, nome, tel) {
+    var bt = document.createElement("button"); bt.type = "button"; bt.textContent = "Levantar no balcão (gerar ficha)";
+    bt.style.cssText = "width:100%;margin-top:8px;padding:13px;border:1px solid #111;border-radius:3px;background:#fff;color:#111;font-size:15px;cursor:pointer";
+    var ms = document.createElement("p"); ms.style.cssText = "color:#c0392b;font-size:13px;margin:6px 0 0";
+    var antes = cx.querySelector("#fx-f"); cx.insertBefore(bt, antes); cx.insertBefore(ms, antes);
+    bt.onclick = async function () {
+      bt.disabled = true; ms.textContent = "";
+      try {
+        await carregarQr();
+        var base = typeof URL_API_BOTQL !== "undefined" ? URL_API_BOTQL : "https://sire-kixikila-api.vercel.app";
+        var r = await fetch(base + "/api/botql/" + encodeURIComponent(ID_BOT) + "/ficha", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ itens: Q.linhas.map(function (l) { return { nome: l.nome, qtd: l.qtd } }), cliente: { nome: nome, telefone: tel }, origem: window.lumeOrigem || "" }) });
+        var d = await r.json(); if (!r.ok || !d.sucesso) throw new Error(d.erro || "Não foi possível gerar a ficha.");
+        var f = d.ficha, qr = window.qrcode(0, "M"); qr.addData("https://botql.vercel.app/?ficha=" + f.codigo + "&bot=" + encodeURIComponent(ID_BOT)); qr.make();
+        var linhas = f.itens.map(function (i) { return { nome: i.nome, qtd: i.qtd, v: i.preco } }), soma = linhas.reduce(function (t, l) { return t + (l.v || 0) * l.qtd }, 0);
+        var desc = Math.max(0, Math.round(soma - f.total));
+        var P = { num: f.codigo, data: new Date(f.criada).toLocaleString("pt-PT"), ate: new Date(f.expira).toLocaleString("pt-PT"), linhas: linhas, total: f.total, desc: desc, pct: Q.pct, qr: qr };
+        var url = URL.createObjectURL(await svgParaPng(svgFatura(P, { nome: nome, tel: tel }, D.n)));
+        cx.innerHTML = '<b style="font-size:17px">A sua ficha</b><img alt="Ficha" src="' + url + '" style="width:100%;border:1px solid #ccc;border-radius:6px;margin-top:10px">' +
+          '<a href="' + url + '" download="Ficha-' + f.codigo + '.png" style="display:block;text-align:center;margin-top:12px;padding:13px;border-radius:3px;background:#111;color:#fff;text-decoration:none;font-weight:600">Baixar ficha</a>' +
+          '<button type="button" style="width:100%;margin-top:8px;padding:11px;border:1px solid #ccc;border-radius:3px;background:#fff;cursor:pointer">Fechar</button>';
+        cx.querySelector("button").onclick = function () { cx.parentNode.remove() };
+      } catch (e) { ms.textContent = e.message || "Sem ligação. Tente de novo."; bt.disabled = false }
     };
   }
   function anexarFatura(D) {
