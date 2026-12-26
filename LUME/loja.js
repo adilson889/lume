@@ -495,6 +495,19 @@
       fetch(base + "/api/botql/" + encodeURIComponent(id) + "/pedido", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ itens: itens, total: total || 0, origem: window.lumeOrigem || "", cliente: cli }), keepalive: true }).catch(function () {});
     } catch (e) {}
   }
+  /* identifica para o comerciante que a mensagem veio do assistente */
+  function marcarWa(href) {
+    try {
+      var u = new URL(href); if (u.hostname !== "wa.me" || !/^\/\+?\d+$/.test(u.pathname)) return href;
+      var t = u.searchParams.get("text") || "", marca = "(Via assistente BAB";
+      if (t.indexOf(marca) >= 0) return href;
+      var nome = ""; try { nome = window.lumeConfig.negocio.nome || "" } catch (e) {}
+      if (!t) t = "Olá! Venho do assistente" + (nome ? " da " + nome : "") + ".";
+      t += "\n\n" + marca + (window.lumeOrigem ? " - " + window.lumeOrigem : "") + ")";
+      return u.origin + u.pathname + "?text=" + encodeURIComponent(t);
+    } catch (e) { return href }
+  }
+  document.addEventListener("click", function (e) { var a = e.target && e.target.closest && e.target.closest("a"); if (a && a.href) { var m = marcarWa(a.href); if (m !== a.href) a.href = m } }, true);
   document.addEventListener("click", function (e) { var a = e.target && e.target.closest && e.target.closest("a"); if (a && a.href) registar(a.href) }, true);
   /* insights para o dono: perguntas sem resposta (s) e produtos procurados (o) */
   var _ins = { s: [], o: [], t: null };
@@ -528,7 +541,7 @@
       var fim = function (msg) { d.innerHTML = '<div>' + msg + '</div>' };
       var enviar = function (motivo, livre) {
         var t = livre || (motivo ? motivo + " - " + (pergunta || "") : pergunta || ""); if (t && window.lumeInsight) window.lumeInsight("s", t);
-        if (motivo === "Falar com o dono" && wa) { window.open("https://wa.me/" + wa, "_blank", "noopener"); }
+        if (motivo === "Falar com o dono" && wa) { window.open(marcarWa("https://wa.me/" + wa), "_blank", "noopener"); }
         fim("Obrigado. O dono vai ver a sua indicação.");
       };
       var box = d.querySelector(".seg-ops");

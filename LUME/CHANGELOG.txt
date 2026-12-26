@@ -1068,3 +1068,6 @@ Lume - historico de versoes
 
 0.5.227
 - Respostas do dono por palavras-chave.
+
+0.5.228
+- Mensagens para o WhatsApp da loja abrem prontas e identificadas como vindas do assistente (com a origem da visita).
