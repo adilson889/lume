@@ -189,9 +189,9 @@
     var cob = document.createElement("div"); cob.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.12);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);z-index:99999;display:flex;align-items:center;justify-content:center;padding:12px";
     var cx = document.createElement("div"); cx.style.cssText = "background:#fff;color:#111;border:1px solid #ccc;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.10);max-width:440px;width:100%;max-height:92vh;overflow:auto;padding:16px;font-family:'Segoe UI',Roboto,Arial,sans-serif;font-size:15px";
     var fechar = function () { cob.remove() }; cob.onclick = function (e) { if (e.target === cob) fechar() };
-    var I = function (id, lab, ph, tp) { return '<label style="display:block;font-size:13px;color:#666;margin:10px 0 4px">' + lab + '</label><input id="' + id + '" type="' + (tp || "text") + '" placeholder="' + ph + '" style="width:100%;padding:11px;font-size:16px;border:1px solid #ccc;border-radius:3px;box-sizing:border-box">' };
+    var I = function (id, lab, ph, tp) { return '<label style="display:block;font-size:13px;color:#666;margin:10px 0 4px">' + lab + '</label><input id="' + id + '" type="' + (tp || "text") + '" placeholder="' + ph + '" style="width:100%;padding:11px;font-size:16px;border:1px solid #ccc;border-radius:12px;box-sizing:border-box">' };
     cx.innerHTML = '<b style="font-size:17px">Gerar a sua fatura</b><p style="color:#666;font-size:13px;margin:6px 0 0">Preencha os seus dados para emitirmos a fatura proforma do pedido.</p>' + I("fx-n", "Nome", "O seu nome") + I("fx-t", "Telefone", "ex.: 923 000 000", "tel") + I("fx-l", "Localização / morada de entrega", "ex.: Bairro Azul, Moçâmedes") +
-      '<p id="fx-m" style="color:#c0392b;font-size:13px;margin:8px 0 0"></p><button id="fx-g" style="width:100%;margin-top:12px;padding:13px;border:0;border-radius:3px;background:' + (window.lumeConfig && window.lumeConfig.cor || "#8B0000") + ';color:' + ctr(window.lumeConfig && window.lumeConfig.cor) + ';font-size:15px;font-weight:600;text-transform:uppercase;letter-spacing:.3px;cursor:pointer">Gerar fatura</button><button id="fx-c" style="width:100%;margin-top:8px;padding:11px;border:1px solid #ccc;border-radius:3px;background:#fff;font-size:14px;cursor:pointer">Cancelar</button>';
+      '<p id="fx-m" style="color:#c0392b;font-size:13px;margin:8px 0 0"></p><button id="fx-g" style="width:100%;margin-top:12px;padding:13px;border:0;border-radius:12px;background:' + (window.lumeConfig && window.lumeConfig.cor || "#8B0000") + ';color:' + ctr(window.lumeConfig && window.lumeConfig.cor) + ';font-size:15px;font-weight:600;text-transform:uppercase;letter-spacing:.3px;cursor:pointer">Gerar fatura</button><button id="fx-c" style="width:100%;margin-top:8px;padding:11px;border:1px solid #ccc;border-radius:12px;background:#fff;font-size:14px;cursor:pointer">Cancelar</button>';
     cob.appendChild(cx); document.body.appendChild(cob);
     try {
       var sv = JSON.parse(localStorage.getItem("lume_cliente") || "null") || {}, nl = localStorage.getItem("lume_nome") || "";
@@ -213,11 +213,11 @@
       try { blob = await svgParaPng(svg) } catch (e) { ms.textContent = "Não foi possível gerar a fatura neste navegador."; return }
       var url = URL.createObjectURL(blob), fn = "Fatura-" + Q.num + ".png";
       var msg = "Olá! Quero fazer este pedido:\n" + Q.linhas.map(function (l) { return "- " + l.qtd + " x " + l.nome }).join("\n") + "\nTotal: " + kz(Q.total) + "\nFatura: " + Q.num + "\nNome: " + nome + "\nTelefone: " + tel + "\nLocalização: " + loc;
-      cx.innerHTML = '<b style="font-size:17px">A sua fatura</b><img alt="Fatura" src="' + url + '" style="width:100%;border:1px solid #ccc;border-radius:6px;margin-top:10px">' +
-        '<a id="fx-d" href="' + url + '" download="' + fn + '" style="display:block;text-align:center;margin-top:12px;padding:13px;border-radius:3px;background:' + (window.lumeConfig && window.lumeConfig.cor || "#8B0000") + ';color:' + ctr(window.lumeConfig && window.lumeConfig.cor) + ';text-decoration:none;font-weight:600;text-transform:uppercase;font-size:15px">Baixar fatura</a>' +
+      cx.innerHTML = '<b style="font-size:17px">A sua fatura</b><img alt="Fatura" src="' + url + '" style="width:100%;border:1px solid #ccc;border-radius:12px;margin-top:10px">' +
+        '<a id="fx-d" href="' + url + '" download="' + fn + '" style="display:block;text-align:center;margin-top:12px;padding:13px;border-radius:12px;background:' + (window.lumeConfig && window.lumeConfig.cor || "#8B0000") + ';color:' + ctr(window.lumeConfig && window.lumeConfig.cor) + ';text-decoration:none;font-weight:600;text-transform:uppercase;font-size:15px">Baixar fatura</a>' +
         '<p style="color:#666;font-size:13px;margin:10px 0 0">Baixe a fatura: é o seu comprovativo do pedido. Depois de baixar, pode enviar o pedido.</p>' +
-        (D.n.whatsapp ? '<a id="fx-w" href="#" style="display:block;text-align:center;margin-top:8px;padding:13px;border-radius:3px;border:1px solid #ccc;color:#999;text-decoration:none;font-size:15px;pointer-events:none">Enviar pedido no WhatsApp</a>' : "") +
-        '<button id="fx-f" style="width:100%;margin-top:8px;padding:11px;border:1px solid #ccc;border-radius:3px;background:#fff;font-size:14px;cursor:pointer">Fechar</button>';
+        (D.n.whatsapp ? '<a id="fx-w" href="#" style="display:block;text-align:center;margin-top:8px;padding:13px;border-radius:12px;border:1px solid #ccc;color:#999;text-decoration:none;font-size:15px;pointer-events:none">Enviar pedido no WhatsApp</a>' : "") +
+        '<button id="fx-f" style="width:100%;margin-top:8px;padding:11px;border:1px solid #ccc;border-radius:12px;background:#fff;font-size:14px;cursor:pointer">Fechar</button>';
       cx.querySelector("#fx-f").onclick = fechar;
       if (typeof ID_BOT !== "undefined" && ID_BOT) { pagarNoChat(cx, D, Q, nome, tel, loc, msg); botaoFicha(cx, D, Q, nome, tel) }
       cx.querySelector("#fx-d").addEventListener("click", function () { var w = cx.querySelector("#fx-w"); if (w) { w.href = "https://wa.me/" + D.n.whatsapp + "?text=" + encodeURIComponent(msg); w.style.pointerEvents = "auto"; w.style.color = "#111"; w.style.borderColor = "#111"; w.target = "_blank"; w.rel = "noopener" } });
@@ -232,7 +232,7 @@
   }
   function botaoFicha(cx, D, Q, nome, tel) {
     var bt = document.createElement("button"); bt.type = "button"; bt.textContent = "Levantar no balcão (gerar ficha)";
-    bt.style.cssText = "width:100%;margin-top:8px;padding:13px;border:1px solid #111;border-radius:3px;background:#fff;color:#111;font-size:15px;cursor:pointer";
+    bt.style.cssText = "width:100%;margin-top:8px;padding:13px;border:1px solid #111;border-radius:12px;background:#fff;color:#111;font-size:15px;cursor:pointer";
     var ms = document.createElement("p"); ms.style.cssText = "color:#c0392b;font-size:13px;margin:6px 0 0";
     var antes = cx.querySelector("#fx-f"); cx.insertBefore(bt, antes); cx.insertBefore(ms, antes);
     bt.onclick = async function () {
@@ -247,9 +247,9 @@
         var desc = Math.max(0, Math.round(soma - f.total));
         var P = { num: f.codigo, data: new Date(f.criada).toLocaleString("pt-PT"), ate: new Date(f.expira).toLocaleString("pt-PT"), linhas: linhas, total: f.total, desc: desc, pct: Q.pct, qr: qr };
         var url = URL.createObjectURL(await svgParaPng(svgFatura(P, { nome: nome, tel: tel }, D.n)));
-        cx.innerHTML = '<b style="font-size:17px">A sua ficha</b><img alt="Ficha" src="' + url + '" style="width:100%;border:1px solid #ccc;border-radius:6px;margin-top:10px">' +
-          '<a href="' + url + '" download="Ficha-' + f.codigo + '.png" style="display:block;text-align:center;margin-top:12px;padding:13px;border-radius:3px;background:#111;color:#fff;text-decoration:none;font-weight:600">Baixar ficha</a>' +
-          '<button type="button" style="width:100%;margin-top:8px;padding:11px;border:1px solid #ccc;border-radius:3px;background:#fff;cursor:pointer">Fechar</button>';
+        cx.innerHTML = '<b style="font-size:17px">A sua ficha</b><img alt="Ficha" src="' + url + '" style="width:100%;border:1px solid #ccc;border-radius:12px;margin-top:10px">' +
+          '<a href="' + url + '" download="Ficha-' + f.codigo + '.png" style="display:block;text-align:center;margin-top:12px;padding:13px;border-radius:12px;background:#111;color:#fff;text-decoration:none;font-weight:600">Baixar ficha</a>' +
+          '<button type="button" style="width:100%;margin-top:8px;padding:11px;border:1px solid #ccc;border-radius:12px;background:#fff;cursor:pointer">Fechar</button>';
         cx.querySelector("button").onclick = function () { cx.parentNode.remove() };
       } catch (e) { ms.textContent = e.message || "Sem ligação. Tente de novo."; bt.disabled = false }
     };
@@ -480,14 +480,14 @@
   /* Pagamento no chat: PDF Express (automatico) ou comprovativo (o dono confirma no painel). WhatsApp fica como plano B. */
   function pagarNoChat(cx, D, Q, nome, tel, loc, msg) {
     var cor = window.lumeConfig && window.lumeConfig.cor || "#8B0000", base = typeof URL_API_BOTQL !== "undefined" ? URL_API_BOTQL : "https://sire-kixikila-api.vercel.app";
-    var met = (D.pag || []).slice(0, 8).map(function (p) { return '<div style="border:1px solid #ccc;border-radius:6px;padding:9px 11px;margin-top:6px"><b style="font-size:14px">' + xml(p.nome) + '</b><div style="font-size:13px;color:#555;white-space:pre-line;margin-top:2px">' + xml(p.desc || "") + '</div></div>' }).join("");
+    var met = (D.pag || []).slice(0, 8).map(function (p) { return '<div style="border:1px solid #ccc;border-radius:12px;padding:9px 11px;margin-top:6px"><b style="font-size:14px">' + xml(p.nome) + '</b><div style="font-size:13px;color:#555;white-space:pre-line;margin-top:2px">' + xml(p.desc || "") + '</div></div>' }).join("");
     var w = document.createElement("div");
-    w.innerHTML = '<button id="fx-p" type="button" style="width:100%;margin-top:10px;padding:13px;border:0;border-radius:3px;background:' + cor + ';color:' + ctr(cor) + ';font-size:15px;font-weight:600;text-transform:uppercase;letter-spacing:.3px;cursor:pointer">Pagar agora</button>' +
+    w.innerHTML = '<button id="fx-p" type="button" style="width:100%;margin-top:10px;padding:13px;border:0;border-radius:12px;background:' + cor + ';color:' + ctr(cor) + ';font-size:15px;font-weight:600;text-transform:uppercase;letter-spacing:.3px;cursor:pointer">Pagar agora</button>' +
       '<div id="fx-pg" style="display:none;margin-top:10px"><b style="font-size:15px">Pagamento de ' + kz(Q.total) + '</b>' + met +
       '<p style="color:#555;font-size:13px;margin:10px 0 0">1. Faça o pagamento. 2. Anexe o comprovativo: com o <b>PDF original</b> do Multicaixa Express a confirmação é automática. Com foto, o dono confirma.</p>' +
-      '<button id="fx-pu" type="button" style="width:100%;margin-top:8px;padding:12px;border:1px dashed #999;border-radius:3px;background:#fff;color:#111;font-size:14px;cursor:pointer">Anexar comprovativo (PDF ou foto)</button><input id="fx-pf" type="file" accept="application/pdf,image/*" style="display:none">' +
+      '<button id="fx-pu" type="button" style="width:100%;margin-top:8px;padding:12px;border:1px dashed #999;border-radius:12px;background:#fff;color:#111;font-size:14px;cursor:pointer">Anexar comprovativo (PDF ou foto)</button><input id="fx-pf" type="file" accept="application/pdf,image/*" style="display:none">' +
       '<p id="fx-pm" style="color:#c0392b;font-size:13px;margin:8px 0 0"></p>' +
-      '<button id="fx-pc" type="button" style="width:100%;margin-top:8px;padding:13px;border:1px solid #111;border-radius:3px;background:#fff;color:#111;font-size:15px;font-weight:600;cursor:pointer">Confirmar pagamento</button></div>';
+      '<button id="fx-pc" type="button" style="width:100%;margin-top:8px;padding:13px;border:1px solid #111;border-radius:12px;background:#fff;color:#111;font-size:15px;font-weight:600;cursor:pointer">Confirmar pagamento</button></div>';
     var ref = cx.querySelector("#fx-w") || cx.querySelector("#fx-f"); cx.insertBefore(w, ref);
     var foto = null, pm = cx.querySelector("#fx-pm");
     cx.querySelector("#fx-p").onclick = function () { cx.querySelector("#fx-pg").style.display = "block"; this.style.display = "none" };
@@ -515,8 +515,8 @@
         var d = await r.json(); if (!r.ok || !d.sucesso) throw new Error(d.erro || "Não foi possível enviar.");
         window._lojaPagoFatura = Q.num;
         var pg = cx.querySelector("#fx-pg");
-        if (d.status === "pago") { pg.innerHTML = '<div style="border:1px solid #2e7d32;border-radius:6px;padding:12px;color:#1b5e20"><b>Pagamento confirmado</b><div style="font-size:13px;margin-top:4px">O dono já recebeu o seu pedido. Obrigado!</div></div>'; var w2 = cx.querySelector("#fx-w"); if (w2) w2.style.display = "none" }
-        else pg.innerHTML = '<div style="border:1px solid #ccc;border-radius:6px;padding:12px"><b>Comprovativo enviado</b><div style="font-size:13px;color:#555;margin-top:4px">' + xml(d.mensagem || "O dono vai confirmar o pagamento.") + ' Se preferir, pode também avisar pelo WhatsApp.</div></div>';
+        if (d.status === "pago") { pg.innerHTML = '<div style="border:1px solid #2e7d32;border-radius:12px;padding:12px;color:#1b5e20"><b>Pagamento confirmado</b><div style="font-size:13px;margin-top:4px">O dono já recebeu o seu pedido. Obrigado!</div></div>'; var w2 = cx.querySelector("#fx-w"); if (w2) w2.style.display = "none" }
+        else pg.innerHTML = '<div style="border:1px solid #ccc;border-radius:12px;padding:12px"><b>Comprovativo enviado</b><div style="font-size:13px;color:#555;margin-top:4px">' + xml(d.mensagem || "O dono vai confirmar o pagamento.") + ' Se preferir, pode também avisar pelo WhatsApp.</div></div>';
       } catch (e) { pm.textContent = e.message || "Sem ligação. Tente de novo."; bt.disabled = false; bt.textContent = "Confirmar pagamento" }
     };
   }
@@ -546,6 +546,14 @@
       return u.origin + u.pathname + "?text=" + encodeURIComponent(t);
     } catch (e) { return href }
   }
+  function contarContacto(href) {
+    try {
+      var u = new URL(href), n = window.lumeConfig.negocio.whatsapp;
+      if (u.hostname !== "wa.me" || u.pathname.replace(/\D/g, "") !== String(n).replace(/\D/g, "") || typeof ID_BOT === "undefined" || !ID_BOT || typeof URL_API_BOTQL === "undefined") return;
+      fetch(URL_API_BOTQL + "/api/botql/" + encodeURIComponent(ID_BOT) + "/contacto" + (window.lumeOrigemQ || ""), { method: "POST", keepalive: true }).catch(function () {});
+    } catch (e) {}
+  }
+  document.addEventListener("click", function (e) { var a = e.target && e.target.closest && e.target.closest("a"); if (a && a.href) contarContacto(a.href) }, true);
   document.addEventListener("click", function (e) { var a = e.target && e.target.closest && e.target.closest("a"); if (a && a.href) { var m = marcarWa(a.href); if (m !== a.href) a.href = m } }, true);
   document.addEventListener("click", function (e) { var a = e.target && e.target.closest && e.target.closest("a"); if (a && a.href) registar(a.href) }, true);
   /* insights para o dono: perguntas sem resposta (s) e produtos procurados (o) */
@@ -576,11 +584,11 @@
       d.style.cssText = "margin:6px 0 2px;padding:10px 12px;border:1px solid var(--border,#ddd);border-radius:12px;background:var(--card,transparent);font-size:14px";
       var wa = ""; try { wa = window.lumeConfig.negocio.whatsapp || "" } catch (e) {}
       var ops = ["Preço", "Entrega", "Outro produto"].concat(wa ? ["Falar com o dono"] : []);
-      d.innerHTML = '<div style="margin-bottom:8px;font-weight:600">O que faltou?</div><div class="seg-ops" style="display:flex;flex-wrap:wrap;gap:6px"></div><div style="display:flex;gap:6px;margin-top:8px"><input type="text" maxlength="120" placeholder="Escreva aqui (opcional)" style="flex:1;min-width:0;border:1px solid var(--border,#ddd);border-radius:8px;padding:8px;font:inherit;background:transparent;color:inherit"><button type="button" class="seg-env" style="border:1px solid var(--border,#ddd);border-radius:8px;padding:8px 12px;background:transparent;color:inherit;font:inherit">Enviar</button></div>';
+      d.innerHTML = '<div style="margin-bottom:8px;font-weight:600">O que faltou?</div><div class="seg-ops" style="display:flex;flex-wrap:wrap;gap:6px"></div><div style="display:flex;gap:6px;margin-top:8px"><input type="text" maxlength="120" placeholder="Escreva aqui (opcional)" style="flex:1;min-width:0;border:1px solid var(--border,#ddd);border-radius:12px;padding:8px;font:inherit;background:transparent;color:inherit"><button type="button" class="seg-env" style="border:1px solid var(--border,#ddd);border-radius:12px;padding:8px 12px;background:transparent;color:inherit;font:inherit">Enviar</button></div>';
       var fim = function (msg) { d.innerHTML = '<div>' + msg + '</div>' };
       var enviar = function (motivo, livre) {
         var t = livre || (motivo ? motivo + " - " + (pergunta || "") : pergunta || ""); if (t && window.lumeInsight) window.lumeInsight("s", t);
-        if (motivo === "Falar com o dono" && wa) { window.open(marcarWa("https://wa.me/" + wa), "_blank", "noopener"); }
+        if (motivo === "Falar com o dono" && wa) { contarContacto("https://wa.me/" + wa); window.open(marcarWa("https://wa.me/" + wa), "_blank", "noopener"); }
         fim("Obrigado. O dono vai ver a sua indicação.");
       };
       var box = d.querySelector(".seg-ops");
