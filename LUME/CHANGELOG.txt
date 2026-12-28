@@ -1092,3 +1092,6 @@ Lume - historico de versoes
 
 0.5.235
 - Voz na loja: conversa visível, frase lida realçada, microfone ao centro, anexar, som e fechar.
+
+0.5.236
+- Perguntas sugeridas ao abrir o chat da loja.
