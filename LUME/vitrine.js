@@ -29,7 +29,7 @@
     "html.neg-on.vit-on #input-area .pv-pill:not(.com-anexo) #chat-input{order:2!important;flex:1 1 auto!important;width:auto!important;min-width:0;margin:0!important;padding:10px 8px!important}" +
     "html.neg-on.vit-on #input-area .pv-pill:not(.com-anexo) #chat-input:placeholder-shown{height:44px!important;min-height:0!important}" +
     "html.neg-on.vit-on #input-area .pv-botao-redondo,html.neg-on.vit-on #btn-enviar-chat{border-radius:999px!important}" +
-    "html.neg-on.vit-on #btn-voz-modo{background:var(--r)!important}html.neg-on.vit-on #btn-voz-modo svg path{stroke:var(--ron,#fff)!important}";
+    "html.neg-on.vit-on body #btn-voz-modo#btn-voz-modo{display:flex!important;background:var(--r)!important}html.neg-on.vit-on #btn-voz-modo svg path{stroke:var(--ron,#fff)!important}";
 
   function total() {
     var n = 0, t = 0, linhas = [];
@@ -131,7 +131,14 @@
     barra = el("div"); ver = bot("vit-ver", "Ver produtos", abrirFolha);
     area.insertBefore(barra, area.firstChild); area.insertBefore(ver, barra);
     var inp = document.getElementById("chat-input"); if (inp) inp.placeholder = "Pergunte à loja...";
+    /* o link da loja usa o modo minimo, que esconde estes botoes */
+    var botoes = function () {
+      var v = document.getElementById("btn-voz-modo"), a = area.querySelector("[aria-label=Anexar]");
+      if (v) v.style.removeProperty("display");
+      if (a && D.n.whatsapp) a.style.setProperty("display", "flex", "important");
+    };
     if (D.n.whatsapp) window.anexarFicheiro = anexar;
+    botoes(); [400, 1500, 3500].forEach(function (t) { setTimeout(botoes, t) });
     new MutationObserver(pintarBarra).observe(chat, { childList: true }); pintarBarra();
   }
   document.addEventListener("lume-config", function () { setTimeout(iniciar, 0) });

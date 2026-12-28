@@ -1080,3 +1080,6 @@ Lume - historico de versoes
 
 0.5.231
 - Novo ecrã da loja: categorias, grelha de produtos, carrinho e envio de fotos ou PDF pelo WhatsApp.
+
+0.5.232
+- Link leve (?leve=1) para abrir a loja mais depressa; botões de anexar e voz visíveis no link da loja.
