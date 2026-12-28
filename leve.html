@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Loja</title>
+<style>
+:root{--r:#15803d;--bg:#fff;--bg2:#fff;--bg3:#f3f4f6;--text:#111827;--muted:#6b7280;--border:#e5e7eb}
+body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--text)}
+#statusbar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--border);padding:14px 16px;font-weight:700}
+#chat{max-width:720px;margin:0 auto;padding:12px 12px 220px}
+#input-area{position:fixed;left:0;right:0;bottom:0;background:var(--bg);padding:8px 0}
+.pv-pill{display:flex;align-items:center;gap:4px;max-width:720px;margin:0 12px;border:1px solid var(--border);border-radius:26px;padding:6px}
+.pv-pill button{width:44px;height:44px;border:0;border-radius:999px;font-size:22px;background:var(--bg3);color:var(--text)}
+#chat-input{flex:1;min-width:0;border:0;outline:0;font:inherit;font-size:16px;height:44px;background:transparent}
+#btn-enviar-chat{order:3;background:var(--r)!important;color:#fff!important}
+.pv-pill button{display:flex;align-items:center;justify-content:center;flex:none}
+.msg{margin:10px 0;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.usuario{margin-left:auto;width:fit-content;max-width:85%;border:1px solid var(--border);border-radius:14px;padding:8px 12px}
+.msg table{border-collapse:collapse;width:100%;white-space:normal}.msg td{border:1px solid var(--border);padding:6px 8px}
+.msg a{color:var(--r)}
+</style>
+</head>
+<body>
+<div id="statusbar"><span class="titulo">A abrir a loja...</span></div>
+<div id="chat"></div>
+<div id="input-area">
+  <div class="pv-pill">
+    <button type="button" aria-label="Anexar" onclick="window.anexarFicheiro&&anexarFicheiro()">+</button>
+    <input id="chat-input" placeholder="Pergunte à loja..." autocomplete="off">
+    <button type="button" id="btn-enviar-chat" aria-label="Enviar">&#8593;</button>
+  </div>
+</div>
+<script>
+var URL_API_BOTQL = "https://sire-kixikila-api.vercel.app";
+var params = new URLSearchParams(location.search);
+var ID_BOT = String(params.get("id") || "").replace(/[^A-Za-z0-9_-]/g, "");
+window.lumeOrigem = String(params.get("origem") || "").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 24);
+window.lumeOrigemQ = window.lumeOrigem ? "?origem=" + window.lumeOrigem : "";
+</script>
+<script src="LUME/negocio.js"></script>
+<script src="LUME/loja.js"></script>
+<script src="LUME/vitrine.js"></script>
+<script>
+(function () {
+  var chat = document.getElementById("chat"), inp = document.getElementById("chat-input"), titulo = document.querySelector(".titulo");
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c] }) }
+  function formatar(t) {
+    return esc(t)
+      .replace(/^\|[\s:|-]+\|\s*$\n?/gm, "")
+      .replace(/(?:^\|.*\|[ \t]*$\n?)+/gm, function (b) { return "<table>" + b.trim().split("\n").map(function (l) { return "<tr>" + l.trim().slice(1, -1).split("|").map(function (c) { return "<td>" + c.trim() + "</td>" }).join("") + "</tr>" }).join("") + "</table>" })
+      .replace(/\[([^\]]+)\]\(((?:https:\/\/|tel:)[^)\s]+)\)/g, '<a target="_blank" rel="noopener" href="$2">$1</a>')
+      .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/~~([^~]+)~~/g, "<s>$1</s>");
+  }
+  function mensagem(classe, html) { var m = document.createElement("div"); m.className = "msg " + classe; m.innerHTML = html; chat.appendChild(m); m.scrollIntoView({ block: "nearest" }) }
+  function enviar() {
+    var q = inp.value.trim(); if (!q) return; inp.value = "";
+    mensagem("usuario", esc(q));
+    var r = window.lumeLojaResolver && window.lumeLojaResolver(q);
+    mensagem("sistema", formatar(r || "Só respondo sobre a loja e os produtos."));
+  }
+  document.getElementById("btn-enviar-chat").onclick = enviar;
+  inp.onkeydown = function (e) { if (e.key === "Enter") enviar() };
+  if (!ID_BOT) { titulo.textContent = "Falta o código da loja no link."; return }
+  fetch(URL_API_BOTQL + "/api/botql/" + encodeURIComponent(ID_BOT)).then(function (r) { return r.json() }).then(function (b) {
+    if (!b.sucesso || b.pausado) throw 0;
+    window.arquivosBot = b.arquivos || {};
+    var cfg = JSON.parse(window.arquivosBot["lume.config.txt"] || "{}");
+    if (/^#[0-9a-f]{6}$/i.test(cfg.cor || "")) document.documentElement.style.setProperty("--r", cfg.cor);
+    window.lumeConfig = cfg;
+    titulo.textContent = (cfg.negocio && cfg.negocio.nome) || b.nome || "Loja";
+    document.title = titulo.textContent;
+    document.dispatchEvent(new Event("lume-config"));
+  }).catch(function () { titulo.textContent = "Não foi possível abrir a loja. Tente de novo." });
+})();
+</script>
+</body>
+</html>

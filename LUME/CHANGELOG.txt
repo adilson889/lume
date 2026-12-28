@@ -1083,3 +1083,6 @@ Lume - historico de versoes
 
 0.5.232
 - Link leve (?leve=1) para abrir a loja mais depressa; botões de anexar e voz visíveis no link da loja.
+
+0.5.233
+- Pagina leve da loja (leve.html?id=).
