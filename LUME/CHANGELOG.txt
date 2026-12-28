@@ -1089,3 +1089,6 @@ Lume - historico de versoes
 
 0.5.234
 - Novo menu lateral da loja, banner de promoção com foto, novo ícone de menu, minhas fichas e chat mais limpo.
+
+0.5.235
+- Voz na loja: conversa visível, frase lida realçada, microfone ao centro, anexar, som e fechar.
