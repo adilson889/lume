@@ -598,5 +598,19 @@
       acoes.parentNode.insertBefore(d, acoes.nextSibling);
     } catch (e) {}
   };
+  function finalizar(linhas) {
+    var D = dados(); if (!D || !linhas.length) return;
+    var tot = 0, sem = false, desc = 0;
+    linhas.forEach(function (l) { if (l.it.v == null) sem = true; else tot += l.it.v * l.q });
+    var pm = /(\d{1,2})\s*%[^\d]*?(?:acima|superior|mais)\s+de\s+([\d.\s]+)/i.exec(D.n.promocao || "");
+    if (pm && !sem && tot >= numero(pm[2])) desc = tot * (+pm[1] / 100);
+    window._lojaPedido = { linhas: linhas.map(function (l) { return { nome: l.it.nome, qtd: l.q, v: l.it.v } }), total: tot - desc, desc: desc, pct: pm ? +pm[1] : 0 };
+    if (!(window.lumeConfig.negocio.fatura === false)) return modalFatura(D);
+    if (!D.n.whatsapp) return;
+    var a = document.createElement("a"); a.target = "_blank"; a.rel = "noopener";
+    a.href = "https://wa.me/" + D.n.whatsapp + "?text=" + encodeURIComponent("Olá! Quero fazer este pedido:\n" + linhas.map(function (l) { return "- " + l.q + " x " + l.it.nome }).join("\n") + "\nTotal: " + kz(tot - desc));
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+  window.lumeLoja = { dados: dados, finalizar: finalizar };
   window.lumeLojaResolver = resolver;
 })();

@@ -1077,3 +1077,6 @@ Lume - historico de versoes
 
 0.5.230
 - Cantos arredondados na loja e contagem de contactos pelo WhatsApp.
+
+0.5.231
+- Novo ecrã da loja: categorias, grelha de produtos, carrinho e envio de fotos ou PDF pelo WhatsApp.
