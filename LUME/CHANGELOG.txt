@@ -1086,3 +1086,6 @@ Lume - historico de versoes
 
 0.5.233
 - Pagina leve da loja (leve.html?id=).
+
+0.5.234
+- Novo menu lateral da loja, banner de promoção com foto, novo ícone de menu, minhas fichas e chat mais limpo.

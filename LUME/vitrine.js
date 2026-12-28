@@ -124,9 +124,10 @@
     if (D.n.ocultar.indexOf("catalogo") >= 0 || D.n.ocultar.indexOf("abertura") >= 0) return;
     var card = document.getElementById("neg-abertura"); if (!card) return;
     pronto = true;
+    window.lumeVitrine = { abrir: function () { if (!folha) abrirFolha() }, total: function () { return total().n } };
     var st = el("style"); st.textContent = CSS; document.head.appendChild(st);
     document.documentElement.classList.add("vit-on");
-    var banner = card.querySelector(".neg-ab-banner");
+    var banner = card.querySelector(".nm-promo") || card.querySelector(".neg-ab-banner");
     card.insertBefore(vitrine(), banner ? banner.nextSibling : card.firstChild);
     barra = el("div"); ver = bot("vit-ver", "Ver produtos", abrirFolha);
     area.insertBefore(barra, area.firstChild); area.insertBefore(ver, barra);

@@ -242,7 +242,8 @@
         var base = typeof URL_API_BOTQL !== "undefined" ? URL_API_BOTQL : "https://sire-kixikila-api.vercel.app";
         var r = await fetch(base + "/api/botql/" + encodeURIComponent(ID_BOT) + "/ficha", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ itens: Q.linhas.map(function (l) { return { nome: l.nome, qtd: l.qtd } }), cliente: { nome: nome, telefone: tel }, origem: window.lumeOrigem || "" }) });
         var d = await r.json(); if (!r.ok || !d.sucesso) throw new Error(d.erro || "Não foi possível gerar a ficha.");
-        var f = d.ficha, qr = window.qrcode(0, "M"); qr.addData("https://botql.vercel.app/?ficha=" + f.codigo + "&bot=" + encodeURIComponent(ID_BOT)); qr.make();
+        var f = d.ficha, qr = window.qrcode(0, "M");
+        try { var ch = "bab_fichas_" + ID_BOT, ant = JSON.parse(localStorage.getItem(ch) || "[]").filter(function (x) { return new Date(x.expira).getTime() > Date.now() && x.codigo !== f.codigo }); ant.unshift({ codigo: f.codigo, total: f.total, expira: f.expira }); localStorage.setItem(ch, JSON.stringify(ant.slice(0, 10))) } catch (e) {} qr.addData("https://botql.vercel.app/?ficha=" + f.codigo + "&bot=" + encodeURIComponent(ID_BOT)); qr.make();
         var linhas = f.itens.map(function (i) { return { nome: i.nome, qtd: i.qtd, v: i.preco } }), soma = linhas.reduce(function (t, l) { return t + (l.v || 0) * l.qtd }, 0);
         var desc = Math.max(0, Math.round(soma - f.total));
         var P = { num: f.codigo, data: new Date(f.criada).toLocaleString("pt-PT"), ate: new Date(f.expira).toLocaleString("pt-PT"), linhas: linhas, total: f.total, desc: desc, pct: Q.pct, qr: qr };
