@@ -26,13 +26,15 @@
     var cfg = window.lumeConfig, chat = document.getElementById("chat"), area = document.getElementById("input-area"), inp = document.getElementById("chat-input");
     if (feito || !cfg || !cfg.negocio || cfg.negocio.ativo === false || !chat || !area || !inp || !window.lumeNegocio) return;
     var pill = area.querySelector(".pv-pill"); if (!pill) return;
-    var l = escolher(cfg.negocio); if (!l.length) return;
+    var forms = window.lumeFormularios ? window.lumeFormularios.lista().slice(0, 3) : [];
+    var l = forms.map(function (x) { return "Preencher: " + x.titulo }).concat(escolher(cfg.negocio)).slice(0, 3); if (!l.length) return;
     feito = true;
     var st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
     var cx = document.createElement("div"); cx.className = "sug";
     l.forEach(function (p) {
       var b = document.createElement("button"); b.type = "button"; b.innerHTML = "<span></span>" + ENVIAR; b.firstChild.textContent = p;
-      b.onclick = function () { window.lumeNegocio.enviar(p) }; cx.appendChild(b);
+      var i = l.indexOf(p);
+      b.onclick = function () { if (forms[i]) window.lumeFormularios.abrir(forms[i].id); else window.lumeNegocio.enviar(p) }; cx.appendChild(b);
     });
     pill.parentNode.insertBefore(cx, pill);
     var pintar = function () {
