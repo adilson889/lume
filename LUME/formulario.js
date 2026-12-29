@@ -5,7 +5,7 @@
   function lista() {
     try {
       var l = JSON.parse((window.arquivosBot || {})["formularios.txt"] || "{}").formularios;
-      return (l || []).filter(function (f) { return f && f.id && f.titulo && f.perguntas && f.perguntas.length });
+      return (l || []).filter(function (f) { return f && f.id && f.titulo && f.perguntas && f.perguntas.length && Date.parse(f.ate + "T23:59:59+01:00") > Date.now() });
     } catch (e) { return [] }
   }
   var CSS = ".msg .frm .ask-intro{border-left:0;padding-left:0}.msg .frm small{display:block;color:var(--muted);font-size:13px;margin:-8px 0 8px}" +

@@ -1097,4 +1097,4 @@ Lume - historico de versoes
 - Perguntas sugeridas ao abrir o chat da loja.
 
 0.5.237
-- Formulários na loja: texto, escolha única, escolha múltipla e foto/PDF dentro da conversa (link ?form=ID ou sugestão).
+- Formulários na loja: texto, escolha única, escolha múltipla e foto/PDF dentro da conversa (link ?form=ID ou sugestão); fecham na data de validade.
