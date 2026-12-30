@@ -9,6 +9,7 @@
     } catch (e) { return [] }
   }
   var CSS = ".msg .frm .ask-intro{border-left:0;padding-left:0}.msg .frm small{display:block;color:var(--muted);font-size:13px;margin:-8px 0 8px}" +
+    ".msg .frm .frm-p .anexo-card{margin:10px 0 0}.msg .frm .frm-x{position:absolute;top:6px;right:6px;width:26px;height:26px;border:0;border-radius:50%;background:var(--bg);color:var(--text);font-size:17px;line-height:26px;padding:0}" +
     ".msg .frm textarea{width:100%;box-sizing:border-box;min-height:56px;resize:vertical;border:1px solid var(--border);border-radius:14px;background:var(--card);color:var(--text);font:inherit;font-size:16px;padding:12px 14px}" +
     ".msg .frm .frm-b{margin-top:10px;border:0;border-radius:20px;background:var(--r);color:var(--ron,var(--on));font:inherit;font-size:15px;font-weight:600;padding:11px 20px;cursor:pointer}" +
     ".msg .frm .frm-b:disabled{opacity:.5}.msg .frm .ask-opcao.sel{border-color:var(--r);box-shadow:0 0 0 1px var(--r)}.msg .frm .frm-e{color:#d1242f;font-size:14px;margin-top:8px}";
@@ -58,18 +59,32 @@
         responder(sel.slice(), sel.join(", "));
       });
     } else if (q.t === "ficheiro") {
-      var inp = el("input"); inp.type = "file"; inp.accept = "image/*,application/pdf"; inp.hidden = true; bloco.appendChild(inp);
+      var previa = el("div", "frm-p"), escolhido = null, b1, b2;
       bloco.appendChild(el("small", "", "Foto ou PDF (PDF até 1 MB)")).style.margin = "0";
-      botao("Escolher ficheiro", function () { inp.click() });
-      inp.onchange = async function () {
-        var file = inp.files[0]; if (!file) return;
-        erro.textContent = "";
+      bloco.appendChild(previa);
+      var limparF = function () { escolhido = null; previa.textContent = ""; b1.style.display = ""; b2.style.display = "none" };
+      var receber = async function (files) {
+        var file = files[0]; erro.textContent = "";
         try {
           var d = await preparar(file), usado = est.r.reduce(function (s, v) { return s + (v && v.dados ? v.dados.length : 0) }, 0);
           if (d.length > MAX_F || usado + d.length > MAX_T) throw new Error("O ficheiro é demasiado grande.");
-          responder({ nome: file.name, dados: d }, "Ficheiro: " + file.name);
-        } catch (e) { erro.textContent = e.message || "Não foi possível ler o ficheiro."; inp.value = "" }
+          var min = null;
+          if (/^data:image/.test(d)) min = await new Promise(function (ok) { window.lumeMiniatura(d, ok) });
+          limparF(); escolhido = { nome: file.name, dados: d, miniatura: min };
+          var card = el("div", "anexo-card"), x = el("button", "frm-x", "×"); x.type = "button"; x.setAttribute("aria-label", "Remover"); x.onclick = limparF;
+          if (min) { var im = el("img"); im.src = min; card.appendChild(im) } else card.appendChild(el("span", "nome", file.name));
+          card.appendChild(x); previa.appendChild(card); b1.style.display = "none"; b2.style.display = ""; rolarParaFim();
+        } catch (e) { erro.textContent = e.message || "Não foi possível ler o ficheiro." }
       };
+      b1 = botao("Escolher ficheiro", function () { window.lumeMenuAnexo(b1, receber) });
+      b2 = botao("Enviar", function () {
+        if (!escolhido || aberto !== est || est.r.length !== i) return;
+        previa.textContent = ""; b2.style.display = "none"; fechar(bloco);
+        est.r.push({ nome: escolhido.nome, dados: escolhido.dados });
+        window.adicionarMensagemAnexo("", { nome: escolhido.nome, tipo: "loja", miniatura: escolhido.miniatura });
+        setTimeout(function () { perguntar(est) }, 350);
+      });
+      b2.style.display = "none";
     } else {
       var t = el("textarea"); t.maxLength = 1000; t.placeholder = "Escreva a sua resposta"; bloco.appendChild(t);
       botao("Enviar", function () {

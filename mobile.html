@@ -1951,7 +1951,7 @@ function repetir(acoes){var el=acoes.previousElementSibling;while(el&&!el.classL
 chatEl.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".msg-acao");if(!b)return;var ac=b.dataset.acao;if(ac!=="repetir"&&ac!=="partilhar"&&ac!=="voz")return;var acoes=b.closest(".msg-acoes"),msg=acoes&&acoes.previousElementSibling;if(ac==="repetir")repetir(acoes);else if(ac==="partilhar")partilhar(msg?textoMsg(msg):"");else if(ac==="voz")falar(b,msg?textoMsg(msg):"")});
 new MutationObserver(function(){if(vozBtn&&!vozBtn.isConnected)pararVoz()}).observe(chatEl,{childList:true});
 window.addEventListener("pagehide",pararVoz)})()</script>
-<script>(function(){window.atualizarBotaoEnviar=function(){var t=inputEl.value.trim().length>0||!!(window.anexo&&window.anexo.tipo==="texto");btnEnviar.classList.toggle("visivel",t);var w=document.getElementById("btn-voz-modo");if(w){w.classList.toggle("some",t);w.setAttribute("aria-hidden",t?"true":"false");w.tabIndex=t?-1:0}btnEnviar.setAttribute("aria-hidden",t?"false":"true");btnEnviar.tabIndex=t?0:-1};atualizarBotaoEnviar()})()</script>
+<script>(function(){window.atualizarBotaoEnviar=function(){var t=inputEl.value.trim().length>0||!!(window.anexo&&(window.anexo.tipo==="texto"||window.anexo.tipo==="loja"));btnEnviar.classList.toggle("visivel",t);var w=document.getElementById("btn-voz-modo");if(w){w.classList.toggle("some",t);w.setAttribute("aria-hidden",t?"true":"false");w.tabIndex=t?-1:0}btnEnviar.setAttribute("aria-hidden",t?"false":"true");btnEnviar.tabIndex=t?0:-1};atualizarBotaoEnviar()})()</script>
 <script>(function(){
 /* ===== SUGESTÕES (edita esta lista à vontade) ===== */
 var SUGESTOES=[];
@@ -2487,6 +2487,8 @@ function mostrar(a){
  lista.push(a);desenhar();rolarParaFim();chip.scrollLeft=chip.scrollWidth;
 }
 window.limparAnexo=limpar;
+window.lumeJuntarAnexo=mostrar;
+window.lumeMiniatura=function(u,cb){miniatura(u,cb)};
 /* Balao do utilizador: so o quadrado do ficheiro (mais o texto escrito, se houver). */
 window.adicionarMensagemAnexo=function(texto,a){
  var l=a.lista||[a];

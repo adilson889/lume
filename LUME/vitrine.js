@@ -16,9 +16,7 @@
     ".vit-bar{display:flex;justify-content:space-between;align-items:center;width:calc(100% - 24px);max-width:720px;margin:0 auto 8px;height:52px;padding:0 18px;border:0;border-radius:16px;background:var(--text);color:var(--bg);font:inherit;font-weight:700}" +
     ".vit-ver{display:block;margin:0 auto 8px;font:inherit;font-size:13px;font-weight:600;padding:8px 16px;border-radius:999px;border:1px solid var(--border);background:var(--bg);color:var(--text)}" +
     ".vit-folha{position:fixed;inset:0;z-index:9000;background:var(--bg);color:var(--text);display:flex;flex-direction:column}" +
-    ".vit-rol{flex:1;overflow:auto;padding:12px}.vit-menu{position:fixed;inset:0;z-index:9500;background:rgba(0,0,0,.25);display:flex;align-items:flex-end;justify-content:center}" +
-    ".vit-cx{width:100%;max-width:480px;background:var(--bg);color:var(--text);border-radius:20px 20px 0 0;padding:12px}" +
-    ".vit-cx button,.vit-cx a{display:block;width:100%;box-sizing:border-box;text-align:left;font:inherit;padding:14px 12px;border:0;background:transparent;color:var(--text);text-decoration:none}" +
+    ".vit-rol{flex:1;overflow:auto;padding:12px}" +
     "html.neg-on.vit-on .neg-cr-h,html.neg-on.vit-on .neg-cr,html.neg-on.vit-on .neg-cr-d{display:none!important}" +
     "html.neg-on.vit-on #input-area .pv-pill{border-radius:26px!important}" +
     "html.neg-on.vit-on #input-area .pv-pill #btn-modelo.pv-botao-modelo,html.neg-on.vit-on #input-area .pv-pill #btn-pensar.pv-botao-pensar,html.neg-on.vit-on #input-area .pv-pill .pv-espaco{display:none!important}" +
@@ -90,32 +88,68 @@
   }
 
   /* o chat nao entrega ficheiros a loja: o cliente partilha-os pelo WhatsApp */
-  function menu(itens) {
-    var fundo = el("div", "vit-menu"), cx = el("div", "vit-cx");
-    fundo.onclick = function (e) { if (e.target === fundo) fundo.remove() };
-    itens.forEach(function (i) { cx.appendChild(i) }); fundo.appendChild(cx); document.body.appendChild(fundo);
-    return fundo;
-  }
-  function escolher(accept, camara) {
-    var f = el("input"); f.type = "file"; f.accept = accept; if (camara) f.setAttribute("capture", "environment");
-    f.onchange = function () { if (f.files && f.files[0]) enviarFicheiro(f.files[0]) };
-    f.click();
-  }
-  function enviarFicheiro(file) {
-    var texto = "Olá! Envio um ficheiro para a loja" + (D.n.nome ? " " + D.n.nome : "") + ". (Via assistente BAB)", m;
-    var itens = [el("b", "", file.name), el("p", "", "Escolha o WhatsApp e o contacto +" + D.n.whatsapp + ".")];
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      itens.push(bot("", "Enviar à loja", function () { navigator.share({ files: [file], text: texto }).then(function () { m.remove() }).catch(function () {}) }));
-    } else {
-      itens[1].textContent = "Abra o WhatsApp da loja e anexe o ficheiro na conversa.";
-      var a = el("a", "", "Abrir o WhatsApp da loja"); a.href = "https://wa.me/" + D.n.whatsapp + "?text=" + encodeURIComponent(texto); a.target = "_blank"; a.rel = "noopener"; itens.push(a);
+  var SV = function (d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>' };
+  var TIPOS = [
+    ["Câmara", SV('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'), "image/*", true],
+    ["Fotos", SV('<rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="1.5"/><path d="M21 16l-5-5L5 21"/>'), "image/*"],
+    ["Ficheiros", SV('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M12 18v-6M9.5 14.5 12 12l2.5 2.5"/>'), "application/pdf"]
+  ];
+  /* Menu flutuante junto ao botao; fn recebe os ficheiros escolhidos. */
+  function menuAnexo(ancora, fn, varios) {
+    if (!document.getElementById("vit-pop-css")) {
+      var st = el("style"); st.id = "vit-pop-css";
+      st.textContent = ".vit-menu{position:fixed;inset:0;z-index:9500}.vit-pop{position:fixed;min-width:220px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:24px;box-shadow:0 8px 30px rgba(0,0,0,.16);padding:8px}" +
+        ".vit-pop button{display:flex;align-items:center;gap:16px;width:100%;border:0;background:transparent;color:var(--text);font:inherit;font-size:16px;text-align:left;padding:14px 16px;border-radius:14px;cursor:pointer}.vit-pop button:active{background:var(--bg3)}.vit-pop svg{width:22px;height:22px;flex:none}";
+      document.head.appendChild(st);
     }
-    m = menu(itens);
+    var fundo = el("div", "vit-menu"), cx = el("div", "vit-pop");
+    fundo.onclick = function (e) { if (e.target === fundo) fundo.remove() };
+    TIPOS.forEach(function (t) {
+      var b = el("button"); b.type = "button"; b.innerHTML = t[1] + "<span></span>"; b.lastChild.textContent = t[0];
+      b.onclick = function () {
+        fundo.remove();
+        var f = el("input"); f.type = "file"; f.accept = t[2]; f.multiple = !!varios && !t[3]; if (t[3]) f.setAttribute("capture", "environment");
+        f.onchange = function () { if (f.files && f.files[0]) fn([].slice.call(f.files)) };
+        f.click();
+      };
+      cx.appendChild(b);
+    });
+    fundo.appendChild(cx); document.body.appendChild(fundo);
+    var r = ancora.getBoundingClientRect();
+    cx.style.left = Math.max(8, Math.min(r.left, window.innerWidth - cx.offsetWidth - 8)) + "px";
+    cx.style.top = Math.max(8, r.top - cx.offsetHeight - 8) + "px";
+  }
+  window.lumeMenuAnexo = menuAnexo;
+  function juntar(files) {
+    files.slice(0, 5).forEach(function (file) {
+      var por = function (min) { window.lumeJuntarAnexo({ nome: file.name, tipo: "loja", miniatura: min, ficheiro: file }) };
+      if (!/^image\//.test(file.type)) return por(null);
+      var u = URL.createObjectURL(file);
+      window.lumeMiniatura(u, function (m) { URL.revokeObjectURL(u); por(m) });
+    });
   }
   function anexar() {
-    var m, op = function (t, a, c) { return bot("", t, function () { m.remove(); escolher(a, c) }) };
-    m = menu([op("Tirar foto", "image/*", true), op("Escolher foto", "image/*"), op("Enviar PDF", "application/pdf")]);
+    var a = document.querySelector("#input-area [aria-label=Anexar]");
+    if (a) menuAnexo(a, juntar, true);
   }
+  function enviarAnexos(e) {
+    var ax = window.anexo, inp = document.getElementById("chat-input");
+    if (!ax || ax.tipo !== "loja") return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    var files = ax.lista.map(function (i) { return i.ficheiro }).filter(Boolean), escrito = inp.value.trim();
+    var texto = "Olá! Envio um ficheiro para a loja" + (D.n.nome ? " " + D.n.nome : "") + "." + (escrito ? " " + escrito : "") + " (Via assistente BAB)";
+    window.adicionarMensagemAnexo(escrito, ax);
+    inp.value = ""; window.limparAnexo(); inp.dispatchEvent(new Event("input", { bubbles: true }));
+    var partilha = navigator.canShare && navigator.canShare({ files: files });
+    var dica = partilha ? "Para a loja receber, toque em Enviar à loja e escolha o WhatsApp (+" + D.n.whatsapp + ")." : "Abra o WhatsApp da loja e anexe o ficheiro na conversa.";
+    var msg = adicionarMensagem(dica, "sistema", false), b;
+    if (partilha) b = bot("vit-env", "Enviar à loja", function () { navigator.share({ files: files, text: texto }).catch(function () {}) });
+    else { b = el("a", "vit-env", "Abrir o WhatsApp da loja"); b.href = "https://wa.me/" + D.n.whatsapp + "?text=" + encodeURIComponent(texto); b.target = "_blank"; b.rel = "noopener" }
+    b.style.cssText = "display:inline-block;margin-top:10px;border:0;border-radius:20px;background:var(--r);color:var(--ron,var(--on));font:inherit;font-size:15px;font-weight:600;padding:11px 20px;text-decoration:none";
+    var p = el("div", "", dica); msg.textContent = ""; msg.appendChild(p); msg.appendChild(b); rolarParaFim();
+  }
+  document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("#btn-enviar-chat")) enviarAnexos(e) }, true);
+  document.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey && e.target.id === "chat-input") enviarAnexos(e) }, true);
 
   function iniciar() {
     var cfg = window.lumeConfig, chat = document.getElementById("chat"), area = document.getElementById("input-area");
@@ -125,7 +159,7 @@
     var card = document.getElementById("neg-abertura"); if (!card) return;
     pronto = true;
     window.lumeVitrine = { abrir: function () { if (!folha) abrirFolha() }, total: function () { return total().n } };
-    var st = el("style"); st.textContent = CSS; document.head.appendChild(st);
+    var st = el("style"); st.textContent = CSS + ".sug:has(+ .pv-pill.com-anexo){display:none!important}html.vit-on #chat .msg.usuario:has(>.anexos-linha){border:0!important;background:none!important;box-shadow:none!important;padding:0!important}html.vit-on #input-area .pv-pill.com-anexo{border-radius:26px!important;border-top:1px solid var(--border)!important}html.vit-on #input-area .pv-pill.com-anexo .pv-linha-botoes>.pv-espaco{display:block!important;flex:1!important}"; document.head.appendChild(st);
     document.documentElement.classList.add("vit-on");
     var banner = card.querySelector(".nm-promo") || card.querySelector(".neg-ab-banner");
     card.insertBefore(vitrine(), banner ? banner.nextSibling : card.firstChild);

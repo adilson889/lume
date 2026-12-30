@@ -1098,3 +1098,6 @@ Lume - historico de versoes
 
 0.5.237
 - Formulários na loja: texto, escolha única, escolha múltipla e foto/PDF dentro da conversa (link ?form=ID ou sugestão); fecham na data de validade.
+
+0.5.238
+- Loja: menu de anexos flutuante com ícone e texto; miniaturas no input e na conversa; "Minhas fichas" numa janela com lista.

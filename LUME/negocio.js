@@ -320,6 +320,21 @@
     if (window.qrcode) return desenhar();
     var sc = el("script"); sc.src = "LUME/vendor/qrcode.js"; sc.onload = desenhar; document.head.appendChild(sc);
   }
+  function listaFichas() {
+    var mo = el("div", "neg-mo"), mc = el("div", "neg-mc"), l = fichas();
+    mc.appendChild(el("div", "neg-mn", "Minhas fichas"));
+    if (!l.length) mc.appendChild(el("div", "neg-mk", "Ainda não tem fichas válidas."));
+    l.forEach(function (f) {
+      var b = el("button"); b.type = "button"; b.style.cssText = "display:flex;align-items:center;gap:14px;width:100%;border:0;border-bottom:1px solid var(--border);background:transparent;color:var(--text);font:inherit;text-align:left;padding:12px 4px;cursor:pointer";
+      var i = el("span"); i.style.cssText = "display:flex;width:22px;height:22px;flex:none"; i.innerHTML = ic("fichas"); b.appendChild(i);
+      var t = el("span"); t.appendChild(el("div", "", "Ficha " + f.codigo));
+      var d = el("div", "", String(Math.round(f.total)).replace(/\B(?=(\d{3})+(?!\d))/g, ".") + " Kz · até " + new Date(f.expira).toLocaleString("pt-PT", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }));
+      d.style.cssText = "font-size:13px;color:var(--muted)"; t.appendChild(d); b.appendChild(t);
+      b.onclick = function () { mo.remove(); verFicha(f) }; mc.appendChild(b);
+    });
+    var x = el("button", "neg-bt", "Fechar"); x.type = "button"; x.style.cssText = "width:100%;margin-top:12px"; x.onclick = function () { mo.remove() }; mc.appendChild(x);
+    mo.onclick = function (e) { if (e.target === mo) mo.remove() }; mo.appendChild(mc); document.body.appendChild(mo);
+  }
   function montar(n, cats) {
     var c = $("sidebar-conteudo"); if (!c) return;
     if (!$("lume-negocio-nm-css")) { var css = el("style"); css.id = "lume-negocio-nm-css"; css.textContent = CSS_NM; document.head.appendChild(css) }
@@ -367,13 +382,7 @@
       carr = linha("carrinho", "Meu carrinho", function () { fechar(); window.lumeVitrine.abrir() });
     }
     var fic = linha("fichas", "Minhas fichas", null);
-    var lista = null;
-    fic.onclick = function () {
-      if (lista) { lista.remove(); lista = null; return }
-      lista = el("div", "nm-x");
-      fichas().forEach(function (f) { var b = el("button", "neg-bt", "Ficha " + f.codigo); b.type = "button"; b.onclick = function () { fechar(); verFicha(f) }; lista.appendChild(b) });
-      c.insertBefore(lista, fic.nextSibling);
-    };
+    fic.onclick = function () { fechar(); listaFichas() };
     if (vis("sobre") && (n.horarioTexto || n.morada)) expande("horario", "Horário e morada", function (x) {
       if (n.horarioTexto) x.appendChild(linhaIcone("relogio", n.horarioTexto));
       if (n.morada) x.appendChild(linhaIcone("pin", n.morada));
