@@ -1101,3 +1101,6 @@ Lume - historico de versoes
 
 0.5.238
 - Loja: menu de anexos flutuante com ícone e texto; miniaturas no input e na conversa; "Minhas fichas" numa janela com lista.
+
+0.5.239
+- Letras e ícones mais pequenos por padrão no chat (escala 0.85).
